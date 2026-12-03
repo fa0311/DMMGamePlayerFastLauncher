@@ -51,6 +51,7 @@ ja_JP:
     external_tool_path_tooltip: ゲームを起動する際に外部ツールを使用する場合はこちらにパスを指定してください。
     auto_update: 起動時にゲームの自動更新をする
     rich_presence: Discord のリッチプレゼンスを有効化する
+    rich_presence_image: Discord のリッチプレゼンスにゲームの画像を表示する
 
     create_bypass_shortcut_and_save: UAC 自動昇格のショートカットを作成して設定を保存する
     create_bypass_shortcut_and_save_tooltip: |-

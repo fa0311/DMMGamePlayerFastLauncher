@@ -97,6 +97,7 @@ class ShortcutBase(CTkScrollableFrame):
 
         CheckBoxComponent(self, text=i18n.t("app.shortcut.auto_update"), variable=self.data.auto_update).create()
         CheckBoxComponent(self, text=i18n.t("app.shortcut.rich_presence"), variable=self.data.rich_presence).create()
+        CheckBoxComponent(self, text=i18n.t("app.shortcut.rich_presence_image"), variable=self.data.rich_presence_image).create()
 
         PaddingComponent(self, height=5).create()
 
