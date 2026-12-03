@@ -51,6 +51,7 @@ en_US:
     external_tool_path_tooltip: Specify the path here if you want to use an external tool when launching the game.
     auto_update: Automatically update the game on launch
     rich_presence: Enable Discord Rich Presence
+    rich_presence_image: Show the game image in Discord Rich Presence
 
     create_bypass_shortcut_and_save: Create UAC Auto-Elevation Shortcut and Save Settings
     create_bypass_shortcut_and_save_tooltip: |

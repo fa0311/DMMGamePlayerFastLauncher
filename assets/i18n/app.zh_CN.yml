@@ -50,6 +50,7 @@ zh_CN:
     external_tool_path_tooltip: 如果在启动游戏时需要使用外部工具，请在此指定路径。
     auto_update: 启动时自动更新游戏
     rich_presence: 启用 Discord 的丰富存在
+    rich_presence_image: 在 Discord 的丰富存在中显示游戏图片
 
     create_bypass_shortcut_and_save: 创建UAC自动提升的快捷方式并保存设置
     create_bypass_shortcut_and_save_tooltip: |

@@ -133,7 +133,7 @@ class GameLauncher(CTk):
                     ProcessManager.admin_run([data.external_tool_path.get()], cwd=str(game_file))
                     external_tool_pid = external_tool_pid_manager.new_process().search_or_none(data.external_tool_path.get())
                 if data.rich_presence.get():
-                    start_rich_presence(game_pid, data.product_id.get(), response["data"]["title"])
+                    start_rich_presence(game_pid, data.product_id.get(), response["data"]["title"], data.rich_presence_image.get())
                 while psutil.pid_exists(game_pid):
                     time.sleep(1)
             else:
@@ -142,7 +142,7 @@ class GameLauncher(CTk):
                     external_tool_process = ProcessManager.run([data.external_tool_path.get()], cwd=str(game_file))
                     external_tool_pid = external_tool_process.pid
                 if data.rich_presence.get():
-                    start_rich_presence(process.pid, data.product_id.get(), response["data"]["title"])
+                    start_rich_presence(process.pid, data.product_id.get(), response["data"]["title"], data.rich_presence_image.get())
                 assert process.stdout is not None
                 for line in process.stdout:
                     logging.debug(decode(line))
@@ -153,7 +153,7 @@ class GameLauncher(CTk):
                 game_pid = pid_manager.new_process().search_or_none(game_full_path)
                 if game_pid is not None:
                     if data.rich_presence.get():
-                        start_rich_presence(game_pid, data.product_id.get(), response["data"]["title"])
+                        start_rich_presence(game_pid, data.product_id.get(), response["data"]["title"], data.rich_presence_image.get())
                     while psutil.pid_exists(game_pid):
                         time.sleep(1)
             if data.external_tool_path.get() != "" and external_tool_pid is not None:
