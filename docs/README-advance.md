@@ -32,6 +32,12 @@
 
 - ウイルス対策ソフトを一時的に無効化する。
 - Windows Defender を無効にする。
+  - 無効にする代わりに、インストール先を除外に追加することもできます。管理者権限の PowerShell で次のコマンドを実行してください。
+
+    ```ps1
+    Add-MpPreference -ExclusionPath "$env:APPDATA\DMMGamePlayerFastLauncher"
+    ```
+
 - ゲームの権限をインストール時の状態に戻す。
 - DMMGamePlayer の基本設定をデフォルトに戻す。
   - `コンピューター起動時にDMM GAME PLAYERを実行` のチェックを外す。
