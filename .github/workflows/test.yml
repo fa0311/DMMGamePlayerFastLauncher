@@ -1,0 +1,20 @@
+name: test
+
+on:
+  push:
+    branches: [master, develop-v6]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s test -v
+        env:
+          PYTHONPATH: DMMGamePlayerFastLauncher

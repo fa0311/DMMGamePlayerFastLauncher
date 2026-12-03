@@ -1,0 +1,54 @@
+name: build
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Check that the tag matches Env.VERSION
+        if: github.ref_type == 'tag'
+        run: |
+          $version = (Select-String -Path "DMMGamePlayerFastLauncher\static\env.py" -Pattern 'VERSION = "(v[^"]+)"').Matches[0].Groups[1].Value
+          if ($version -ne "${{ github.ref_name }}") { throw "tag ${{ github.ref_name }} does not match Env.VERSION $version" }
+
+      - name: Install Inno Setup
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup --no-progress -y }
+
+      - name: Build
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\Activate.ps1
+          pip install -r requirements.txt
+          .\tools\build.ps1
+
+      - name: Smoke test
+        run: |
+          $process = Start-Process "dist\DMMGamePlayerFastLauncher.exe" -ArgumentList "--help" -PassThru
+          if (-not $process.WaitForExit(120000)) { $process.Kill(); throw "timeout" }
+          if ($process.ExitCode -ne 0) { throw "exit code $($process.ExitCode)" }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: DMMGamePlayerFastLauncher
+          path: |
+            dist/DMMGamePlayerFastLauncher-Setup.exe
+            dist/DMMGamePlayerFastLauncher.zip
+
+      - name: Create draft release
+        if: github.ref_type == 'tag'
+        run: gh release create "${{ github.ref_name }}" --draft --generate-notes dist/DMMGamePlayerFastLauncher-Setup.exe dist/DMMGamePlayerFastLauncher.zip
+        env:
+          GH_TOKEN: ${{ github.token }}
