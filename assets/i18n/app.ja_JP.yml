@@ -213,6 +213,8 @@ ja_JP:
     import_error: インポートに失敗しました。
 
     admin_error: 管理者権限が必要です。
+    game_not_installed: "%{product_id} が DMMGamePlayer にインストールされていません。"
+    login_required: ログインの有効期限が切れています。DMMGamePlayer でログインし直すか、アカウントをインポートし直してください。%{error}
 
   component:
     required: 入力必須項目です。

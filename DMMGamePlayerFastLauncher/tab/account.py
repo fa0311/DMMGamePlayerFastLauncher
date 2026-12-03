@@ -7,6 +7,7 @@ import i18n
 from component.component import CheckBoxComponent, EntryComponent, OptionMenuComponent, OptionMenuTupleComponent, PaddingComponent
 from component.tab_menu import TabMenuComponent
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkScrollableFrame
+from lib.DGPSessionBase import check_response
 from lib.DGPSessionWrap import DgpSessionWrap
 from lib.toast import ToastController, error_toast
 from models.shortcut_data import BrowserConfigData
@@ -125,16 +126,14 @@ class AccountBrowserImport(CTkScrollableFrame):
 
         session = DgpSessionWrap()
         res = session.post_dgp(DgpSessionWrap.LOGIN_URL, json={"prompt": ""}).json()
-        if res["result_code"] != 100:
-            raise Exception(res["error"])
+        check_response(res)
 
         profile_path = DataPathConfig.BROWSER_PROFILE.joinpath(self.data.profile_name.get()).absolute()
         driver = get_driver(self.data.browser.get(), profile_path)
         code = login_driver(res["data"]["url"], driver)
         driver.quit()
         res = session.post_dgp(DgpSessionWrap.ACCESS_TOKEN, json={"code": code}).json()
-        if res["result_code"] != 100:
-            raise Exception(res["error"])
+        check_response(res)
         session.actauth = {"accessToken": res["data"]["access_token"]}
         session.write_bytes(str(path))
         if self.auto_refresh.get():
@@ -289,8 +288,7 @@ class SettingDeviceTab(CTkScrollableFrame):
             path = DataPathConfig.ACCOUNT.joinpath(self.filename.get()).with_suffix(".bytes")
             session = DgpSessionWrap.read_cookies(path)
         res = session.post_device_dgp(DgpSessionWrap.HARDWARE_CODE).json()
-        if res["result_code"] != 100:
-            raise Exception(res["error"])
+        check_response(res)
 
         self.mode = True
         children_destroy(self)
@@ -312,8 +310,7 @@ class SettingDeviceTab(CTkScrollableFrame):
             "auth_code": self.auth_code.get(),
         }
         res = session.post_device_dgp(DgpSessionWrap.HARDWARE_CONF, json=json).json()
-        if res["result_code"] != 100:
-            raise Exception(res["error"])
+        check_response(res)
 
         self.mode = False
         self.filename.set("")
@@ -360,8 +357,7 @@ class DeviceListTab(CTkScrollableFrame):
             path = DataPathConfig.ACCOUNT.joinpath(self.filename.get()).with_suffix(".bytes")
             session = DgpSessionWrap.read_cookies(path)
         res = session.post_device_dgp(DgpSessionWrap.HARDWARE_LIST, json={}).json()
-        if res["result_code"] != 100:
-            raise Exception(res["error"])
+        check_response(res)
         self.data = res["data"]
 
         children_destroy(self)
@@ -377,8 +373,7 @@ class DeviceListTab(CTkScrollableFrame):
             session = DgpSessionWrap.read_cookies(path)
         json = {"hardware_manage_id": [id]}
         res = session.post_device_dgp(DgpSessionWrap.HARDWARE_REJECT, json=json).json()
-        if res["result_code"] != 100:
-            raise Exception(res["error"])
+        check_response(res)
         assert isinstance(self.data, dict)
         self.data["hardwares"] = [x for x in self.data["hardwares"] if x["hardware_manage_id"] != id]
 

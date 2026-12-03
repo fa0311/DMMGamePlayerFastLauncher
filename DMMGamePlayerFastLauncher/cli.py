@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Optional
 
 import typer
-from lib.DGPSessionBase import DgpSessionBase
+from lib.DGPSessionBase import DgpSessionBase, check_response
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options as ChromeOptions
 from selenium.webdriver.firefox.options import Options as FirefoxOptions
@@ -44,8 +44,7 @@ def resolve(
 
     session = DgpSessionBase()
     res = session.post_dgp(session.LOGIN_URL, json={"prompt": ""}).json()
-    if res["result_code"] != 100:
-        raise RuntimeError(res["error"])
+    check_response(res)
 
     if browser == Browser.chrome:
         options = ChromeOptions()
@@ -69,13 +68,11 @@ def resolve(
         driver.quit()
 
     res = session.post_dgp(session.ACCESS_TOKEN, json={"code": code}).json()
-    if res["result_code"] != 100:
-        raise RuntimeError(res["error"])
+    check_response(res)
     session.actauth = {"accessToken": res["data"]["access_token"]}
 
     response = session.launch(product_id, game_type.value).json()
-    if response["result_code"] != 100:
-        raise RuntimeError(response["error"])
+    check_response(response)
 
     if game_dir is not None:
         game_dir.mkdir(parents=True, exist_ok=True)

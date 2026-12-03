@@ -218,6 +218,8 @@ en_US:
     import_error: Import failed.
 
     admin_error: Administrator privileges required.
+    game_not_installed: "%{product_id} is not installed in DMMGamePlayer."
+    login_required: Your login has expired. Log in again with DMMGamePlayer, or import the account again. %{error}
 
   component:
     required: This field is required.
