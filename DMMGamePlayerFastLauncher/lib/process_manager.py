@@ -6,6 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Optional
+from xml.sax.saxutils import escape
 
 import psutil
 import win32security
@@ -120,14 +121,15 @@ class Schtasks:
             command = Path(sys.argv[0])
             args = [self.args, "--type", "game"]
 
-        template = template.replace(r"{{UID}}", self.file)
+        template = template.replace(r"{{UID}}", escape(self.file))
         template = template.replace(r"{{SID}}", get_sid())
-        template = template.replace(r"{{COMMAND}}", str(command.absolute()))
-        template = template.replace(r"{{ARGUMENTS}}", " ".join(f"{x}" for x in args))
-        template = template.replace(r"{{WORKING_DIRECTORY}}", os.getcwd())
+        template = template.replace(r"{{COMMAND}}", escape(str(command.absolute())))
+        template = template.replace(r"{{ARGUMENTS}}", escape(" ".join(f"{x}" for x in args)))
+        template = template.replace(r"{{WORKING_DIRECTORY}}", escape(os.getcwd()))
 
         xml_path = DataPathConfig.SCHTASKS.joinpath(self.file).with_suffix(".xml")
-        with open(xml_path, "w", encoding="utf-8") as f:
+        # schtasks reads the file as UTF-16 (as declared in the template) or the ANSI code page, never UTF-8
+        with open(xml_path, "w", encoding="utf-16") as f:
             f.write(template)
         create_args = [Env.SCHTASKS, "/create", "/xml", str(xml_path.absolute()), "/tn", self.name]
 

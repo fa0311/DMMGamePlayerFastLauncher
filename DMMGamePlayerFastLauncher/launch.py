@@ -109,7 +109,7 @@ class GameLauncher(CTk):
                 game["detail"]["version"] = response["data"]["latest_version"]
                 session.set_config(dgp_config)
 
-        dmm_args = response["data"]["execute_args"].split(" ") + data.game_args.get().split(" ")
+        dmm_args = response["data"]["execute_args"].split() + data.game_args.get().split()
         game_path = str(game_path.relative_to(game_file))
         game_full_path = str(game_file.joinpath(game_path))
         is_admin = ProcessManager.admin_check()
@@ -203,7 +203,7 @@ class LanchLauncher(CTk):
 
         dgp = AppConfig.DATA.dmm_game_player_program_folder.get_path()
 
-        dmm_args = data.dgp_args.get().split(" ")
+        dmm_args = data.dgp_args.get().split()
         process = ProcessManager.run(["DMMGamePlayer.exe"] + dmm_args, cwd=str(dgp.absolute()))
 
         assert process.stdout is not None
