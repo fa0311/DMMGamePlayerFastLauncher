@@ -17,6 +17,7 @@ from component.component import (
 )
 from component.tab_menu import TabMenuComponent
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkOptionMenu, CTkScrollableFrame
+from lib.DGPSessionBase import check_response
 from lib.DGPSessionWrap import DgpSessionWrap
 from lib.process_manager import Schtasks, Shortcut
 from lib.toast import ToastController, error_toast
@@ -204,8 +205,7 @@ class ShortcutBase(CTkScrollableFrame):
             session = DgpSessionWrap.read_cookies(path)
         response = session.lunch(self.data.product_id.get(), game["gameType"]).json()
 
-        if response["result_code"] != 100:
-            raise Exception(response["error"])
+        check_response(response)
 
         data = response["data"]
         title = data["title"].replace("/", "").replace("\\", "")

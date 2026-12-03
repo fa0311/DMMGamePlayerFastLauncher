@@ -33,6 +33,19 @@ class DgpSessionUtils:
         return address[:-1]
 
 
+class DgpApiError(Exception):
+    def __init__(self, response: dict):
+        self.result_code = response["result_code"]
+        super().__init__(f"{response.get('error')} (result_code: {self.result_code})")
+
+
+def check_response(response: dict) -> dict:
+    """Raise when a DMM GAMES PLAYER API response is not a success (result_code 100)."""
+    if response["result_code"] != 100:
+        raise DgpApiError(response)
+    return response
+
+
 class DMMAlreadyRunningException(Exception):
     pass
 

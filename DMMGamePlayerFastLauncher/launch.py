@@ -12,6 +12,7 @@ import i18n
 import psutil
 from component.component import CTkProgressWindow
 from customtkinter import CTk
+from lib.DGPSessionBase import check_response
 from lib.DGPSessionWrap import DgpSessionWrap
 from lib.discord import start_rich_presence
 from lib.process_manager import ProcessIdManager, ProcessManager
@@ -70,24 +71,27 @@ class GameLauncher(CTk):
                 userdata = session.post_dgp(DgpSessionWrap.USER_INFO).json()
                 if userdata["result_code"] != 100:
                     res = session.post_dgp(DgpSessionWrap.LOGIN_URL, json={"prompt": ""}).json()
-                    if res["result_code"] != 100:
-                        raise Exception(res["error"])
+                    check_response(res)
                     driver = get_driver(browser_config.browser.get(), profile_path)
                     code = login_driver(res["data"]["url"], driver)
                     driver.quit()
                     res = session.post_dgp(DgpSessionWrap.ACCESS_TOKEN, json={"code": code}).json()
-                    if res["result_code"] != 100:
-                        raise Exception(res["error"])
+                    check_response(res)
                     session.actauth = {"accessToken": res["data"]["access_token"]}
                     session.write_bytes(str(account_path))
 
         dgp_config = session.get_config()
-        game = [x for x in dgp_config["contents"] if x["productId"] == data.product_id.get()][0]
+        games = [x for x in dgp_config["contents"] if x["productId"] == data.product_id.get()]
+        if not games:
+            raise Exception(i18n.t("app.launch.game_not_installed", product_id=data.product_id.get()))
+        game = games[0]
 
         response = session.lunch(data.product_id.get(), game["gameType"]).json()
 
-        if response["result_code"] != 100:
-            raise Exception(response["error"])
+        # 203: the access token is no longer valid
+        if response["result_code"] == 203:
+            raise Exception(i18n.t("app.launch.login_required", error=response["error"] or ""))
+        check_response(response)
 
         if response["data"].get("drm_auth_token") is not None:
             filename = b64encode(data.product_id.get().encode("utf-8")).decode("utf-8")
