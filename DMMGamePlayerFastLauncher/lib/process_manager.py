@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Optional
 from xml.sax.saxutils import escape
 
+import i18n
 import psutil
 import win32security
 from static.config import AssetsPathConfig, DataPathConfig, SchtasksConfig
@@ -19,7 +20,11 @@ class ProcessManager:
     def admin_run(args: list[str], cwd: Optional[str] = None) -> int:
         file = args.pop(0)
         logging.info({"cwd": cwd, "args": args, "file": file})
-        return ctypes.windll.shell32.ShellExecuteW(None, "runas", str(file), " ".join([f"{arg}" for arg in args]), cwd, 1)
+        code = ctypes.windll.shell32.ShellExecuteW(None, "runas", str(file), " ".join([f"{arg}" for arg in args]), cwd, 1)
+        # ShellExecuteW returns a value greater than 32 on success (e.g. 5 when the UAC prompt is declined)
+        if code <= 32:
+            raise Exception(i18n.t("app.lib.admin_run_error", code=code))
+        return code
 
     @staticmethod
     def admin_check() -> bool:
@@ -133,7 +138,11 @@ class Schtasks:
             f.write(template)
         create_args = [Env.SCHTASKS, "/create", "/xml", str(xml_path.absolute()), "/tn", self.name]
 
-        ProcessManager.admin_run(create_args)
+        try:
+            ProcessManager.admin_run(create_args)
+        except Exception:
+            xml_path.unlink()
+            raise
 
     def delete(self) -> None:
         delete_args = [Env.SCHTASKS, "/delete", "/tn", self.name, "/f"]

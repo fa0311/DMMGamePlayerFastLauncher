@@ -1,9 +1,12 @@
+import logging
+import traceback
 from tkinter import Misc
 from typing import Callable
 
 import customtkinter as ctk
 from customtkinter import CTkButton, CTkFrame
 from customtkinter import ThemeManager as CTkm
+from lib.toast import ErrorFrame
 from utils.utils import children_destroy
 
 
@@ -60,7 +63,12 @@ class TabMenuComponent:
             child.update()
 
         children_destroy(self.body_master)
-        callback(self.body_master)
+        try:
+            callback(self.body_master)
+        except Exception as e:
+            logging.error(traceback.format_exc())
+            children_destroy(self.body_master)
+            ErrorFrame(self.body_master, str(e), traceback.format_exc()).create().pack(fill=ctk.BOTH, padx=10, pady=10, expand=True)
 
     def is_dark(self):
         return ctk.get_appearance_mode() == "Dark"

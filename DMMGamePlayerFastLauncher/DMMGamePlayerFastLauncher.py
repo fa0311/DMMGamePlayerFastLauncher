@@ -11,7 +11,7 @@ from app import App
 from coloredlogs import ColoredFormatter
 from component.logger import LoggingHandlerMask, StyleScheme, TkinkerLogger
 from customtkinter import ThemeManager
-from launch import GameLauncher, GameLauncherUac, LanchLauncher
+from launch import GameLauncher, LanchLauncher
 from lib.DGPSessionV2 import DgpSessionV2
 from models.setting_data import AppConfig
 from static.config import AssetsPathConfig, DataPathConfig, SchtasksConfig, UrlConfig
@@ -135,7 +135,6 @@ elif type == "game":
     lanch.mainloop()
 
 elif type == "force-user-game":
-    GameLauncherUac.wait([id, "--type", "kill-game"])
     lanch = GameLauncher(loder).create()
     lanch.thread(id, force_non_uac=True)
     lanch.mainloop()

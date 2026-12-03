@@ -7,9 +7,17 @@ from static.dump import Dump
 from windows_pathlib import WindowsPathlib
 
 
+def get_release_version(default: str) -> str:
+    # The launcher must start even when GitHub is unreachable
+    try:
+        return requests.get(UrlConfig.RELEASE_API, timeout=5).json().get("tag_name", default)
+    except Exception:
+        return default
+
+
 class Env(Dump):
     VERSION = "v6.4.0"
-    RELEASE_VERSION = requests.get(UrlConfig.RELEASE_API).json().get("tag_name", VERSION)
+    RELEASE_VERSION = get_release_version(VERSION)
 
     DEVELOP: bool = os.environ.get("ENV") == "DEVELOP"
     APPDATA: Path = Path(os.getenv("APPDATA", default=""))
