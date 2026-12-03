@@ -43,7 +43,7 @@ def resolve(
         DgpSessionBase.PROXY["https"] = proxy
 
     session = DgpSessionBase()
-    res = session.post_dgp(session.LOGIN_URL, json={"prompt": ""}, verify=False).json()
+    res = session.post_dgp(session.LOGIN_URL, json={"prompt": ""}).json()
     if res["result_code"] != 100:
         raise RuntimeError(res["error"])
 
@@ -68,7 +68,7 @@ def resolve(
     finally:
         driver.quit()
 
-    res = session.post_dgp(session.ACCESS_TOKEN, json={"code": code}, verify=False).json()
+    res = session.post_dgp(session.ACCESS_TOKEN, json={"code": code}).json()
     if res["result_code"] != 100:
         raise RuntimeError(res["error"])
     session.actauth = {"accessToken": res["data"]["access_token"]}

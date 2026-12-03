@@ -288,7 +288,7 @@ class SettingDeviceTab(CTkScrollableFrame):
         else:
             path = DataPathConfig.ACCOUNT.joinpath(self.filename.get()).with_suffix(".bytes")
             session = DgpSessionWrap.read_cookies(path)
-        res = session.post_device_dgp(DgpSessionWrap.HARDWARE_CODE, verify=False).json()
+        res = session.post_device_dgp(DgpSessionWrap.HARDWARE_CODE).json()
         if res["result_code"] != 100:
             raise Exception(res["error"])
 
@@ -311,7 +311,7 @@ class SettingDeviceTab(CTkScrollableFrame):
             "hardware_name": self.hardware_name.get(),
             "auth_code": self.auth_code.get(),
         }
-        res = session.post_device_dgp(DgpSessionWrap.HARDWARE_CONF, json=json, verify=False).json()
+        res = session.post_device_dgp(DgpSessionWrap.HARDWARE_CONF, json=json).json()
         if res["result_code"] != 100:
             raise Exception(res["error"])
 
@@ -359,7 +359,7 @@ class DeviceListTab(CTkScrollableFrame):
         else:
             path = DataPathConfig.ACCOUNT.joinpath(self.filename.get()).with_suffix(".bytes")
             session = DgpSessionWrap.read_cookies(path)
-        res = session.post_device_dgp(DgpSessionWrap.HARDWARE_LIST, json={}, verify=False).json()
+        res = session.post_device_dgp(DgpSessionWrap.HARDWARE_LIST, json={}).json()
         if res["result_code"] != 100:
             raise Exception(res["error"])
         self.data = res["data"]
@@ -376,7 +376,7 @@ class DeviceListTab(CTkScrollableFrame):
             path = DataPathConfig.ACCOUNT.joinpath(self.filename.get()).with_suffix(".bytes")
             session = DgpSessionWrap.read_cookies(path)
         json = {"hardware_manage_id": [id]}
-        res = session.post_device_dgp(DgpSessionWrap.HARDWARE_REJECT, json=json, verify=False).json()
+        res = session.post_device_dgp(DgpSessionWrap.HARDWARE_REJECT, json=json).json()
         if res["result_code"] != 100:
             raise Exception(res["error"])
         assert isinstance(self.data, dict)
