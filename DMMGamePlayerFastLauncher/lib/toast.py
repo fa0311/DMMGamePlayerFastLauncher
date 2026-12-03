@@ -145,7 +145,7 @@ class ErrorFrame(CTkFrame):
         self.trace = trace
 
     def create(self):
-        CTkLabel(self, text=self.text).pack(pady=10)
+        CTkLabel(self, text=self.text, wraplength=540).pack(pady=10)
 
         box = CTkTextbox(self, height=30)
         box.pack(fill=ctk.BOTH, padx=10, pady=(0, 10), expand=True)

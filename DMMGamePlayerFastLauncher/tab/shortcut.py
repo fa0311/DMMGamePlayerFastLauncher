@@ -74,7 +74,10 @@ class ShortcutBase(CTkScrollableFrame):
         self.toast = ToastController(self)
         self.data = ShortcutData()
         self.filename = StringVar()
-        self.dgp_config = DgpSessionWrap().get_config()
+        try:
+            self.dgp_config = DgpSessionWrap().get_config()
+        except FileNotFoundError as e:
+            raise Exception(i18n.t("app.shortcut.dgp_config_not_found")) from e
         self.product_ids = [x["productId"] for x in self.dgp_config["contents"]]
         self.account_name_list = [(x.stem, x.stem) for x in DataPathConfig.ACCOUNT.iterdir() if x.suffix == ".bytes"]
         self.account_name_list.insert(0, (Constant.ALWAYS_EXTRACT_FROM_DMM, i18n.t("app.shortcut.always_extract_from_dmm")))

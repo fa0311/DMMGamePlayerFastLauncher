@@ -44,6 +44,8 @@ class GameLauncher(CTk):
     @threading_wrapper
     def thread(self, id: str, kill: bool = False, force_non_uac: bool = False):
         try:
+            if force_non_uac:
+                GameLauncherUac.wait([id, "--type", "kill-game"])
             self.launch(id, kill, force_non_uac)
             self.quit()
         except Exception as e:

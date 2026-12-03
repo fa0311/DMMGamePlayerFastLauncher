@@ -84,6 +84,7 @@ zh_CN:
     filename_not_entered: 未输入文件名。
     account_path_not_entered: 未选择账户。
     game_info_error: 无法检索游戏信息。
+    dgp_config_not_found: 找不到 DMMGamePlayer 的配置文件 (dmmgame.cnf)。请确认已通过 DMMGamePlayer 安装游戏，并且设置中的“DMMGamePlayer 数据文件夹”正确。
     administrator_error: 需要管理员权限。请创建“UAC 自动提升的快捷方式”。
     file_not_selected: 未选择文件。
     save_success: 已成功保存。
@@ -232,6 +233,7 @@ zh_CN:
 
   lib:
     dmm_already_running: DMMGamePlayer 已经在运行，因此无法启动。
+    admin_run_error: 以管理员身份启动失败。请在用户账户控制对话框中选择“是”。(代码 %{code})
 
   utils:
     file_exists: 该文件已经存在。
