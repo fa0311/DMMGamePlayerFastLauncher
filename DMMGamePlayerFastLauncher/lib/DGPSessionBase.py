@@ -8,9 +8,6 @@ from urllib.parse import parse_qsl
 
 import requests
 import requests.cookies
-import urllib3
-
-urllib3.disable_warnings()
 
 
 def text_factory(x: bytes):
@@ -157,7 +154,7 @@ class DgpSessionBase:
     def launch(self, product_id: str, game_type: str) -> requests.Response:
         url = self.get_launch_url(game_type)
         payload = self.get_launch_payload(product_id, game_type)
-        return self.post_device_dgp(url, json=payload, verify=False)
+        return self.post_device_dgp(url, json=payload)
 
     def lunch(self, product_id: str, game_type: str) -> requests.Response:
         return self.launch(product_id, game_type)
