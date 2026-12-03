@@ -36,6 +36,10 @@ Start `%AppData%\DMMGamePlayerFastLauncher\DMMGamePlayerFastLauncher.exe`.
 
 ## Contribute
 
+### Development
+
+See the [development guide](/docs/DEVELOPMENT.md) (Japanese) for the branch workflow, tests, build and release steps.
+
 ### Translations
 
 If you want to translate this tool, language file please send a pull request.

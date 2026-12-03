@@ -1,0 +1,33 @@
+name: dgp-version
+
+# Follow the official DMM GAMES PLAYER version.
+# DMM rejects old clients, so open a pull request as soon as a new version is published.
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - id: update
+        run: python tools/dgp_version.py >> "$GITHUB_OUTPUT"
+      - name: Create pull request
+        if: steps.update.outputs.version != ''
+        run: |
+          branch="dgp-version/${{ steps.update.outputs.version }}"
+          if git ls-remote --exit-code origin "refs/heads/$branch"; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -am "update DMM GAMES PLAYER client version to ${{ steps.update.outputs.version }}"
+          git push origin "$branch"
+          gh pr create --title "update DMM GAMES PLAYER client version to ${{ steps.update.outputs.version }}" --body "DMM GAMES PLAYER ${{ steps.update.outputs.version }} (Electron ${{ steps.update.outputs.electron }}) has been published. Values are taken from the official installer by \`tools/dgp_version.py\`."
+        env:
+          GH_TOKEN: ${{ github.token }}
