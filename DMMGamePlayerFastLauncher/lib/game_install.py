@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import shutil
 import tempfile
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -92,7 +93,9 @@ class GameInstall:
         return GameFiles.fetch(self.session, self.install["sign"], self.install["file_list_url"])
 
     def directory(self, base: Path) -> Path:
-        """The folder of the game inside base, named as DMM GAMES PLAYER names it."""
+        """The folder of the game inside base, named as DMM GAMES PLAYER names it. A base that is that folder already is used as it is."""
+        if base.name == self.install["install_dir"] and base.is_dir():
+            return base
         return base.joinpath(self.install["install_dir"])
 
     def download(self, base: Path, runner: ProgramRunner, progress: UpdateProgress | None = None) -> None:
@@ -117,3 +120,21 @@ class GameInstall:
                 "keyBindSettingVer": "",
             },
         }
+
+
+@dataclass(frozen=True)
+class GameUninstall:
+    """How an installed game is removed, as the uninstall API describes it."""
+
+    uninstall: dict
+
+    @classmethod
+    def fetch(cls, session: DgpSession, product_id: str, game_type: str) -> GameUninstall:
+        return cls(check_response(session.uninstall(product_id, game_type).json())["data"])
+
+    def run(self, directory: Path, runner: ProgramRunner) -> None:
+        """Remove the game from its folder the way DMM GAMES PLAYER does: with the uninstaller of the game, or by deleting the folder."""
+        if self.uninstall["is_exec_uninstall_file"]:
+            runner.run(directory.joinpath(self.uninstall["uninstall_file_name"]), self.uninstall["uninstall_file_param"], directory, admin=True)
+        elif directory.exists():
+            shutil.rmtree(directory)

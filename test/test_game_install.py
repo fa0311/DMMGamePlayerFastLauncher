@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from lib.game_install import GameInstall, ProgramRunner
+from lib.game_install import GameInstall, GameUninstall, ProgramRunner
 from test_game_files import FakeResponse, FakeSession
 
 CONTENTS = {"/game.exe": b"exe", "/data/a.bin": b"alpha" * 100}
@@ -20,10 +20,16 @@ class InstallSession(FakeSession):
         super().__init__({f"https://cdn/product{path}": content for path, content in CONTENTS.items()})
         self.lists = {"/list": CONTENTS}
         self.install_data: dict = {}
+        self.uninstall_data: dict = {}
 
     def install(self, product_id: str, game_type: str):
         response = FakeResponse(b"")
         response.json = lambda: {"result_code": 100, "data": self.install_data}
+        return response
+
+    def uninstall(self, product_id: str, game_type: str):
+        response = FakeResponse(b"")
+        response.json = lambda: {"result_code": 100, "data": self.uninstall_data}
         return response
 
     def get_dgp(self, url: str):
@@ -64,6 +70,13 @@ class TestGameInstall(unittest.TestCase):
         for path, content in CONTENTS.items():
             self.assertEqual(self.base.joinpath("Game", path[1:]).read_bytes(), content)
 
+    def test_base_that_is_the_folder_of_the_game(self):
+        game = self.base.joinpath("Game")
+        install = GameInstall.fetch(install_session(), "game", "GCL")
+        self.assertEqual(install.directory(game), game.joinpath("Game"))
+        game.mkdir()
+        self.assertEqual(install.directory(game), game)
+
     def test_content(self):
         content = GameInstall.fetch(install_session(), "game", "GCL").content(self.base)
         detail = {"installed": True, "path": str(self.base.joinpath("Game")), "version": "1.2.3", "shortcut": "", "keyBindSettingVer": ""}
@@ -101,6 +114,37 @@ class TestGameInstall(unittest.TestCase):
         runner = FakeRunner(directory.joinpath("game.exe"))
         GameInstall.fetch(session, "game", "GCL").download(self.base, runner)
         self.assertEqual(runner.runs, [(directory.joinpath("setup.exe"), b"setup", "/S", directory, False, False)])
+
+
+class TestGameUninstall(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.game = Path(temp.name).joinpath("Game")
+        self.game.joinpath("data").mkdir(parents=True)
+        self.game.joinpath("data", "a.bin").write_bytes(b"alpha")
+        self.game.joinpath("uninstall.exe").write_bytes(b"uninstaller")
+
+    def uninstall(self, **data) -> GameUninstall:
+        session = InstallSession()
+        session.uninstall_data = {"install_dir": "Game", "is_exec_uninstall_file": False, "uninstall_file_name": "", "uninstall_file_param": ""} | data
+        return GameUninstall.fetch(session, "game", "GCL")
+
+    def test_deletes_the_folder(self):
+        runner = FakeRunner(self.game)
+        self.uninstall().run(self.game, runner)
+        self.assertFalse(self.game.exists())
+        self.assertEqual(runner.runs, [])
+
+    def test_folder_already_deleted(self):
+        self.uninstall().run(self.game.joinpath("missing"), FakeRunner(self.game))
+        self.assertTrue(self.game.exists())
+
+    def test_runs_the_uninstaller_of_the_game(self):
+        runner = FakeRunner(self.game)
+        self.uninstall(is_exec_uninstall_file=True, uninstall_file_name="uninstall.exe", uninstall_file_param="/S").run(self.game, runner)
+        self.assertEqual(runner.runs, [(self.game.joinpath("uninstall.exe"), b"uninstaller", "/S", self.game, True, True)])
+        self.assertTrue(self.game.joinpath("data", "a.bin").exists())
 
 
 if __name__ == "__main__":

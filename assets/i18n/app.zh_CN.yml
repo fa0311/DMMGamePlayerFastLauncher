@@ -23,6 +23,8 @@ zh_CN:
     device: 注册设备
     device_list: 设备列表
     game_update: 更新
+    game_uninstall: 卸载
+    game_remove: 从我的游戏中删除
     game_install: 安装
     game_add: 添加到我的游戏
 
@@ -156,6 +158,22 @@ zh_CN:
     add_not_found: 未找到游戏。
     add: 添加到我的游戏
     add_success: 已添加到“我的游戏”。
+    uninstall_detail: |-
+      无需使用 DMMGamePlayer 即可卸载已安装的游戏。
+      将删除游戏的文件夹。如果游戏带有专用卸载程序，则运行该程序。
+
+    uninstall_account_path_tooltip: 请选择用于获取游戏卸载方式的账号。
+    uninstall: 卸载
+    uninstall_confirm: 要卸载该游戏吗？
+    uninstall_dmm_running: DMMGamePlayer 正在运行，因此无法卸载。请退出 DMMGamePlayer 后重试。
+    uninstall_success: 游戏卸载完成。
+    remove_detail: |-
+      从“我的游戏”中删除游戏。
+      已删除的游戏可以在“添加到我的游戏”中重新添加。
+
+    remove: 从我的游戏中删除
+    remove_installed: 无法删除已安装的游戏。请先在“卸载”中卸载。
+    remove_success: 已从我的游戏中删除。
 
   account:
     import_detail: |-

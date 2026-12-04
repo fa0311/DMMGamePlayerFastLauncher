@@ -37,6 +37,24 @@ class StoreGame:
         check_response(session.add_my_game(self.product_id, response["data"]["game_type"]).json())
 
 
+@dataclass(frozen=True)
+class MyGame:
+    """A game of My Games that is installed on a PC."""
+
+    product_id: str
+    title: str
+    game_type: str
+
+    @classmethod
+    def fetch(cls, session: DgpSession) -> list[MyGame]:
+        """The games of My Games, without the ones played in a browser."""
+        games = check_response(session.my_games().json())["data"]
+        return [cls(x["product_id"], x["title"], x["type"]) for x in games if x["is_game_requires_install"]]
+
+    def remove(self, session: DgpSession) -> None:
+        check_response(session.remove_my_game(self.product_id, self.game_type).json())
+
+
 class AgreementText(HTMLParser):
     """Collects the text of the HTML the terms of use come in, one line per piece of text."""
 

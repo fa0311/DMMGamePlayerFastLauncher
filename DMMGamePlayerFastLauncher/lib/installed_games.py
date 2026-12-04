@@ -55,8 +55,14 @@ class InstalledGames:
         if self.is_installed(game["productId"]):
             raise DgpGameAlreadyInstalledError(game["productId"])
         config["contents"] = [x for x in config["contents"] if x["productId"] != game["productId"]] + [game]
-        # DMM GAMES PLAYER offers this folder for the next install
-        config.setdefault("defaultInstallDir", str(Path(game["detail"]["path"]).parent))
+        # DMM GAMES PLAYER offers the folder of the last install for the next one
+        config["defaultInstallDir"] = str(Path(game["detail"]["path"]).parent)
+        self.write_config(config)
+
+    def remove_game(self, product_id: str) -> None:
+        """Remove the entry of a game that has been uninstalled."""
+        config = self.config()
+        config["contents"].remove(self.find_game(config, product_id))
         self.write_config(config)
 
     def set_version(self, product_id: str, version: str) -> None:

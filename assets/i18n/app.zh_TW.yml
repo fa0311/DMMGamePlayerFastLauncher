@@ -23,6 +23,8 @@ zh_TW:
     device: 註冊裝置
     device_list: 裝置清單
     game_update: 更新
+    game_uninstall: 解除安裝
+    game_remove: 從我的遊戲中刪除
     game_install: 安裝
     game_add: 新增至我的遊戲
 
@@ -157,6 +159,22 @@ zh_TW:
     add_not_found: 找不到遊戲。
     add: 新增至我的遊戲
     add_success: 已新增至「我的遊戲」。
+    uninstall_detail: |-
+      不使用 DMMGamePlayer，直接解除安裝已安裝的遊戲。
+      將刪除遊戲的資料夾。如果遊戲有專用的解除安裝程式，則執行該程式。
+
+    uninstall_account_path_tooltip: 請選擇用來取得遊戲解除安裝方式的帳號。
+    uninstall: 解除安裝
+    uninstall_confirm: 要解除安裝這款遊戲嗎？
+    uninstall_dmm_running: DMMGamePlayer 正在執行，因此無法解除安裝。請結束 DMMGamePlayer 後再試一次。
+    uninstall_success: 遊戲解除安裝完成。
+    remove_detail: |-
+      從「我的遊戲」中刪除遊戲。
+      已刪除的遊戲可以在「新增至我的遊戲」中重新加入。
+
+    remove: 從我的遊戲中刪除
+    remove_installed: 無法刪除已安裝的遊戲。請先在「解除安裝」中解除安裝。
+    remove_success: 已從我的遊戲中刪除。
 
   account:
     import_detail: |-

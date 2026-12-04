@@ -23,6 +23,8 @@ en_US:
     device: Register Device
     device_list: Device List
     game_update: Update
+    game_uninstall: Uninstall
+    game_remove: Remove from My Games
     game_install: Install
     game_add: Add to My Games
 
@@ -158,6 +160,22 @@ en_US:
     add_not_found: No games were found.
     add: Add to My Games
     add_success: Added to My Games.
+    uninstall_detail: |-
+      Uninstalls an installed game without DMMGamePlayer.
+      The folder of the game is deleted. If the game has its own uninstaller, it is run instead.
+
+    uninstall_account_path_tooltip: Select the account used to ask how the game is uninstalled.
+    uninstall: Uninstall
+    uninstall_confirm: Uninstall the game?
+    uninstall_dmm_running: Cannot uninstall while DMMGamePlayer is running. Close DMMGamePlayer and try again.
+    uninstall_success: Uninstalled the game.
+    remove_detail: |-
+      Removes a game from My Games.
+      A removed game can be added again from "Add to My Games".
+
+    remove: Remove from My Games
+    remove_installed: "An installed game cannot be removed. Uninstall it from \"Uninstall\" first."
+    remove_success: Removed from My Games.
 
   account:
     import_detail: |-
