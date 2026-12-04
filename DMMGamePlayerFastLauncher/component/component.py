@@ -1,4 +1,6 @@
+import time
 import tkinter as tk
+from collections import deque
 from collections.abc import Callable
 from pathlib import Path
 from tkinter import Frame, Misc, StringVar, filedialog
@@ -9,6 +11,7 @@ import i18n
 from component.var import PathVar
 from customtkinter import CTkBaseClass, CTkButton, CTkCheckBox, CTkEntry, CTkFrame, CTkLabel, CTkOptionMenu, CTkProgressBar, CTkToplevel, Variable
 from customtkinter import ThemeManager as CTkm
+from lib.game_files import UpdatePhase, UpdateProgress
 
 
 class LabelComponent(CTkFrame):
@@ -301,38 +304,83 @@ class ConfirmWindow(CTkToplevel):
 
 
 class CTkProgressWindow(CTkToplevel):
-    label: CTkLabel
-    progress: CTkProgressBar
-    now: float
-    max: float
+    """Shows an UpdateProgress, which another thread advances, until the window is destroyed."""
 
-    def __init__(self, master: Misc, now: float = 0, max: float = 1):
+    INTERVAL_MS = 100
+    # The speed is the average of this many seconds, so that it does not jump around
+    SPEED_SECONDS = 3
+
+    progress: UpdateProgress
+    phase: CTkLabel
+    amount: CTkLabel
+    bar: CTkProgressBar
+    speed: CTkLabel
+    samples: deque[tuple[float, UpdatePhase, int]]
+
+    def __init__(self, master: Misc, progress: UpdateProgress):
         super().__init__(master)
-        self.geometry("300x100")
-        self.label = CTkLabel(self, text="0.00%", justify=ctk.LEFT, anchor=ctk.W)
-        self.progress = CTkProgressBar(self, width=300)
+        self.title(i18n.t("app.component.progress"))
+        self.geometry("360x130")
+        self.resizable(False, False)
+        self.progress = progress
+        self.phase = CTkLabel(self, justify=ctk.LEFT, anchor=ctk.W)
+        self.amount = CTkLabel(self, justify=ctk.LEFT, anchor=ctk.W)
+        self.bar = CTkProgressBar(self, width=360)
+        self.speed = CTkLabel(self, justify=ctk.LEFT, anchor=ctk.W)
+        self.samples = deque()
 
         self.deiconify()
         self.lift()
         self.focus_force()
 
-        self.now = now
-        self.max = max
-
     def create(self):
-        CTkLabel(self, text=i18n.t("app.component.download")).pack(fill=ctk.X, expand=True, padx=10, pady=(10, 0))
-        self.label.pack(fill=ctk.X, expand=True, padx=10, pady=0)
-        self.progress.pack(fill=ctk.X, expand=True, padx=10, pady=(0, 10))
-
-        self.progress.set(self.now / self.max)
+        self.phase.pack(fill=ctk.X, padx=10, pady=(10, 0))
+        self.amount.pack(fill=ctk.X, padx=10)
+        self.bar.pack(fill=ctk.X, padx=10)
+        self.speed.pack(fill=ctk.X, padx=10, pady=(0, 10))
+        self.refresh()
         return self
 
-    def add(self, value: float):
-        self.now += value
-        self.progress.set(self.now / self.max)
-        self.label.configure(text=f"{(self.now / self.max * 100):.2f}%")
+    def refresh(self):
+        if not self.winfo_exists():
+            return
+        phase, done, total = self.progress.read()
+        share = done / total if total > 0 else 1
+        self.phase.configure(text=self.phase_text(phase))
+        self.amount.configure(text=f"{share * 100:.1f}%    {self.size_text(done)} / {self.size_text(total)}")
+        self.bar.set(share)
+        self.speed.configure(text=self.speed_text(phase, done, total))
+        self.after(self.INTERVAL_MS, self.refresh)
 
-    def set(self, value: float):
-        self.now = value
-        self.progress.set(self.now / self.max)
-        self.label.configure(text=f"{(self.now / self.max * 100):.2f}%")
+    @staticmethod
+    def phase_text(phase: UpdatePhase) -> str:
+        if phase == UpdatePhase.CHECK:
+            return i18n.t("app.component.progress_check")
+        return i18n.t("app.component.progress_download")
+
+    def speed_text(self, phase: UpdatePhase, done: int, total: int) -> str:
+        """The download speed and the time left. Empty while checking, which is over before a speed means anything."""
+        now = time.monotonic()
+        self.samples.append((now, phase, done))
+        while self.samples[0][1] != phase or now - self.samples[0][0] > self.SPEED_SECONDS:
+            self.samples.popleft()
+        since, _, done_then = self.samples[0]
+        if phase != UpdatePhase.DOWNLOAD or done == done_then:
+            return ""
+        speed = (done - done_then) / (now - since)
+        left = i18n.t("app.component.progress_left", time=self.time_text((total - done) / speed))
+        return f"{self.size_text(speed)}/s    {left}"
+
+    @staticmethod
+    def size_text(size: float) -> str:
+        for unit in ("B", "KB", "MB"):
+            if size < 1024:
+                return f"{size:.0f} {unit}" if unit == "B" else f"{size:.1f} {unit}"
+            size /= 1024
+        return f"{size:.2f} GB"
+
+    @staticmethod
+    def time_text(seconds: float) -> str:
+        minutes, seconds = divmod(round(seconds), 60)
+        hours, minutes = divmod(minutes, 60)
+        return f"{hours}:{minutes:02}:{seconds:02}" if hours else f"{minutes}:{seconds:02}"

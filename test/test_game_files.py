@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).parent.parent.joinpath("DMMGamePlayerFastLauncher")))
 
-from lib.game_files import GameFile, GameFiles
+from lib.game_files import GameFile, GameFiles, UpdatePhase, UpdateProgress
 
 TIMESTAMP = 1700000000000
 
@@ -110,11 +110,23 @@ class TestUpdate(GameFilesCase):
         self.assertEqual(self.updated(), [])
         self.assertEqual(self.session.requested, [])
 
-    def test_reports_the_progress_of_the_check_and_of_the_download(self):
-        progress: list[float] = []
-        self.files.update(self.directory, progress=progress.append)
-        self.assertEqual(progress.count(1), 2)
-        self.assertTrue(all(0 < x <= 1 for x in progress))
+    def test_reports_the_bytes_of_the_download(self):
+        progress = UpdateProgress()
+        self.files.update(self.directory, progress=progress)
+        size = sum(len(x) for x in self.latest.values())
+        self.assertEqual(progress.read(), (UpdatePhase.DOWNLOAD, size, size))
+
+    def test_reports_nothing_to_download_when_the_files_are_the_latest(self):
+        self.updated()
+        progress = UpdateProgress()
+        self.files.update(self.directory, progress=progress)
+        self.assertEqual(progress.read(), (UpdatePhase.DOWNLOAD, 0, 0))
+
+    def test_reports_the_bytes_of_the_check(self):
+        progress = UpdateProgress()
+        self.files.outdated(self.directory, False, progress)
+        size = sum(len(x) for x in self.latest.values())
+        self.assertEqual(progress.read(), (UpdatePhase.CHECK, size, size))
 
     def test_fails_when_the_download_is_refused(self):
         self.session.contents.clear()

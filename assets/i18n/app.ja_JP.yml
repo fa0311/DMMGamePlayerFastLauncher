@@ -231,7 +231,10 @@ ja_JP:
     "yes": はい
     "no": いいえ
 
-    download: ダウンロード中です...
+    progress: ゲームの更新
+    progress_check: ファイルを確認しています...
+    progress_download: ダウンロードしています...
+    progress_left: "残り %{time}"
 
   toast:
     report: 報告

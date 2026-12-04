@@ -3,14 +3,42 @@ from __future__ import annotations
 import concurrent.futures
 import hashlib
 import os
+import threading
 from collections.abc import Callable
 from dataclasses import dataclass
+from enum import Enum
 from pathlib import Path
 from urllib.parse import parse_qsl
 
 from lib.dgp_session import DgpSession
 
-Progress = Callable[[float], None]
+
+class UpdatePhase(Enum):
+    CHECK = "check"
+    DOWNLOAD = "download"
+
+
+class UpdateProgress:
+    """How far GameFiles.update() has got, in bytes. The threads of update() write it; whoever shows it reads it."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.phase = UpdatePhase.CHECK
+        self.done = 0
+        self.total = 0
+
+    def start(self, phase: UpdatePhase, total: int) -> None:
+        with self.lock:
+            self.phase, self.done, self.total = phase, 0, total
+
+    def add(self, size: int) -> None:
+        with self.lock:
+            self.done += size
+
+    def read(self) -> tuple[UpdatePhase, int, int]:
+        """The phase, the bytes done and the bytes of the whole phase, as of one moment."""
+        with self.lock:
+            return self.phase, self.done, self.total
 
 
 @dataclass(frozen=True)
@@ -93,17 +121,18 @@ class GameFiles:
         data = session.get_dgp(session.API_DGP.format(file_list_url)).json()["data"]
         return cls(session, data["domain"], signature, [GameFile.from_response(x) for x in data["file_list"]])
 
-    def update(self, directory: Path, verify: bool = False, progress: Progress = lambda _: None) -> list[GameFile]:
+    def update(self, directory: Path, verify: bool = False, progress: UpdateProgress | None = None) -> list[GameFile]:
         """Download the files that differ from the file list. Returns them.
 
         A file update() has checked or downloaded before is not read again as long as its size and
         modification time are untouched. verify reads every file, which also finds a file that got corrupted.
         """
+        progress = progress or UpdateProgress()
         outdated = self.outdated(directory, verify, progress)
         self.download(outdated, directory, progress)
         return outdated
 
-    def outdated(self, directory: Path, verify: bool, progress: Progress) -> list[GameFile]:
+    def outdated(self, directory: Path, verify: bool, progress: UpdateProgress) -> list[GameFile]:
         def is_outdated(file: GameFile) -> bool:
             if not file.check_hash:
                 return False
@@ -117,9 +146,15 @@ class GameFiles:
             file.mark(directory)
             return False
 
-        return [file for file, outdated in self.each(is_outdated, self.files, self.CHECK_WORKERS, lambda _: 1, progress) if outdated]
+        def check(file: GameFile) -> bool:
+            outdated = is_outdated(file)
+            progress.add(file.size)
+            return outdated
 
-    def download(self, files: list[GameFile], directory: Path, progress: Progress) -> None:
+        progress.start(UpdatePhase.CHECK, sum(x.size for x in self.files))
+        return [file for file, outdated in self.each(check, self.files, self.CHECK_WORKERS) if outdated]
+
+    def download(self, files: list[GameFile], directory: Path, progress: UpdateProgress) -> None:
         def save(file: GameFile) -> None:
             path = file.path(directory)
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -128,23 +163,19 @@ class GameFiles:
                 with open(path, "wb") as f:
                     for chunk in res.iter_content(GameFile.CHUNK_SIZE):
                         f.write(chunk)
+                        progress.add(len(chunk))
             file.mark(directory)
 
+        progress.start(UpdatePhase.DOWNLOAD, sum(x.size for x in files))
         # The largest first, so that the last ones do not leave most of the connections idle
         largest_first = sorted(files, key=lambda x: x.size, reverse=True)
-        for _ in self.each(save, largest_first, self.session.MAX_CONNECTIONS, lambda x: max(x.size, 1), progress):
+        for _ in self.each(save, largest_first, self.session.MAX_CONNECTIONS):
             pass
 
     @staticmethod
-    def each(task: Callable, files: list[GameFile], workers: int, weight: Callable[[GameFile], int], progress: Progress):
-        """Run task for every file in parallel, yielding (file, result) and reporting the done share of the weights."""
-        total = sum(weight(x) for x in files)
-        done = 0
+    def each(task: Callable, files: list[GameFile], workers: int):
+        """Run task for every file in parallel, yielding (file, result) as they finish."""
         with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
             tasks = {pool.submit(task, x): x for x in files}
             for future in concurrent.futures.as_completed(tasks):
-                file = tasks[future]
-                result = future.result()
-                done += weight(file)
-                progress(done / total)
-                yield file, result
+                yield tasks[future], future.result()

@@ -236,7 +236,10 @@ en_US:
     "yes": "Yes"
     "no": "No"
 
-    download: Downloading...
+    progress: Game Update
+    progress_check: Checking files...
+    progress_download: Downloading...
+    progress_left: "%{time} left"
 
   toast:
     report: Report

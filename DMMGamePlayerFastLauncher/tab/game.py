@@ -7,7 +7,7 @@ from component.component import ButtonComponent, CTkProgressWindow, OptionMenuCo
 from customtkinter import CTkBaseClass, CTkLabel, CTkScrollableFrame
 from lib.account import Account
 from lib.dgp_player import DgpPlayer
-from lib.game_files import GameFiles
+from lib.game_files import GameFiles, UpdateProgress
 from lib.thread import threading_wrapper
 from lib.toast import InputError, ToastController, error_toast
 from models.setting_data import AppConfig
@@ -56,10 +56,11 @@ class GameTab(CTkScrollableFrame):
         session, response = Account.from_name(self.account_path.get()).launch_game(product_id, game["gameType"])
         launch = response["data"]
 
-        box = CTkProgressWindow(self).create()
+        progress = UpdateProgress()
+        box = CTkProgressWindow(self, progress).create()
         try:
             files = GameFiles.fetch(session, launch["sign"], launch["file_list_url"])
-            repaired = files.update(Path(game["detail"]["path"]), verify=True, progress=box.set)
+            repaired = files.update(Path(game["detail"]["path"]), verify=True, progress=progress)
         finally:
             box.destroy()
 

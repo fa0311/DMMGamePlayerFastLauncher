@@ -234,7 +234,10 @@ zh_TW:
     "yes": 是
     "no": 否
 
-    download: 正在下載...
+    progress: 遊戲更新
+    progress_check: 正在檢查檔案...
+    progress_download: 正在下載...
+    progress_left: "剩餘 %{time}"
 
   toast:
     report: 報告

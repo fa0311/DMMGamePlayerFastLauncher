@@ -233,7 +233,10 @@ zh_CN:
     "yes": 是
     "no": 否
 
-    download: 正在下载...
+    progress: 游戏更新
+    progress_check: 正在检查文件...
+    progress_download: 正在下载...
+    progress_left: "剩余 %{time}"
 
   toast:
     report: 报告
