@@ -6,6 +6,7 @@ from typing import Callable
 import customtkinter as ctk
 from customtkinter import CTkButton, CTkFrame
 from customtkinter import ThemeManager as CTkm
+from lib.error_message import error_message
 from lib.toast import ErrorFrame
 from utils.utils import children_destroy
 
@@ -68,7 +69,7 @@ class TabMenuComponent:
         except Exception as e:
             logging.error(traceback.format_exc())
             children_destroy(self.body_master)
-            ErrorFrame(self.body_master, str(e), traceback.format_exc()).create().pack(fill=ctk.BOTH, padx=10, pady=10, expand=True)
+            ErrorFrame(self.body_master, error_message(e), traceback.format_exc()).create().pack(fill=ctk.BOTH, padx=10, pady=10, expand=True)
 
     def is_dark(self):
         return ctk.get_appearance_mode() == "Dark"

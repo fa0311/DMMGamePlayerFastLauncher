@@ -7,6 +7,7 @@ from typing import Callable, Union
 import customtkinter as ctk
 import i18n
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkTextbox, CTkToplevel
+from lib.error_message import error_message
 from static.config import UrlConfig
 from utils.utils import get_isinstance
 
@@ -17,7 +18,7 @@ def error_toast(func):
             assert isinstance(self.toast, ToastController)
             return func(self, *arg, **kwargs)
         except Exception as e:
-            self.toast.error(str(e))
+            self.toast.error(error_message(e))
             logging.error(traceback.format_exc())
             raise
 

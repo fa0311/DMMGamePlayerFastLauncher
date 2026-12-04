@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import Optional
 from xml.sax.saxutils import escape
 
-import i18n
 import psutil
 import win32security
 from static.config import AssetsPathConfig, DataPathConfig, SchtasksConfig
@@ -20,7 +19,7 @@ class AdminRunError(OSError):
 
     def __init__(self, code: int):
         self.code = code
-        super().__init__(i18n.t("app.lib.admin_run_error", code=code))
+        super().__init__(f"ShellExecuteW failed with code {code}")
 
 
 class ProcessManager:
