@@ -10,14 +10,14 @@ en_US:
     shortcut: Shortcut
     account: Account
     game: Game
-    setting: Setting
+    setting: Settings
     other: Other
     help: Help
     create: Create Shortcut
     edit: Edit Shortcut
     launch_create: Fast Launch GamePlayer
-    launch_edit: Edit Fast Launch GamePlayer
-    account_import: Import (Deprecated)
+    launch_edit: Edit GamePlayer Fast Launch
+    account_import: Import (Not Recommended)
     account_edit: Edit Account
     import_browser: Import from Browser
     device: Register Device
@@ -28,79 +28,81 @@ en_US:
 
   shortcut:
     filename: File Name
-    filename_tooltip: |
-      Please give this shortcut any name you like.
-      Using characters other than half-width alphanumeric characters may cause issues.
+    filename_tooltip: |-
+      Give this shortcut any name you like.
+      Characters other than ASCII letters and digits may cause problems.
 
     product_id: Select product_id
-    product_id_tooltip: |
-      The product_id is the ID used by DMM to identify games.
+    product_id_tooltip: |-
+      The product_id is the ID DMM uses to identify a game.
 
     account_create_detail: |-
-      Create a shortcut for fast launching DMMGamePlayer.
-      Please select the account you created in the 'Account' tab.
+      Create a shortcut that launches DMMGamePlayer fast.
+      Select an account you created on the "Account" tab.
 
     account_path: Select Account
     account_path_tooltip: |-
-      Please select the account you created in the 'Account' tab.
-    always_extract_from_dmm: Always extract from DMM (Deprecated)
+      Select an account you created on the "Account" tab.
+    always_extract_from_dmm: Always Extract from DMM (Not Recommended)
     game_args: Game Arguments
     game_args_tooltip: |-
       Specify the arguments to pass to the game.
-      For Unity-based games, you can input something like '-screen-fullscreen 0 -screen-width 1280 -screen-height 720' to launch the game in windowed mode with a resolution of 1280x720.
-    external_tool_path: External tool path
-    external_tool_path_tooltip: Specify the path here if you want to use an external tool when launching the game.
+      For a game made with Unity, "-screen-fullscreen 0 -screen-width 1280 -screen-height 720"
+      launches it in windowed mode at 1280x720.
+    external_tool_path: External Tool Path
+    external_tool_path_tooltip: Specify the path here to run an external tool when the game launches.
     auto_update: Automatically update the game on launch
     rich_presence: Enable Discord Rich Presence
     rich_presence_image: Show the game image in Discord Rich Presence
 
     create_bypass_shortcut_and_save: Create UAC Auto-Elevation Shortcut and Save Settings
-    create_bypass_shortcut_and_save_tooltip: |
-      Create a shortcut for UAC auto-elevation and save settings.
-      Select this option if the game requires administrator privileges to run.
+    create_bypass_shortcut_and_save_tooltip: |-
+      Create a shortcut that elevates through UAC automatically, and save the settings.
+      Select this if the game requires administrator privileges to launch.
 
     create_uac_shortcut_and_save: Create UAC Manual-Elevation Shortcut and Save Settings
     create_uac_shortcut_and_save_tooltip: |-
-      Create and save a shortcut for UAC manual-elevation.
-      Select this option if the game requires administrator privileges to run.
-      Since the UAC dialog will appear every time the game is launched, manual elevation is required.
-      It is executed in the same process, enhancing integration with other software.
+      Create a shortcut that elevates through UAC manually, and save the settings.
+      Select this if the game requires administrator privileges to launch.
+      The UAC dialog appears every time the game launches, and you have to accept it.
+      The game runs in the same process, which works better with other software.
 
     create_shortcut_and_save: Create Shortcut and Save Settings
-    create_shortcut_and_save_tooltip: |
-      Create a shortcut and save settings.
-      Select this option if the game does not require administrator privileges to run.
-      Selecting this option for a game that requires administrator privileges will result in an error.
+    create_shortcut_and_save_tooltip: |-
+      Create a shortcut and save the settings.
+      Select this if the game does not require administrator privileges to launch.
+      A game that requires administrator privileges fails with this option.
 
     save_only: Save Settings Only
-    save_only_tooltip: |
-      Save settings without creating a shortcut.
-      To launch the saved settings from a shortcut, execute the command line:
-      `DMMGamePlayerFastLauncher.exe [File Name] --type game`.
+    save_only_tooltip: |-
+      Save the settings without creating a shortcut.
+      To launch with the saved settings, run
+      "DMMGamePlayerFastLauncher.exe [File Name] --type game" on the command line.
 
-    add_detail: Create a shortcut and settings for fast launch.
+    add_detail: Create a fast launch shortcut and its settings.
     edit_detail: Edit the settings of the fast launch shortcut.
 
     file_select: Select File
 
-    product_id_not_entered: product_id is not entered.
-    filename_not_entered: File name is not entered.
-    account_path_not_entered: Account not selected.
-    administrator_error: Administrator privileges are required. Please create a 'UAC auto-elevated shortcut'.
+    product_id_not_entered: No product_id entered.
+    filename_not_entered: No file name entered.
+    account_path_not_entered: No account selected.
+    administrator_error: Administrator privileges are required. Create a "UAC Auto-Elevation Shortcut".
     file_not_selected: No file selected.
-    save_success: Saved successfully.
+    save_success: Saved.
     delete: Delete
 
-    account_edit_detail: Edit settings for fast launching DMMGamePlayer.
+    account_edit_detail: Edit the settings of a shortcut that launches DMMGamePlayer fast.
     dgp_args: DMMGamePlayer Arguments
     dgp_args_tooltip: |-
       Specify the arguments to pass to DMMGamePlayer.
-      For example, entering 'dmmgameplayer://play/GCL/priconner/cl/win' will launch 'Princess Connect! Re:Dive' in DMMGamePlayer.
-      Leave it blank to launch only DMMGamePlayer.
-    unity_command_line_args: Learn more about Unity command line arguments
+      For example, "dmmgameplayer://play/GCL/priconner/cl/win" makes DMMGamePlayer
+      launch "Princess Connect! Re:Dive" when it starts.
+      Leave it blank to launch DMMGamePlayer only.
+    unity_command_line_args: Learn More About Unity Command-Line Arguments
     unity_command_line_args_tooltip: |-
-      Opens a site about Unity command-line arguments.
-      This may be helpful if the game you are launching is made with Unity.
+      Opens the Unity documentation on command-line arguments.
+      It may help if the game you launch is made with Unity.
     unity_command_line_args_link: https://docs.unity3d.com/Manual/PlayerCommandLineArguments.html
 
   game:
@@ -124,42 +126,42 @@ en_US:
 
   account:
     import_detail: |-
-      Import your DMMGamePlayer account information into DMMGamePlayerFastLauncher.
-      This operation is deprecated. It is recommended to import from the browser.
+      Import the account logged in to DMMGamePlayer into DMMGamePlayerFastLauncher.
+      This is not recommended. Import from the browser instead.
 
     filename_tooltip: |-
-      Please provide any name for this account.
-      Using non-alphanumeric characters may cause problems.
+      Give this account any name you like.
+      Characters other than ASCII letters and digits may cause problems.
     import: Import
     filename: File Name
-    filename_not_entered: File name is not entered.
+    filename_not_entered: No file name entered.
     filename_already_exists: That file name already exists.
-    filename_reserved: The filename is reserved.
+    filename_reserved: That file name is reserved.
     import_error: Import failed.
     import_success: Import succeeded.
 
     file_select: Select File
 
-    import_browser_detail: Launch the browser to import account information from DMMGamePlayer.
+    import_browser_detail: Launch a browser and import your DMMGamePlayer account.
     browser_select: Select Browser
-    auto_refresh: Automatically refresh login session
+    auto_refresh: Refresh the login session automatically
     browser_select_tooltip: |-
-      Choose your preferred browser.
-      The specified browser will launch and open the login screen.
-    browser_not_selected: Browser not selected.
+      Select the browser to use.
+      It launches and opens the login page.
+    browser_not_selected: No browser selected.
     import_browser: Import
-    import_browser_success: Imported successfully.
+    import_browser_success: Import succeeded.
 
     edit_detail: |-
-      Edit your account information.
-      This is an advanced operation.
+      Edit the account information.
+      This is a very advanced operation.
 
     save: Save
     delete: Delete
-    save_success: Saved successfully.
+    save_success: Saved.
 
     device_detail: |-
-      Enter the 'Device Authentication Code' sent to your email address.
+      Enter the "Device Authentication Code" sent to your email address.
 
     send_auth_code: Send Authentication Code
     auth: Authenticate
@@ -167,11 +169,11 @@ en_US:
     hardware_name: Device Name
     auth_code: Device Authentication Code
     auth_code_tooltip: |-
-      Enter the alphanumeric code provided in your email.
-    send_auth_code_success: Authentication code sent successfully.
+      Enter the letters and digits in the email.
+    send_auth_code_success: Authentication code sent.
     auth_success: Authentication succeeded.
-    device_list_success: Device list retrieved successfully.
-    delete_success: Deleted successfully.
+    device_list_success: Device list retrieved.
+    delete_success: Deleted.
 
     device_registrations: "Registered Devices: %{count} / %{limit}"
 
@@ -179,7 +181,7 @@ en_US:
     save: Save
     reset_all_settings: Reset All Settings
     confirm_reset: Are you sure you want to reset all settings?
-    save_success: Settings saved successfully.
+    save_success: Settings saved.
     dmm_game_player_program_folder: DMMGamePlayer Program Folder
     dmm_game_player_data_folder: DMMGamePlayer Data Folder
     lang: Language
@@ -189,13 +191,13 @@ en_US:
     font_preset: Font Preset
     font_preset_tooltip: |-
       Select a font preset.
-      i18n: Optimized fonts for each language will be selected.
-      os: The default font of the operating system will be selected.
-      theme: Fonts matching the theme will be selected.
+      i18n: The font suited to each language.
+      os: The default font of the operating system.
+      theme: The font that goes with the theme.
 
     proxy_all: Proxy
     proxy_all_tooltip: |-
-      Set up the game's proxy.
+      Set the proxy the game uses.
       Example: http://127.0.0.1:80
                https://127.0.0.1:443
                socks5://127.0.0.1:1080
@@ -203,7 +205,7 @@ en_US:
 
     dmm_proxy_all: DMM Proxy
     dmm_proxy_all_tooltip: |-
-      Set up DMM's proxy.
+      Set the proxy used for DMM.
       Example: http://127.0.0.1:80
                https://127.0.0.1:443
                socks5://127.0.0.1:1080
@@ -212,23 +214,23 @@ en_US:
     window_scaling: Window Scaling
     debug_window: Show Debug Window
     output_logfile: Log to File
-    mask_token: Hide tokens on the log
+    mask_token: Hide Tokens in the Log
 
     device_detail: |-
-      Configure device information for device authentication.
-      These values do not need to be accurate.
+      Set the device information used for device authentication.
+      Any values will do.
 
     mac_address: MAC Address
     hdd_serial: HDD Serial
     motherboard: Motherboard ID
     user_os: OS
 
-    other_detail: Edit tool settings in a text editor.
+    other_detail: Edit the settings of this tool in a text editor.
     open_save_folder: Open Settings Folder
 
   help:
     coop_in_develop: Contribute to Development
-    donations_to_developer: Donate to Developer
+    donations_to_developer: Donate to the Developer
     bug_report: Report a Bug
 
   launch:
@@ -239,7 +241,7 @@ en_US:
   component:
     required: This field is required.
     required_symbol: "*"
-    reference: Reference
+    reference: Browse
 
     "yes": "Yes"
     "no": "No"
