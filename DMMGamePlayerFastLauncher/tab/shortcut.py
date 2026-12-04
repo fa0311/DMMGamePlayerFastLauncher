@@ -1,7 +1,9 @@
+import logging
 import webbrowser
+from contextlib import contextmanager
 from pathlib import Path
 from tkinter import Frame, StringVar
-from typing import Callable
+from typing import Iterator, Optional
 
 import customtkinter as ctk
 import i18n
@@ -21,6 +23,7 @@ from lib.DGPSessionBase import check_response
 from lib.DGPSessionWrap import DgpSessionWrap
 from lib.process_manager import Schtasks, Shortcut
 from lib.toast import ToastController, error_toast
+from lib.transaction import Transaction
 from models.setting_data import AppConfig
 from models.shortcut_data import LauncherShortcutData, ShortcutData
 from static.config import DataPathConfig
@@ -112,7 +115,7 @@ class ShortcutBase(CTkScrollableFrame):
         ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.save_only_tooltip"), command=self.save_only_callback).create()
         return self
 
-    def save(self):
+    def save(self, tx: Transaction):
         if self.data.product_id.get() == "":
             raise Exception(i18n.t("app.shortcut.product_id_not_entered"))
         if self.filename.get() == "":
@@ -121,76 +124,62 @@ class ShortcutBase(CTkScrollableFrame):
             raise Exception(i18n.t("app.shortcut.account_path_not_entered"))
 
         path = DataPathConfig.SHORTCUT.joinpath(self.filename.get()).with_suffix(".json")
+        tx.track(path)
         file_create(path, name=i18n.t("app.shortcut.filename"))
         self.data.write_path(path)
 
-    def save_handler(self, fn: Callable[[], None]):
-        pass
+    @contextmanager
+    def saving(self) -> Iterator[Transaction]:
+        """Save the settings. What the caller does with the transaction is undone together with them on failure."""
+        with Transaction() as tx:
+            self.save(tx)
+            yield tx
+
+    def create_shortcut(self, tx: Transaction, name: str, icon: Optional[Path], args: list[str], target: Optional[Path] = None):
+        source = Env.DESKTOP.joinpath(name).with_suffix(".lnk")
+        tx.track(source)
+        Shortcut().create(source=source, target=target, args=args, icon=icon)
+
+    def get_game_info_or_default(self) -> tuple[str, Optional[Path], bool]:
+        try:
+            return self.get_game_info()
+        except Exception:
+            logging.exception("Failed to get game info")
+            self.toast.error(i18n.t("app.shortcut.game_info_error"))
+            return self.filename.get(), None, False
 
     @error_toast
     def bypass_callback(self):
-        def fn():
+        with self.saving() as tx:
             task = Schtasks(self.filename.get())
             if task.check():
+                tx.track(task.xml_path)
                 task.set()
-            try:
-                name, icon, admin = self.get_game_info()
-            except Exception:
-                name, icon = self.filename.get(), None
-                self.toast.error(i18n.t("app.shortcut.game_info_error"))
-            source = Env.DESKTOP.joinpath(name).with_suffix(".lnk")
-            args = ["/run", "/tn", task.name]
-            Shortcut().create(source=source, target=Env.SCHTASKS, args=args, icon=icon)
-            self.toast.info(i18n.t("app.shortcut.save_success"))
-
-        self.save_handler(fn)
+            name, icon, _ = self.get_game_info_or_default()
+            self.create_shortcut(tx, name, icon, args=["/run", "/tn", task.name], target=Env.SCHTASKS)
+        self.toast.info(i18n.t("app.shortcut.save_success"))
 
     @error_toast
     def uac_callback(self):
-        def fn():
-            try:
-                try:
-                    name, icon, admin = self.get_game_info()
-                except Exception:
-                    name, icon = self.filename.get(), None
-                    self.toast.error(i18n.t("app.shortcut.game_info_error"))
-                source = Env.DESKTOP.joinpath(name).with_suffix(".lnk")
-                args = [self.filename.get()]
-                Shortcut().create(source=source, args=args, icon=icon)
-                self.toast.info(i18n.t("app.shortcut.save_success"))
-            except Exception:
-                DataPathConfig.SHORTCUT.joinpath(self.filename.get()).with_suffix(".json").unlink()
-                raise
-
-        self.save_handler(fn)
+        with self.saving() as tx:
+            name, icon, _ = self.get_game_info_or_default()
+            self.create_shortcut(tx, name, icon, args=[self.filename.get()])
+        self.toast.info(i18n.t("app.shortcut.save_success"))
 
     @error_toast
     def save_callback(self):
-        def fn():
-            try:
-                try:
-                    name, icon, admin = self.get_game_info()
-                except Exception:
-                    name, icon, admin = self.filename.get(), None, False
-                    self.toast.error(i18n.t("app.shortcut.game_info_error"))
-                if admin:
-                    raise Exception(i18n.t("app.shortcut.administrator_error"))
-            except Exception:
-                DataPathConfig.SHORTCUT.joinpath(self.filename.get()).with_suffix(".json").unlink()
-                raise
-            source = Env.DESKTOP.joinpath(name).with_suffix(".lnk")
-            args = [self.filename.get()]
-            Shortcut().create(source=source, args=args, icon=icon)
-            self.toast.info(i18n.t("app.shortcut.save_success"))
-
-        self.save_handler(fn)
+        with self.saving() as tx:
+            name, icon, admin = self.get_game_info_or_default()
+            if admin:
+                raise Exception(i18n.t("app.shortcut.administrator_error"))
+            self.create_shortcut(tx, name, icon, args=[self.filename.get()])
+        self.toast.info(i18n.t("app.shortcut.save_success"))
 
     @error_toast
     def save_only_callback(self):
-        def fn():
-            self.toast.info(i18n.t("app.shortcut.save_success"))
-
-        self.save_handler(fn)
+        with self.saving():
+            pass
+        self.toast.info(i18n.t("app.shortcut.save_success"))
 
     def unity_command_line_args_callback(self):
         webbrowser.open(i18n.t("app.shortcut.unity_command_line_args_link"))
@@ -236,10 +225,6 @@ class ShortcutCreate(ShortcutBase):
 
         return self
 
-    def save_handler(self, fn: Callable[[], None]):
-        self.save()
-        fn()
-
 
 class ShortcutEdit(ShortcutBase):
     selected: StringVar
@@ -268,23 +253,14 @@ class ShortcutEdit(ShortcutBase):
 
         return self
 
-    def save_handler(self, fn: Callable[[], None]):
-        selected = DataPathConfig.SHORTCUT.joinpath(self.selected.get())
-        selected.with_suffix(".json").rename(selected.with_suffix(".json.bak"))
-        try:
-            self.save()
-            try:
-                fn()
-            except Exception as e:
-                try:
-                    DataPathConfig.SHORTCUT.joinpath(self.filename.get()).with_suffix(".json").unlink()
-                except Exception:
-                    pass
-                raise e
-        except Exception:
-            selected.with_suffix(".json.bak").rename(selected.with_suffix(".json"))
-            raise
-        selected.with_suffix(".json.bak").unlink()
+    @contextmanager
+    def saving(self) -> Iterator[Transaction]:
+        selected = DataPathConfig.SHORTCUT.joinpath(self.selected.get()).with_suffix(".json")
+        with Transaction() as tx:
+            tx.track(selected)
+            selected.unlink()
+            self.save(tx)
+            yield tx
         self.values.remove(self.selected.get())
         self.values.append(self.filename.get())
         self.selected.set(self.filename.get())
@@ -336,33 +312,37 @@ class LauncherShortcutBase(CTkScrollableFrame):
         CTkButton(self, text=i18n.t("app.shortcut.save_only"), command=self.save_only_callback).pack(fill=ctk.X, pady=5)
         return self
 
-    def save(self):
+    def save(self, tx: Transaction):
         if self.filename.get() == "":
             raise Exception(i18n.t("app.shortcut.filename_not_entered"))
         if self.data.account_path.get() == "":
             raise Exception(i18n.t("app.shortcut.file_not_selected"))
 
         path = DataPathConfig.ACCOUNT_SHORTCUT.joinpath(self.filename.get()).with_suffix(".json")
+        tx.track(path)
         file_create(path, name=i18n.t("app.shortcut.filename"))
         self.data.write_path(path)
 
+    @contextmanager
+    def saving(self) -> Iterator[Transaction]:
+        with Transaction() as tx:
+            self.save(tx)
+            yield tx
+
     @error_toast
     def save_callback(self):
-        self.save()
-        try:
+        with self.saving() as tx:
             name = self.filename.get()
             source = Env.DESKTOP.joinpath(name).with_suffix(".lnk")
-            args = [name, "--type", "launcher"]
             icon = AppConfig.DATA.dmm_game_player_program_folder.get_path().joinpath("DMMGamePlayer.exe")
-            Shortcut().create(source=source, args=args, icon=icon)
-            self.toast.info(i18n.t("app.shortcut.save_success"))
-        except Exception:
-            DataPathConfig.ACCOUNT_SHORTCUT.joinpath(self.filename.get()).with_suffix(".json").unlink()
-            raise
+            tx.track(source)
+            Shortcut().create(source=source, args=[name, "--type", "launcher"], icon=icon)
+        self.toast.info(i18n.t("app.shortcut.save_success"))
 
     @error_toast
     def save_only_callback(self):
-        self.save()
+        with self.saving():
+            pass
         self.toast.info(i18n.t("app.shortcut.save_success"))
 
 
@@ -401,19 +381,18 @@ class LauncherShortcutEdit(LauncherShortcutBase):
 
         return self
 
-    def save(self):
+    @contextmanager
+    def saving(self) -> Iterator[Transaction]:
         selected = DataPathConfig.ACCOUNT_SHORTCUT.joinpath(self.selected.get()).with_suffix(".json")
-        selected.rename(selected.with_suffix(".json.bak"))
-        try:
-            super().save()
-            selected.with_suffix(".json.bak").unlink()
-            self.values.remove(self.selected.get())
-            self.values.append(self.filename.get())
-            self.selected.set(self.filename.get())
-            self.option_callback("_")
-        except Exception:
-            selected.with_suffix(".json.bak").rename(selected.with_suffix(".json"))
-            raise
+        with Transaction() as tx:
+            tx.track(selected)
+            selected.unlink()
+            self.save(tx)
+            yield tx
+        self.values.remove(self.selected.get())
+        self.values.append(self.filename.get())
+        self.selected.set(self.filename.get())
+        self.option_callback("_")
 
     @error_toast
     def delete_callback(self):

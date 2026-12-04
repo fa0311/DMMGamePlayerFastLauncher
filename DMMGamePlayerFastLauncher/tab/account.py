@@ -1,6 +1,6 @@
 from pathlib import Path
 from tkinter import BooleanVar, StringVar
-from typing import Callable, Optional, TypeVar
+from typing import Optional, TypeVar
 
 import customtkinter as ctk
 import i18n
@@ -10,6 +10,7 @@ from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkScroll
 from lib.DGPSessionBase import check_response
 from lib.DGPSessionWrap import DgpSessionWrap
 from lib.toast import ToastController, error_toast
+from lib.transaction import Transaction
 from models.shortcut_data import BrowserConfigData
 from static.config import DataPathConfig
 from static.constant import Constant
@@ -135,11 +136,13 @@ class AccountBrowserImport(CTkScrollableFrame):
         res = session.post_dgp(DgpSessionWrap.ACCESS_TOKEN, json={"code": code}).json()
         check_response(res)
         session.actauth = {"accessToken": res["data"]["access_token"]}
-        session.write_bytes(str(path))
-        if self.auto_refresh.get():
-            config_path = DataPathConfig.BROWSER_CONFIG.joinpath(self.name.get()).with_suffix(".json")
-            file_create(config_path, name=i18n.t("app.account.filename"))
-            self.data.write_path(config_path)
+        config_path = DataPathConfig.BROWSER_CONFIG.joinpath(self.name.get()).with_suffix(".json")
+        with Transaction() as tx:
+            tx.track(path, config_path)
+            session.write_bytes(str(path))
+            if self.auto_refresh.get():
+                file_create(config_path, name=i18n.t("app.account.filename"))
+                self.data.write_path(config_path)
         self.toast.info(i18n.t("app.account.import_browser_success"))
 
 
@@ -204,31 +207,22 @@ class AccountEdit(CTkScrollableFrame):
         config_path = DataPathConfig.BROWSER_CONFIG.joinpath(self.filename.get()).with_suffix(".json")
         config_body_path = DataPathConfig.BROWSER_CONFIG.joinpath(self.body_filename.get()).with_suffix(".json")
 
-        def check_file(callback: Callable[[], None]):
-            if self.browser_config:
-                callback()
+        renamed = path != body_path
+        session = DgpSessionWrap.read_cookies(path)
+        for key in session.actauth.keys():
+            session.actauth[key] = self.body_var[key].get()
 
-        def write():
-            session = DgpSessionWrap.read_cookies((Path(path)))
-            for key in session.actauth.keys():
-                session.actauth[key] = self.body_var[key].get()
+        with Transaction() as tx:
+            tx.track(path, config_path, body_path, config_body_path)
+            if renamed:
+                file_create(body_path, name=i18n.t("app.account.filename"))
+                path.unlink()
+                config_path.unlink(missing_ok=True)
             session.write_bytes(str(body_path))
             if self.browser_config:
                 self.browser_config.write_path(config_body_path)
 
-        if path == body_path:
-            write()
-        else:
-            try:
-                file_create(body_path, name=i18n.t("app.account.filename"))
-                check_file(lambda: file_create(config_body_path, name=i18n.t("app.account.filename")))
-                write()
-            except Exception as e:
-                body_path.unlink()
-                config_body_path.unlink()
-                raise e
-            path.unlink()
-            check_file(lambda: config_path.unlink())
+        if renamed:
             self.values.remove(self.filename.get())
             self.values.append(self.body_filename.get())
             self.filename.set(self.body_filename.get())
@@ -241,7 +235,11 @@ class AccountEdit(CTkScrollableFrame):
     @error_toast
     def delete_callback(self):
         path = DataPathConfig.ACCOUNT.joinpath(self.filename.get()).with_suffix(".bytes")
-        path.unlink()
+        config_path = DataPathConfig.BROWSER_CONFIG.joinpath(self.filename.get()).with_suffix(".json")
+        with Transaction() as tx:
+            tx.track(path, config_path)
+            path.unlink()
+            config_path.unlink(missing_ok=True)
         self.values.remove(self.filename.get())
         self.filename.set("")
         children_destroy(self)

@@ -119,9 +119,12 @@ class Schtasks:
         self.name = SchtasksConfig.NAME.format(self.file)
         self.args = args
 
+    @property
+    def xml_path(self) -> Path:
+        return DataPathConfig.SCHTASKS.joinpath(self.file).with_suffix(".xml")
+
     def check(self) -> bool:
-        xml_path = DataPathConfig.SCHTASKS.joinpath(self.file).with_suffix(".xml")
-        return not xml_path.exists()
+        return not self.xml_path.exists()
 
     def set(self) -> None:
         with open(AssetsPathConfig.SCHTASKS, "r", encoding="utf-8") as f:
@@ -140,16 +143,16 @@ class Schtasks:
         template = template.replace(r"{{ARGUMENTS}}", escape(" ".join(f"{x}" for x in args)))
         template = template.replace(r"{{WORKING_DIRECTORY}}", escape(os.getcwd()))
 
-        xml_path = DataPathConfig.SCHTASKS.joinpath(self.file).with_suffix(".xml")
         # schtasks reads the file as UTF-16 (as declared in the template) or the ANSI code page, never UTF-8
-        with open(xml_path, "w", encoding="utf-16") as f:
+        with open(self.xml_path, "w", encoding="utf-16") as f:
             f.write(template)
-        create_args = [Env.SCHTASKS, "/create", "/xml", str(xml_path.absolute()), "/tn", self.name]
+        # /f: replace a task left by an earlier, rolled back registration instead of asking in the elevated console
+        create_args = [Env.SCHTASKS, "/create", "/f", "/xml", str(self.xml_path.absolute()), "/tn", self.name]
 
         try:
             ProcessManager.admin_run(create_args)
         except AdminRunError:
-            xml_path.unlink()
+            self.xml_path.unlink()
             raise
 
     def delete(self) -> None:
