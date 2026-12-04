@@ -30,6 +30,7 @@ class TestCheckResponse(unittest.TestCase):
 class TestLaunchUrl(unittest.TestCase):
     def test_known_game_type(self):
         self.assertEqual(DgpSession().get_launch_url("GCL"), DgpSession.LAUNCH_CL)
+        self.assertEqual(DgpSession().get_launch_url("GMAIN"), DgpSession.LAUNCH_PKG)
 
     def test_unknown_game_type(self):
         with self.assertRaises(UnknownGameTypeError) as e:
