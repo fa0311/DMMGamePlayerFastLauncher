@@ -1,7 +1,7 @@
 import logging
 import traceback
+from collections.abc import Callable
 from tkinter import Misc
-from typing import Callable
 
 import customtkinter as ctk
 from customtkinter import CTkButton, CTkFrame

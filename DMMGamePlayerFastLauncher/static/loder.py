@@ -16,7 +16,7 @@ def config_loder():
         raise FileNotFoundError(f"{AssetsPathConfig.PATH} not found")
 
     if DataPathConfig.APP_CONFIG.exists():
-        with open(DataPathConfig.APP_CONFIG, "r", encoding="utf-8") as f:
+        with open(DataPathConfig.APP_CONFIG, encoding="utf-8") as f:
             AppConfig.DATA = SettingData.from_dict(json.load(f))
     else:
         AppConfig.DATA = SettingData()
@@ -24,7 +24,7 @@ def config_loder():
             json.dump(AppConfig.DATA.to_dict(), f)
 
     if DataPathConfig.DEVICE.exists():
-        with open(DataPathConfig.DEVICE, "r", encoding="utf-8") as f:
+        with open(DataPathConfig.DEVICE, encoding="utf-8") as f:
             AppConfig.DEVICE = DeviceData.from_dict(json.load(f))
     else:
         AppConfig.DEVICE = DeviceData()

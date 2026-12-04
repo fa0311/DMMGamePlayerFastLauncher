@@ -28,7 +28,7 @@ class TestTransaction(unittest.TestCase):
         with self.assertRaises(ZeroDivisionError):
             with Transaction() as tx:
                 self.change(tx)
-                1 / 0
+                raise ZeroDivisionError
         self.assertEqual(self.existing.read_text(), "old")
         self.assertFalse(self.new.exists())
 
@@ -37,7 +37,7 @@ class TestTransaction(unittest.TestCase):
             with Transaction() as tx:
                 tx.track(self.existing)
                 self.existing.write_text("new")
-                1 / 0
+                raise ZeroDivisionError
         self.assertEqual(self.existing.read_text(), "old")
 
     def test_rollback_runs_newest_first(self):
@@ -46,7 +46,7 @@ class TestTransaction(unittest.TestCase):
             with Transaction() as tx:
                 tx.on_rollback(lambda: order.append(1))
                 tx.on_rollback(lambda: order.append(2))
-                1 / 0
+                raise ZeroDivisionError
         self.assertEqual(order, [2, 1])
 
     def test_commit_does_not_undo(self):

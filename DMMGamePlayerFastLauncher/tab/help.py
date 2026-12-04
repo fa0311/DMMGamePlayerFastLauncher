@@ -19,7 +19,7 @@ class HelpTab(CTkScrollableFrame):
         CTkButton(self, text=i18n.t("app.help.donations_to_developer"), command=self.donation_callback).pack(fill=ctk.X, pady=10)
         CTkButton(self, text=i18n.t("app.help.bug_report"), command=self.report_callback).pack(fill=ctk.X, pady=10)
 
-        with open(AssetsPathConfig.LICENSE, "r", encoding="utf-8") as f:
+        with open(AssetsPathConfig.LICENSE, encoding="utf-8") as f:
             license = f.read()
 
         box = CTkTextbox(self, width=590, height=400)

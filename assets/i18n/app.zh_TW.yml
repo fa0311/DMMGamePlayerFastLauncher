@@ -214,7 +214,6 @@ zh_TW:
     export_error: 匯出失敗。
     import_error: 匯入失敗。
 
-    admin_error: 需要管理員權限。
 
   component:
     required: 此字段為必填項目。

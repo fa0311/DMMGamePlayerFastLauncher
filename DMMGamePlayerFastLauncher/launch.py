@@ -4,8 +4,8 @@ import sys
 import time
 import traceback
 from base64 import b64encode
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 import customtkinter as ctk
 import i18n
@@ -81,7 +81,7 @@ class GameLauncher(CTk):
             if data.auto_update.get():
                 download = session.download(response["data"]["sign"], response["data"]["file_list_url"], game_file)
                 box = CTkProgressWindow(self).create()
-                for progress, file in download:
+                for progress, _ in download:
                     box.set(progress)
                 box.destroy()
                 game["detail"]["version"] = response["data"]["latest_version"]
