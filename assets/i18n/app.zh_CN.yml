@@ -102,8 +102,15 @@ zh_CN:
     unity_command_line_args_link: https://docs.unity3d.com/cn/current/Manual/PlayerCommandLineArguments.html
 
   game:
-    verify_files_detail: |-
-      读取已安装游戏的所有文件，并重新下载缺失或损坏的文件。
+    detail: 无需启动即可更新或验证已安装的游戏。
+    update: 检查更新
+    update_tooltip: |-
+      如果游戏不是最新版本，则下载有变化的文件并更新到最新版本。
+
+    update_latest: 游戏已是最新版本。
+    update_success: "已将游戏更新到最新版本。下载的文件数: %{count}"
+    verify_files_tooltip: |-
+      读取游戏的所有文件，并重新下载缺失或损坏的文件。
       如果游戏不是最新版本，则会更新到最新版本。
       根据游戏的大小，可能需要一些时间。
 
