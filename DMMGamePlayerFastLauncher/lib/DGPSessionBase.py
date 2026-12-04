@@ -6,7 +6,6 @@ import random
 from pathlib import Path
 from urllib.parse import parse_qsl
 
-import i18n
 import requests
 import requests.cookies
 from static.dgp_version import DGP5_ELECTRON_VERSION, DGP5_VERSION
@@ -44,10 +43,7 @@ class DgpApiError(Exception):
     def __init__(self, response: dict):
         self.result_code: int = response["result_code"]
         self.error: str | None = response.get("error")
-        super().__init__(self.message())
-
-    def message(self) -> str:
-        return f"{self.error} (result_code: {self.result_code})"
+        super().__init__(f"{self.error} (result_code: {self.result_code})")
 
     @classmethod
     def from_response(cls, response: dict) -> "DgpApiError":
@@ -60,15 +56,9 @@ class DgpApiError(Exception):
 class DgpLoginRequiredError(DgpApiError):
     RESULT_CODE = 203  # LOGIN_REQUIRED
 
-    def message(self) -> str:
-        return i18n.t("app.lib.login_required") + "\n" + super().message()
-
 
 class DgpDeviceCheckError(DgpApiError):
     RESULT_CODE = 307  # DEVICE_CHECK_FAILURE
-
-    def message(self) -> str:
-        return i18n.t("app.lib.device_auth_required") + "\n" + super().message()
 
 
 def check_response(response: dict) -> dict:
@@ -79,7 +69,7 @@ def check_response(response: dict) -> dict:
 
 class DMMAlreadyRunningException(Exception):
     def __init__(self):
-        super().__init__(i18n.t("app.lib.dmm_already_running"))
+        super().__init__("DMM GAMES PLAYER is running")
 
 
 class DgpConfigNotFoundError(FileNotFoundError):
@@ -87,13 +77,13 @@ class DgpConfigNotFoundError(FileNotFoundError):
 
     def __init__(self, path: Path):
         self.path = path
-        super().__init__(i18n.t("app.lib.dgp_config_not_found"))
+        super().__init__(f"{path} does not exist")
 
 
 class DgpGameNotInstalledError(LookupError):
     def __init__(self, product_id: str):
         self.product_id = product_id
-        super().__init__(i18n.t("app.lib.game_not_installed", product_id=product_id))
+        super().__init__(f"{product_id} is not installed")
 
 
 class DgpSessionBase:
