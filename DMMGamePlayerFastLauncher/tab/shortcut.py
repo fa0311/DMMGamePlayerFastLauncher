@@ -1,7 +1,6 @@
 import webbrowser
 from pathlib import Path
 from tkinter import Frame, StringVar
-from typing import Optional
 
 import customtkinter as ctk
 import i18n
@@ -87,7 +86,7 @@ class ShortcutWriter:
         return task
 
     @staticmethod
-    def create_shortcut(tx: Transaction, name: str, icon: Path, args: list[str], target: Optional[Path] = None):
+    def create_shortcut(tx: Transaction, name: str, icon: Path, args: list[str], target: Path | None = None):
         source = Env.DESKTOP.joinpath(name).with_suffix(".lnk")
         tx.track(source)
         Shortcut.create(source=source, target=target, args=args, icon=icon)

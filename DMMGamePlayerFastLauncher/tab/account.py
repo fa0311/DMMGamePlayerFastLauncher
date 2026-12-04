@@ -1,5 +1,5 @@
 from tkinter import BooleanVar, StringVar
-from typing import Optional, TypeVar
+from typing import TypeVar
 
 import customtkinter as ctk
 import i18n
@@ -138,7 +138,7 @@ class AccountEdit(CTkScrollableFrame):
     filename: StringVar
     body: CTkFrame
     body_var: dict[str, StringVar]
-    browser_config: Optional[BrowserConfigData]
+    browser_config: BrowserConfigData | None
     body_filename: StringVar
 
     def __init__(self, master: CTkBaseClass):

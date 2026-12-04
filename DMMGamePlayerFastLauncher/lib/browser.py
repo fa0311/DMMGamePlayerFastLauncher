@@ -1,8 +1,8 @@
 import time
 import urllib.parse
+from collections.abc import Iterable
 from enum import Enum
 from pathlib import Path
-from typing import Iterable
 
 from lib.dgp_session import DgpSession
 from selenium import webdriver

@@ -213,7 +213,6 @@ zh_CN:
     export_error: 导出失败。
     import_error: 导入失败。
 
-    admin_error: 需要管理员权限。
 
   component:
     required: 此字段为必填项目。

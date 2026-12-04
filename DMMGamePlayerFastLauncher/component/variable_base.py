@@ -15,7 +15,7 @@ class VariableBase:
 
     @classmethod
     def from_path(cls, path: Path):
-        with open(path, "r", encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             data = json.load(f)
         return cls.from_dict(data)
 

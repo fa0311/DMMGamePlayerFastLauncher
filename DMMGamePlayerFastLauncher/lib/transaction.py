@@ -1,6 +1,6 @@
+from collections.abc import Callable
 from contextlib import ExitStack
 from pathlib import Path
-from typing import Callable, Optional
 
 
 class Transaction(ExitStack):
@@ -13,7 +13,7 @@ class Transaction(ExitStack):
         ...                           # an exception here undoes everything above, newest first
     """
 
-    def __exit__(self, exc_type, exc, traceback) -> Optional[bool]:
+    def __exit__(self, exc_type, exc, traceback) -> bool | None:
         if exc_type is None:
             self.pop_all()
         return super().__exit__(exc_type, exc, traceback)
@@ -28,7 +28,7 @@ class Transaction(ExitStack):
             self.callback(self.restore, path, content)
 
     @staticmethod
-    def restore(path: Path, content: Optional[bytes]) -> None:
+    def restore(path: Path, content: bytes | None) -> None:
         if content is None:
             path.unlink(missing_ok=True)
         else:
