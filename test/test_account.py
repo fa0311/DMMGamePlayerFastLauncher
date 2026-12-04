@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from lib.account import Account, AccountNotFoundError, DmmAccount, DmmLoginRequiredError, FileAccount
+from lib.account import Account, AccountNotFoundError, DmmAccount, FileAccount
 from lib.browser import Browser
 from models.shortcut_data import BrowserConfigData
 from static.config import DataPathConfig
@@ -62,10 +62,6 @@ class TestAccount(unittest.TestCase):
     def test_from_name(self):
         self.assertIsInstance(Account.from_name("ALWAYS_EXTRACT_FROM_DMM"), DmmAccount)
         self.assertEqual(Account.from_name("main"), FileAccount("main"))
-
-    def test_dmm_account_cannot_login(self):
-        with self.assertRaises(DmmLoginRequiredError):
-            DmmAccount().login()
 
 
 if __name__ == "__main__":

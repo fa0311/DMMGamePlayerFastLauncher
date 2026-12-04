@@ -19,7 +19,7 @@ class AccountNotFoundError(FileNotFoundError):
 
 
 class DmmLoginRequiredError(Exception):
-    """DMM GAMES PLAYER itself is logged out. Only DMM GAMES PLAYER can log in to it again."""
+    """The token of a DmmAccount has expired."""
 
     def __init__(self):
         super().__init__("DMM GAMES PLAYER is logged out")
@@ -38,19 +38,12 @@ class Account(ABC):
     def session(self) -> DgpSessionWrap:
         """A session that uses the stored access token."""
 
-    @abstractmethod
-    def login(self) -> DgpSessionWrap:
-        """Get and store a new access token after the stored one has expired."""
-
 
 class DmmAccount(Account):
-    """The account that is logged in to DMM GAMES PLAYER."""
+    """The account that is logged in to DMM GAMES PLAYER. Only DMM GAMES PLAYER can log in to it again."""
 
     def session(self) -> DgpSessionWrap:
         return DgpSessionWrap.read_dgp()
-
-    def login(self) -> DgpSessionWrap:
-        raise DmmLoginRequiredError()
 
 
 @dataclass(frozen=True)
@@ -81,6 +74,7 @@ class FileAccount(Account):
         return BrowserConfigData(browser=StringVar(value=self.DEFAULT_BROWSER.value))
 
     def login(self) -> DgpSessionWrap:
+        """Let the user log in with the browser, and store the new access token."""
         browser_config = self.browser_config()
         session = DgpSessionWrap()
         browser_login(session, browser_config.driver())

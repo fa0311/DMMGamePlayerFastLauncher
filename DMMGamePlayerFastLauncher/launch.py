@@ -12,7 +12,7 @@ import i18n
 import psutil
 from component.component import CTkProgressWindow
 from customtkinter import CTk
-from lib.account import Account, FileAccount
+from lib.account import Account, DmmAccount, DmmLoginRequiredError, FileAccount
 from lib.DGPSessionBase import DgpLoginRequiredError, DMMAlreadyRunningException, check_response
 from lib.DGPSessionWrap import DgpSessionWrap
 from lib.discord import start_rich_presence
@@ -68,8 +68,12 @@ class GameLauncher(CTk):
 
         try:
             response = check_response(session.lunch(data.product_id.get(), game["gameType"]).json())
-        except DgpLoginRequiredError:
-            session = account.login()
+        except DgpLoginRequiredError as e:
+            match account:
+                case FileAccount():
+                    session = account.login()
+                case DmmAccount():
+                    raise DmmLoginRequiredError() from e
             response = check_response(session.lunch(data.product_id.get(), game["gameType"]).json())
 
         if response["data"].get("drm_auth_token") is not None:
