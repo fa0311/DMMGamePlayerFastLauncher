@@ -93,13 +93,15 @@ class GameTab(CTkScrollableFrame):
         if game.is_latest():
             self.toast.info(i18n.t("app.game.update_latest"))
             return
-        downloaded = game.update(self, verify=False)
-        self.toast.info(i18n.t("app.game.update_success", count=len(downloaded)))
+        game.update(self, verify=False)
+        self.toast.info(i18n.t("app.game.update_success"))
 
     @threading_wrapper
     @error_toast
     def verify_files_callback(self):
         """Read every file of the game and download the ones that are missing or broken."""
         game = InstalledGame.fetch(self.product_id.get(), self.account_path.get())
-        downloaded = game.update(self, verify=True)
-        self.toast.info(i18n.t("app.game.verify_files_success", count=len(downloaded)))
+        if game.update(self, verify=True):
+            self.toast.info(i18n.t("app.game.verify_files_repaired"))
+        else:
+            self.toast.info(i18n.t("app.game.verify_files_intact"))

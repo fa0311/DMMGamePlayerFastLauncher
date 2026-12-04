@@ -110,7 +110,7 @@ en_US:
       If the game is not the latest version, downloads the files that have changed.
 
     update_latest: The game is the latest version.
-    update_success: "Updated the game to the latest version. Files downloaded: %{count}"
+    update_success: Updated the game to the latest version.
     verify_files_tooltip: |-
       Reads every file of the game and downloads again
       the ones that are missing or broken.
@@ -119,7 +119,8 @@ en_US:
 
     account_path_tooltip: Select the account used to get the files of the game.
     verify_files: Verify Game Files
-    verify_files_success: "Finished verifying the game files. Files downloaded again: %{count}"
+    verify_files_intact: No problems were found in the game files.
+    verify_files_repaired: Repaired the broken game files.
 
   account:
     import_detail: |-
