@@ -8,6 +8,12 @@ sys.path.append(str(Path(__file__).parent.parent.joinpath("DMMGamePlayerFastLaun
 from lib.installed_games import DgpGameAlreadyInstalledError, DgpGameNotInstalledError, InstalledGames
 
 
+def entry(product_id: str, installed: bool = True, version: str = "1") -> dict:
+    """An entry of dmmgame.cnf as DMM GAMES PLAYER writes it. It keeps the one of an uninstalled game, pointing at the folder the games go to."""
+    path = f"C:\\Games\\{product_id}" if installed else "C:\\Games"
+    return {"productId": product_id, "gameType": "GCL", "detail": {"installed": installed, "version": version, "shortcut": "", "path": path, "keyBindSettingVer": ""}}
+
+
 class TestInstalledGames(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -16,17 +22,17 @@ class TestInstalledGames(unittest.TestCase):
 
     def test_no_config(self):
         self.assertEqual(self.games.config(), {"contents": []})
+        self.assertEqual(self.games.games(), [])
         self.assertFalse(self.games.is_installed("a"))
 
     def test_write_config(self):
-        config = {"contents": [{"productId": "a", "gameType": "GCL"}]}
+        config = {"defaultInstallDir": "C:\\Games", "contents": [entry("a")]}
         self.games.write_config(config)
         self.assertEqual(self.games.config(), config)
 
     def test_game(self):
-        game = {"productId": "a", "gameType": "GCL"}
-        self.games.write_config({"contents": [{"productId": "b", "gameType": "GCL"}, game]})
-        self.assertEqual(self.games.game("a"), game)
+        self.games.write_config({"contents": [entry("b"), entry("a")]})
+        self.assertEqual(self.games.game("a"), entry("a"))
         self.assertEqual([x["productId"] for x in self.games.games()], ["b", "a"])
 
     def test_game_not_installed(self):
@@ -34,30 +40,41 @@ class TestInstalledGames(unittest.TestCase):
             self.games.game("a")
         self.assertEqual(e.exception.product_id, "a")
 
-    def test_set_version_keeps_the_rest(self):
-        self.games.write_config({"contents": [{"productId": "a", "detail": {"version": "1"}}, {"productId": "b", "detail": {"version": "1"}}], "other": 1})
-        self.games.set_version("a", "2")
-        self.assertEqual(self.games.config(), {"contents": [{"productId": "a", "detail": {"version": "2"}}, {"productId": "b", "detail": {"version": "1"}}], "other": 1})
-
-    def test_set_version_not_installed(self):
+    def test_uninstalled_game_is_not_installed(self):
+        self.games.write_config({"contents": [entry("a", installed=False), entry("b")]})
+        self.assertFalse(self.games.is_installed("a"))
+        self.assertEqual(self.games.games(), [entry("b")])
+        with self.assertRaises(DgpGameNotInstalledError):
+            self.games.game("a")
         with self.assertRaises(DgpGameNotInstalledError):
             self.games.set_version("a", "2")
 
+    def test_set_version_keeps_the_rest(self):
+        self.games.write_config({"defaultInstallDir": "C:\\Games", "contents": [entry("a"), entry("b")]})
+        self.games.set_version("a", "2")
+        self.assertEqual(self.games.config(), {"defaultInstallDir": "C:\\Games", "contents": [entry("a", version="2"), entry("b")]})
+
     def test_add_game_creates_the_config(self):
-        self.games.add_game({"productId": "a", "gameType": "GCL"})
-        self.assertEqual(self.games.config(), {"contents": [{"productId": "a", "gameType": "GCL"}]})
+        game = entry("a")
+        game["detail"]["path"] = str(Path("games", "a"))
+        self.games.add_game(game)
+        self.assertEqual(self.games.config(), {"contents": [game], "defaultInstallDir": "games"})
         self.assertTrue(self.games.is_installed("a"))
 
     def test_add_game_keeps_the_other_games(self):
-        self.games.write_config({"contents": [{"productId": "a", "gameType": "GCL"}], "other": 1})
-        self.games.add_game({"productId": "b", "gameType": "GCL"})
-        self.assertEqual(self.games.config(), {"contents": [{"productId": "a", "gameType": "GCL"}, {"productId": "b", "gameType": "GCL"}], "other": 1})
+        self.games.write_config({"defaultInstallDir": "C:\\Games", "contents": [entry("a")]})
+        self.games.add_game(entry("b"))
+        self.assertEqual(self.games.config(), {"defaultInstallDir": "C:\\Games", "contents": [entry("a"), entry("b")]})
+
+    def test_add_game_replaces_the_entry_of_an_uninstalled_game(self):
+        self.games.write_config({"defaultInstallDir": "C:\\Games", "contents": [entry("a", installed=False), entry("b")]})
+        self.games.add_game(entry("a", version="2"))
+        self.assertEqual(self.games.config(), {"defaultInstallDir": "C:\\Games", "contents": [entry("b"), entry("a", version="2")]})
 
     def test_add_game_already_installed(self):
-        self.games.add_game({"productId": "a", "gameType": "GCL"})
-        with self.assertRaises(DgpGameAlreadyInstalledError) as e:
-            self.games.add_game({"productId": "a", "gameType": "GCL"})
-        self.assertEqual(e.exception.product_id, "a")
+        self.games.add_game(entry("a"))
+        with self.assertRaises(DgpGameAlreadyInstalledError):
+            self.games.add_game(entry("a"))
 
 
 if __name__ == "__main__":
