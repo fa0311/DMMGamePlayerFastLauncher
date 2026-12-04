@@ -19,6 +19,7 @@ from component.component import (
 )
 from component.tab_menu import TabMenuComponent
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkOptionMenu, CTkScrollableFrame
+from lib.account import Account
 from lib.DGPSessionBase import check_response
 from lib.DGPSessionWrap import DgpSessionWrap
 from lib.process_manager import Schtasks, Shortcut
@@ -188,11 +189,7 @@ class ShortcutBase(CTkScrollableFrame):
         game = DgpSessionWrap.find_game(self.dgp_config, self.data.product_id.get())
         game_path = Path(game["detail"]["path"])
 
-        if self.data.account_path.get() == Constant.ALWAYS_EXTRACT_FROM_DMM:
-            session = DgpSessionWrap.read_dgp()
-        else:
-            path = DataPathConfig.ACCOUNT.joinpath(self.data.account_path.get()).with_suffix(".bytes")
-            session = DgpSessionWrap.read_cookies(path)
+        session = Account.from_name(self.data.account_path.get()).session()
         response = session.lunch(self.data.product_id.get(), game["gameType"]).json()
 
         check_response(response)

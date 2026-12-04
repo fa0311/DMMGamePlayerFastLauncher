@@ -7,6 +7,8 @@ import i18n
 from component.component import CheckBoxComponent, EntryComponent, OptionMenuComponent, OptionMenuTupleComponent, PaddingComponent
 from component.tab_menu import TabMenuComponent
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkScrollableFrame
+from lib.account import Account, FileAccount
+from lib.browser import Browser, browser_login
 from lib.DGPSessionBase import check_response
 from lib.DGPSessionWrap import DgpSessionWrap
 from lib.toast import ToastController, error_toast
@@ -14,7 +16,7 @@ from lib.transaction import Transaction
 from models.shortcut_data import BrowserConfigData
 from static.config import DataPathConfig
 from static.constant import Constant
-from utils.utils import children_destroy, file_create, get_driver, login_driver
+from utils.utils import children_destroy, file_create
 
 T = TypeVar("T")
 
@@ -111,7 +113,7 @@ class AccountBrowserImport(CTkScrollableFrame):
         CheckBoxComponent(self, text=i18n.t("app.account.auto_refresh"), variable=self.auto_refresh).create()
         text = i18n.t("app.account.browser_select")
         tooltip = i18n.t("app.account.browser_select_tooltip")
-        OptionMenuComponent(self, text=text, tooltip=tooltip, values=["Chrome", "Edge", "Firefox"], variable=self.data.browser).create()
+        OptionMenuComponent(self, text=text, tooltip=tooltip, values=[x.value for x in Browser], variable=self.data.browser).create()
         CTkButton(self, text=i18n.t("app.account.import_browser"), command=self.callback).pack(fill=ctk.X, pady=10)
         return self
 
@@ -126,23 +128,8 @@ class AccountBrowserImport(CTkScrollableFrame):
             raise Exception(i18n.t("app.account.filename_reserved"))
 
         session = DgpSessionWrap()
-        res = session.post_dgp(DgpSessionWrap.LOGIN_URL, json={"prompt": ""}).json()
-        check_response(res)
-
-        profile_path = DataPathConfig.BROWSER_PROFILE.joinpath(self.data.profile_name.get()).absolute()
-        driver = get_driver(self.data.browser.get(), profile_path)
-        code = login_driver(res["data"]["url"], driver)
-        driver.quit()
-        res = session.post_dgp(DgpSessionWrap.ACCESS_TOKEN, json={"code": code}).json()
-        check_response(res)
-        session.actauth = {"accessToken": res["data"]["access_token"]}
-        config_path = DataPathConfig.BROWSER_CONFIG.joinpath(self.name.get()).with_suffix(".json")
-        with Transaction() as tx:
-            tx.track(path, config_path)
-            session.write_bytes(str(path))
-            if self.auto_refresh.get():
-                file_create(config_path, name=i18n.t("app.account.filename"))
-                self.data.write_path(config_path)
+        browser_login(session, self.data.driver())
+        FileAccount(self.name.get()).save(session, self.data if self.auto_refresh.get() else None)
         self.toast.info(i18n.t("app.account.import_browser_success"))
 
 
@@ -280,11 +267,7 @@ class SettingDeviceTab(CTkScrollableFrame):
         if self.filename.get() == "":
             raise Exception(i18n.t("app.account.filename_not_entered"))
 
-        if self.filename.get() == Constant.ALWAYS_EXTRACT_FROM_DMM:
-            session = DgpSessionWrap.read_dgp()
-        else:
-            path = DataPathConfig.ACCOUNT.joinpath(self.filename.get()).with_suffix(".bytes")
-            session = DgpSessionWrap.read_cookies(path)
+        session = Account.from_name(self.filename.get()).session()
         res = session.post_device_dgp(DgpSessionWrap.HARDWARE_CODE).json()
         check_response(res)
 
@@ -298,11 +281,7 @@ class SettingDeviceTab(CTkScrollableFrame):
         if self.filename.get() == "":
             raise Exception(i18n.t("app.account.filename_not_entered"))
 
-        if self.filename.get() == Constant.ALWAYS_EXTRACT_FROM_DMM:
-            session = DgpSessionWrap.read_dgp()
-        else:
-            path = DataPathConfig.ACCOUNT.joinpath(self.filename.get()).with_suffix(".bytes")
-            session = DgpSessionWrap.read_cookies(path)
+        session = Account.from_name(self.filename.get()).session()
         json = {
             "hardware_name": self.hardware_name.get(),
             "auth_code": self.auth_code.get(),
@@ -349,11 +328,7 @@ class DeviceListTab(CTkScrollableFrame):
 
     @error_toast
     def select_callback(self, value: str):
-        if self.filename.get() == Constant.ALWAYS_EXTRACT_FROM_DMM:
-            session = DgpSessionWrap.read_dgp()
-        else:
-            path = DataPathConfig.ACCOUNT.joinpath(self.filename.get()).with_suffix(".bytes")
-            session = DgpSessionWrap.read_cookies(path)
+        session = Account.from_name(self.filename.get()).session()
         res = session.post_device_dgp(DgpSessionWrap.HARDWARE_LIST, json={}).json()
         check_response(res)
         self.data = res["data"]
@@ -364,11 +339,7 @@ class DeviceListTab(CTkScrollableFrame):
 
     @error_toast
     def delete_callback(self, id: str):
-        if self.filename.get() == Constant.ALWAYS_EXTRACT_FROM_DMM:
-            session = DgpSessionWrap.read_dgp()
-        else:
-            path = DataPathConfig.ACCOUNT.joinpath(self.filename.get()).with_suffix(".bytes")
-            session = DgpSessionWrap.read_cookies(path)
+        session = Account.from_name(self.filename.get()).session()
         json = {"hardware_manage_id": [id]}
         res = session.post_device_dgp(DgpSessionWrap.HARDWARE_REJECT, json=json).json()
         check_response(res)

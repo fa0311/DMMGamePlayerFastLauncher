@@ -238,6 +238,8 @@ zh_TW:
     game_not_installed: "%{product_id} 未安裝在 DMMGamePlayer 中。"
     admin_run_error: 以系統管理員身分啟動失敗。請在使用者帳戶控制對話方塊中選擇「是」。(代碼 %{code})
     login_required: 登入已過期。請在 DMMGamePlayer 中重新登入，或重新匯入帳戶。
+    dmm_login_required: DMMGamePlayer 已登出。請啟動 DMMGamePlayer 並重新登入。
+    account_not_found: 找不到帳戶「%{name}」。請在捷徑設定中重新選擇帳戶。
     device_auth_required: 此裝置尚未認證。請在「帳戶」的「註冊設備」中進行認證。
 
   utils:

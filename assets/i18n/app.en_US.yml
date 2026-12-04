@@ -239,6 +239,8 @@ en_US:
     game_not_installed: "%{product_id} is not installed in DMMGamePlayer."
     admin_run_error: Failed to run as administrator. Please select "Yes" in the User Account Control dialog. (code %{code})
     login_required: Your login has expired. Log in again with DMMGamePlayer, or import the account again.
+    dmm_login_required: DMMGamePlayer is logged out. Start DMMGamePlayer and log in again.
+    account_not_found: Account "%{name}" was not found. Select the account again in the shortcut settings.
     device_auth_required: This device is not authenticated. Authenticate it in "Register Device" under "Account".
 
   utils:

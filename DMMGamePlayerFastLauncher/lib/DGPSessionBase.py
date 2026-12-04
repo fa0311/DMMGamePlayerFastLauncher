@@ -180,6 +180,15 @@ class DgpSessionBase:
             self.LOGGER.info("application/json %s", res.text)
         return res
 
+    def get_login_url(self) -> str:
+        """The page to log in on. It redirects to login/success?code=... when the user has logged in."""
+        return check_response(self.post_dgp(self.LOGIN_URL, json={"prompt": ""}).json())["data"]["url"]
+
+    def login(self, code: str) -> None:
+        """Exchange the code of the login/success redirect for an access token."""
+        res = check_response(self.post_dgp(self.ACCESS_TOKEN, json={"code": code}).json())
+        self.actauth = {"accessToken": res["data"]["access_token"]}
+
     def get_launch_url(self, game_type: str) -> str:
         if game_type in ["GCL", "ACL"]:
             return self.LAUNCH_CL

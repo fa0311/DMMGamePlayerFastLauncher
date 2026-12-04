@@ -12,7 +12,8 @@ import i18n
 import psutil
 from component.component import CTkProgressWindow
 from customtkinter import CTk
-from lib.DGPSessionBase import DMMAlreadyRunningException, check_response
+from lib.account import Account, FileAccount
+from lib.DGPSessionBase import DgpLoginRequiredError, DMMAlreadyRunningException, check_response
 from lib.DGPSessionWrap import DgpSessionWrap
 from lib.discord import start_rich_presence
 from lib.error_message import error_message
@@ -20,12 +21,10 @@ from lib.process_manager import ProcessIdManager, ProcessManager
 from lib.thread import threading_wrapper
 from lib.toast import ErrorWindow
 from models.setting_data import AppConfig
-from models.shortcut_data import BrowserConfigData, LauncherShortcutData, ShortcutData
+from models.shortcut_data import LauncherShortcutData, ShortcutData
 from static.config import DataPathConfig
-from static.constant import Constant
 from static.env import Env
 from tab.home import HomeTab
-from utils.utils import get_driver, login_driver
 
 
 class GameLauncher(CTk):
@@ -62,33 +61,16 @@ class GameLauncher(CTk):
         path = DataPathConfig.SHORTCUT.joinpath(id).with_suffix(".json")
         data = ShortcutData.from_path(path)
 
-        if data.account_path.get() == Constant.ALWAYS_EXTRACT_FROM_DMM:
-            session = DgpSessionWrap.read_dgp()
-        else:
-            account_path = DataPathConfig.ACCOUNT.joinpath(data.account_path.get()).with_suffix(".bytes")
-            browser_config_path = DataPathConfig.BROWSER_CONFIG.joinpath(data.account_path.get()).with_suffix(".json")
-            session = DgpSessionWrap.read_cookies(account_path)
-            if browser_config_path.exists():
-                browser_config = BrowserConfigData.from_path(browser_config_path)
-                profile_path = DataPathConfig.BROWSER_PROFILE.joinpath(browser_config.profile_name.get()).absolute()
-                userdata = session.post_dgp(DgpSessionWrap.USER_INFO).json()
-                if userdata["result_code"] != 100:
-                    res = session.post_dgp(DgpSessionWrap.LOGIN_URL, json={"prompt": ""}).json()
-                    check_response(res)
-                    driver = get_driver(browser_config.browser.get(), profile_path)
-                    code = login_driver(res["data"]["url"], driver)
-                    driver.quit()
-                    res = session.post_dgp(DgpSessionWrap.ACCESS_TOKEN, json={"code": code}).json()
-                    check_response(res)
-                    session.actauth = {"accessToken": res["data"]["access_token"]}
-                    session.write_bytes(str(account_path))
-
+        account = Account.from_name(data.account_path.get())
+        session = account.session()
         dgp_config = session.get_config()
         game = session.find_game(dgp_config, data.product_id.get())
 
-        response = session.lunch(data.product_id.get(), game["gameType"]).json()
-
-        check_response(response)
+        try:
+            response = check_response(session.lunch(data.product_id.get(), game["gameType"]).json())
+        except DgpLoginRequiredError:
+            session = account.login()
+            response = check_response(session.lunch(data.product_id.get(), game["gameType"]).json())
 
         if response["data"].get("drm_auth_token") is not None:
             filename = b64encode(data.product_id.get().encode("utf-8")).decode("utf-8")
@@ -193,11 +175,11 @@ class LanchLauncher(CTk):
         path = DataPathConfig.ACCOUNT_SHORTCUT.joinpath(id).with_suffix(".json")
         data = LauncherShortcutData.from_path(path)
 
-        account_path = DataPathConfig.ACCOUNT.joinpath(data.account_path.get()).with_suffix(".bytes")
+        account = FileAccount(data.account_path.get())
 
         before_session = DgpSessionWrap.read_dgp()
 
-        session = DgpSessionWrap.read_cookies(Path(account_path))
+        session = account.session()
         if session.get_access_token() is None:
             raise Exception(i18n.t("app.launch.export_error"))
         session.write()
@@ -214,7 +196,7 @@ class LanchLauncher(CTk):
         session = DgpSessionWrap.read_dgp()
         if session.get_access_token() is None:
             raise Exception(i18n.t("app.launch.import_error"))
-        session.write_bytes(str(account_path))
+        account.save(session)
         before_session.write()
 
 
