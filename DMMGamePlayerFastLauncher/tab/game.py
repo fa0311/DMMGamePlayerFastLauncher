@@ -1,22 +1,37 @@
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass
 from pathlib import Path
-from tkinter import Misc, StringVar
+from tkinter import BooleanVar, Misc, StringVar
 
 import customtkinter as ctk
 import i18n
-from component.component import ButtonComponent, CTkProgressWindow, OptionMenuComponent, OptionMenuTupleComponent, PaddingComponent
-from customtkinter import CTkBaseClass, CTkLabel, CTkScrollableFrame
+from component.component import (
+    ButtonComponent,
+    CheckBoxComponent,
+    CTkProgressWindow,
+    DirectoryPathComponent,
+    EntryComponent,
+    OptionMenuComponent,
+    OptionMenuTupleComponent,
+    PaddingComponent,
+)
+from component.tab_menu import TabMenuComponent
+from component.var import PathVar
+from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkScrollableFrame, CTkTextbox, CTkToplevel
 from lib.account import Account
-from lib.dgp_player import DgpPlayer
-from lib.dgp_session import DgpSession
+from lib.dgp_player import DgpGameAlreadyInstalledError, DgpPlayer
+from lib.dgp_session import DgpAgreementRequiredError, DgpSession
 from lib.game_files import GameFile, GameFiles, UpdateProgress
+from lib.game_install import GameInstall
+from lib.game_store import GameAgreement, StoreGame
 from lib.thread import threading_wrapper
 from lib.toast import InputError, ToastController, error_toast
 from models.setting_data import AppConfig
 from static.config import DataPathConfig
 from static.constant import Constant
+from utils.utils import children_destroy
 
 
 @dataclass(frozen=True)
@@ -56,7 +71,31 @@ class InstalledGame:
         return downloaded
 
 
-class GameTab(CTkScrollableFrame):
+class GameTab(CTkFrame):
+    tab: TabMenuComponent
+
+    def __init__(self, master: CTkBaseClass):
+        super().__init__(master, fg_color="transparent")
+        self.tab = TabMenuComponent(self)
+
+    def create(self):
+        self.tab.create()
+        self.tab.add(text=i18n.t("app.tab.game_add"), callback=self.add_callback)
+        self.tab.add(text=i18n.t("app.tab.game_install"), callback=self.install_callback)
+        self.tab.add(text=i18n.t("app.tab.game_update"), callback=self.update_callback)
+        return self
+
+    def update_callback(self, master: CTkBaseClass):
+        GameUpdateTab(master).create().pack(expand=True, fill=ctk.BOTH)
+
+    def install_callback(self, master: CTkBaseClass):
+        GameInstallTab(master).create().pack(expand=True, fill=ctk.BOTH)
+
+    def add_callback(self, master: CTkBaseClass):
+        GameAddTab(master).create().pack(expand=True, fill=ctk.BOTH)
+
+
+class GameUpdateTab(CTkScrollableFrame):
     """Updates or verifies an installed game without launching it."""
 
     toast: ToastController
@@ -105,3 +144,178 @@ class GameTab(CTkScrollableFrame):
             self.toast.info(i18n.t("app.game.verify_files_repaired"))
         else:
             self.toast.info(i18n.t("app.game.verify_files_intact"))
+
+
+class GameInstallTab(CTkScrollableFrame):
+    """Installs a game of My Games the way DMM GAMES PLAYER does, so that neither needs the other to have done it."""
+
+    toast: ToastController
+    account_path: StringVar
+    games: list[dict]
+    product_id: StringVar
+    directory: PathVar
+
+    def __init__(self, master: CTkBaseClass):
+        super().__init__(master, fg_color="transparent")
+        self.toast = ToastController(self)
+        self.account_path = StringVar()
+        self.games = []
+        self.product_id = StringVar()
+        self.directory = PathVar(value=Path.home().joinpath("Games"))
+
+    def create(self):
+        accounts = [(x.stem, x.stem) for x in DataPathConfig.ACCOUNT.iterdir() if x.suffix == ".bytes"]
+        accounts.insert(0, (Constant.ALWAYS_EXTRACT_FROM_DMM, i18n.t("app.shortcut.always_extract_from_dmm")))
+        games = [(x["product_id"], x["title"]) for x in self.games]
+
+        CTkLabel(self, text=i18n.t("app.game.install_detail"), justify=ctk.LEFT).pack(anchor=ctk.W)
+        text = i18n.t("app.shortcut.account_path")
+        tooltip = i18n.t("app.game.install_account_path_tooltip")
+        OptionMenuTupleComponent(self, text=text, tooltip=tooltip, values=accounts, variable=self.account_path, command=self.select_callback).create()
+
+        if games:
+            OptionMenuTupleComponent(self, text=i18n.t("app.game.install_game"), values=games, variable=self.product_id).create()
+            text = i18n.t("app.game.install_directory")
+            DirectoryPathComponent(self, text=text, tooltip=i18n.t("app.game.install_directory_tooltip"), variable=self.directory, required=True).create()
+            PaddingComponent(self, height=5).create()
+            ButtonComponent(self, text=i18n.t("app.game.install"), command=self.install_callback).create()
+        return self
+
+    @error_toast
+    def select_callback(self, value: str):
+        """List the games of the account that are installed on a PC, as opposed to the ones played in a browser."""
+        games = Account.from_name(self.account_path.get()).my_games()
+        self.games = [x for x in games if x["is_game_requires_install"]]
+        self.product_id.set("")
+        children_destroy(self)
+        self.create()
+
+    @threading_wrapper
+    @error_toast
+    def install_callback(self):
+        if self.product_id.get() == "":
+            raise InputError(i18n.t("app.game.install_game_not_selected"))
+        if self.directory.get() == "":
+            raise InputError(i18n.t("app.game.install_directory_not_entered"))
+        game = next(x for x in self.games if x["product_id"] == self.product_id.get())
+        base = self.directory.get_path()
+
+        dgp_player = AppConfig.DATA.dgp_player()
+        if dgp_player.is_running():
+            # It keeps dmmgame.cnf in memory and would write it back without the game
+            raise InputError(i18n.t("app.game.install_dmm_running"))
+        if dgp_player.is_installed(game["product_id"]):
+            raise DgpGameAlreadyInstalledError(game["product_id"])
+
+        account = Account.from_name(self.account_path.get())
+        try:
+            install = GameInstall.fetch(account, game["product_id"], game["type"])
+        except DgpAgreementRequiredError:
+            if not AgreementWindow(self, GameAgreement.fetch(account, game["product_id"])).create().ask():
+                raise InputError(i18n.t("app.game.install_agreement_declined")) from None
+            GameAgreement.confirm(account, game["product_id"], game["type"])
+            install = GameInstall.fetch(account, game["product_id"], game["type"])
+        progress = UpdateProgress()
+        box = CTkProgressWindow(self, progress).create()
+        try:
+            install.download(base, progress)
+        finally:
+            box.destroy()
+        dgp_player.add_game(install.content(base))
+        self.toast.info(i18n.t("app.game.install_success"))
+
+
+class AgreementWindow(CTkToplevel):
+    """Shows the terms of use of a game and asks whether the user agrees to them."""
+
+    agreements: list[GameAgreement]
+    answered: threading.Event
+    agreed: bool
+
+    def __init__(self, master: Misc, agreements: list[GameAgreement]):
+        super().__init__(master)
+        self.title(i18n.t("app.game.agreement"))
+        self.geometry("640x520")
+        self.agreements = agreements
+        self.answered = threading.Event()
+        self.agreed = False
+        self.protocol("WM_DELETE_WINDOW", lambda: self.answer(False))
+
+    def create(self):
+        CTkLabel(self, text=i18n.t("app.game.agreement_detail"), justify=ctk.LEFT).pack(anchor=ctk.W, padx=10, pady=5)
+        buttons = CTkFrame(self, fg_color="transparent")
+        buttons.pack(side=ctk.BOTTOM, fill=ctk.X, pady=10)
+        CTkButton(buttons, text=i18n.t("app.game.agreement_agree"), command=lambda: self.answer(True)).pack(side=ctk.LEFT, fill=ctk.X, expand=True, padx=10)
+        CTkButton(buttons, text=i18n.t("app.game.agreement_decline"), command=lambda: self.answer(False)).pack(side=ctk.LEFT, fill=ctk.X, expand=True, padx=10)
+        box = CTkTextbox(self)
+        box.pack(fill=ctk.BOTH, expand=True, padx=10)
+        box.insert("0.0", "\n\n".join(f"{x.title}\n\n{x.text}" for x in self.agreements))
+        box.configure(state=ctk.DISABLED)
+        return self
+
+    def answer(self, agreed: bool):
+        self.agreed = agreed
+        self.answered.set()
+        self.destroy()
+
+    def ask(self) -> bool:
+        """Wait until the user has answered. To be called from another thread than the one of the window."""
+        self.answered.wait()
+        return self.agreed
+
+
+class GameAddTab(CTkScrollableFrame):
+    """Adds a free game of the store to My Games, which is what makes it installable."""
+
+    toast: ToastController
+    account_path: StringVar
+    keyword: StringVar
+    adult: BooleanVar
+    games: list[StoreGame]
+    product_id: StringVar
+
+    def __init__(self, master: CTkBaseClass):
+        super().__init__(master, fg_color="transparent")
+        self.toast = ToastController(self)
+        self.account_path = StringVar(value=Constant.ALWAYS_EXTRACT_FROM_DMM)
+        self.keyword = StringVar()
+        self.adult = BooleanVar()
+        self.games = []
+        self.product_id = StringVar()
+
+    def create(self):
+        accounts = [(x.stem, x.stem) for x in DataPathConfig.ACCOUNT.iterdir() if x.suffix == ".bytes"]
+        accounts.insert(0, (Constant.ALWAYS_EXTRACT_FROM_DMM, i18n.t("app.shortcut.always_extract_from_dmm")))
+        games = [(x.product_id, x.title) for x in self.games]
+
+        CTkLabel(self, text=i18n.t("app.game.add_detail"), justify=ctk.LEFT).pack(anchor=ctk.W)
+        OptionMenuTupleComponent(self, text=i18n.t("app.shortcut.account_path"), values=accounts, variable=self.account_path).create()
+        text = i18n.t("app.game.add_keyword")
+        search = [(i18n.t("app.game.add_search"), self.search_callback)]
+        EntryComponent(self, text=text, tooltip=i18n.t("app.game.add_keyword_tooltip"), variable=self.keyword, required=True, command=search).create()
+        CheckBoxComponent(self, text=i18n.t("app.game.add_adult"), variable=self.adult).create()
+
+        if games:
+            OptionMenuTupleComponent(self, text=i18n.t("app.game.install_game"), values=games, variable=self.product_id).create()
+            PaddingComponent(self, height=5).create()
+            ButtonComponent(self, text=i18n.t("app.game.add"), command=self.add_callback).create()
+        return self
+
+    @error_toast
+    def search_callback(self, variable: StringVar):
+        if self.keyword.get() == "":
+            raise InputError(i18n.t("app.game.add_keyword_not_entered"))
+        self.games = StoreGame.search(Account.from_name(self.account_path.get()), self.keyword.get(), self.adult.get())
+        self.product_id.set("")
+        children_destroy(self)
+        self.create()
+        if not self.games:
+            self.toast.info(i18n.t("app.game.add_not_found"))
+
+    @error_toast
+    def add_callback(self):
+        if self.product_id.get() == "":
+            raise InputError(i18n.t("app.game.install_game_not_selected"))
+        game = next(x for x in self.games if x.product_id == self.product_id.get())
+        game.add_to_my_games(Account.from_name(self.account_path.get()))
+        self.toast.info(i18n.t("app.game.add_success"))

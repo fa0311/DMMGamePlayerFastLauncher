@@ -1,0 +1,110 @@
+from __future__ import annotations
+
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+
+from lib.account import Account
+from lib.dgp_session import DgpSession
+from lib.game_files import GameFile, GameFiles, UpdateProgress
+from lib.process_manager import ProcessManager
+
+
+@dataclass(frozen=True)
+class ExternalModule:
+    """A program a game needs on the PC, such as a runtime. DMM GAMES PLAYER downloads and runs it before the game is installed."""
+
+    domain: str
+    url_path: str
+    signature: dict[str, str]
+    dir_name: str
+    exec_file_name: str
+
+    @classmethod
+    def from_response(cls, module: dict) -> ExternalModule:
+        return cls(module["domain"], module["module_file_url"], GameFiles.signature_of(module["sign"]), module["dir_name"], module["exec_file_name"])
+
+    def install(self, session: DgpSession, directory: Path) -> None:
+        """Download the module into directory and run it elevated, until it exits."""
+        path = directory.joinpath(self.dir_name, self.exec_file_name)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with session.get(f"{self.domain}/{self.url_path.lstrip('/')}", params=self.signature, stream=True) as res:
+            res.raise_for_status()
+            with open(path, "wb") as f:
+                for chunk in res.iter_content(GameFile.CHUNK_SIZE):
+                    f.write(chunk)
+        ProcessManager.admin_run_wait([str(path)])
+
+
+@dataclass(frozen=True)
+class ExternalInstaller:
+    """The installer of a game that brings its own. DMM GAMES PLAYER downloads it into the folder of the game and runs it."""
+
+    file_list_url: str
+    sign: str
+    exec_file_name: str
+    exec_file_param: str
+    is_administrator: bool
+
+    @classmethod
+    def from_response(cls, installer: dict) -> ExternalInstaller:
+        return cls(
+            file_list_url=installer["installer_file_list_url"],
+            sign=installer["sign"],
+            exec_file_name=installer["exec_file_name"],
+            exec_file_param=installer["exec_file_param"] or "",
+            is_administrator=installer["is_administrator"],
+        )
+
+    def install(self, session: DgpSession, directory: Path) -> None:
+        """Download the files of the installer into directory and run it, until it exits."""
+        files = GameFiles.fetch(session, self.sign, self.file_list_url)
+        files.download(files.files, directory, UpdateProgress())
+        path = directory.joinpath(self.exec_file_name)
+        if self.is_administrator:
+            ProcessManager.admin_run_wait([str(path), self.exec_file_param], cwd=str(directory))
+        else:
+            ProcessManager.run(f'"{path}" {self.exec_file_param}', cwd=str(directory)).wait()
+
+
+@dataclass(frozen=True)
+class GameInstall:
+    """A game of My Games that is to be installed, as the install API describes its latest version."""
+
+    session: DgpSession
+    product_id: str
+    game_type: str
+    install: dict
+
+    @classmethod
+    def fetch(cls, account: Account, product_id: str, game_type: str) -> GameInstall:
+        session, response = account.install_game(product_id, game_type)
+        return cls(session, product_id, game_type, response["data"])
+
+    def directory(self, base: Path) -> Path:
+        """The folder of the game inside base, named as DMM GAMES PLAYER names it."""
+        return base.joinpath(self.install["install_dir"])
+
+    def download(self, base: Path, progress: UpdateProgress | None = None) -> None:
+        """Install the game into its folder inside base, in the order DMM GAMES PLAYER does: modules, installer, files."""
+        if self.install["has_modules"]:
+            for module in self.install["modules"]:
+                ExternalModule.from_response(module).install(self.session, Path(tempfile.gettempdir()).joinpath("dmmgp"))
+        if self.install["has_installer"]:
+            ExternalInstaller.from_response(self.install["installer"]).install(self.session, self.directory(base))
+        files = GameFiles.fetch(self.session, self.install["sign"], self.install["file_list_url"])
+        files.update(self.directory(base), progress=progress)
+
+    def content(self, base: Path) -> dict:
+        """The entry DMM GAMES PLAYER writes to dmmgame.cnf once it has installed the game."""
+        return {
+            "productId": self.product_id,
+            "gameType": self.game_type,
+            "detail": {
+                "installed": True,
+                "path": str(self.directory(base)),
+                "version": self.install["latest_version"],
+                "shortcut": "",
+                "keyBindSettingVer": "",
+            },
+        }

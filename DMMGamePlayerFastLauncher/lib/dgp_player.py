@@ -22,18 +22,16 @@ class DgpTokenNotFoundError(Exception):
         super().__init__("DMM GAMES PLAYER holds no access token")
 
 
-class DgpConfigNotFoundError(FileNotFoundError):
-    """dmmgame.cnf, which DMM GAMES PLAYER creates once a game is installed, does not exist."""
-
-    def __init__(self, path: Path):
-        self.path = path
-        super().__init__(f"{path} does not exist")
-
-
 class DgpGameNotInstalledError(LookupError):
     def __init__(self, product_id: str):
         self.product_id = product_id
         super().__init__(f"{product_id} is not installed")
+
+
+class DgpGameAlreadyInstalledError(Exception):
+    def __init__(self, product_id: str):
+        self.product_id = product_id
+        super().__init__(f"{product_id} is already installed")
 
 
 @dataclass(frozen=True)
@@ -62,13 +60,24 @@ class DgpPlayer:
         return False
 
     def config(self) -> dict:
-        """dmmgame.cnf, the list of installed games."""
-        try:
-            config = json.loads(self.config_path.read_text(encoding="utf-8"))
-        except FileNotFoundError as e:
-            raise DgpConfigNotFoundError(self.config_path) from e
+        """dmmgame.cnf, the list of installed games. The file does not exist until a game is installed."""
+        if not self.config_path.exists():
+            return {"contents": []}
+        config = json.loads(self.config_path.read_text(encoding="utf-8"))
         LOGGER.info("READ dmmgame.cnf %s", config)
         return config
+
+    def is_installed(self, product_id: str) -> bool:
+        return any(game["productId"] == product_id for game in self.config()["contents"])
+
+    def add_game(self, game: dict) -> None:
+        """Add the entry of a game that has been installed to dmmgame.cnf."""
+        config = self.config()
+        if self.is_installed(game["productId"]):
+            raise DgpGameAlreadyInstalledError(game["productId"])
+        config["contents"].append(game)
+        self.data_path.mkdir(parents=True, exist_ok=True)
+        self.write_config(config)
 
     @staticmethod
     def find_game(config: dict, product_id: str) -> dict:

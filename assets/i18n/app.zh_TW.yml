@@ -22,6 +22,9 @@ zh_TW:
     import_browser: 從瀏覽器匯入
     device: 註冊裝置
     device_list: 裝置清單
+    game_update: 更新
+    game_install: 安裝
+    game_add: 新增至我的遊戲
 
   home:
     new_version: DMMGamePlayer Fast Launcher 有新版本可用。
@@ -122,6 +125,39 @@ zh_TW:
     verify_files: 驗證遊戲檔案的完整性
     verify_files_intact: 遊戲檔案沒有問題。
     verify_files_repaired: 已修復損毀的遊戲檔案。
+    install_detail: |-
+      不使用 DMMGamePlayer，直接安裝「我的遊戲」中的遊戲。
+      DMMGamePlayer 也會將該遊戲視為已安裝。
+
+    install_account_path_tooltip: 選擇帳戶後，會取得該帳戶的「我的遊戲」。
+    install_game: 選擇遊戲
+    install_directory: 安裝位置
+    install_directory_tooltip: 會在這個資料夾中為每個遊戲建立一個資料夾。
+    install: 安裝
+    install_game_not_selected: 尚未選擇遊戲。
+    install_directory_not_entered: 尚未輸入安裝位置。
+    install_dmm_running: DMMGamePlayer 正在執行，因此無法安裝。請結束 DMMGamePlayer 後再試一次。
+    install_success: 遊戲安裝完成。
+    install_agreement_declined: 由於未同意使用條款，因此未進行安裝。
+    agreement: 使用條款
+    agreement_detail: 安裝這個遊戲需要同意使用條款。
+    agreement_agree: 同意
+    agreement_decline: 不同意
+    add_detail: |-
+      將 DMM GAMES 的免費遊戲新增至「我的遊戲」。
+      新增後可從「安裝」進行安裝。
+
+    add_keyword: 遊戲標題
+    add_keyword_tooltip: |-
+      請輸入標題的一部分進行搜尋。
+      不包含在瀏覽器中遊玩的遊戲。
+
+    add_search: 搜尋
+    add_adult: 搜尋成人遊戲（僅限年滿 18 歲的使用者）
+    add_keyword_not_entered: 尚未輸入遊戲標題。
+    add_not_found: 找不到遊戲。
+    add: 新增至我的遊戲
+    add_success: 已新增至「我的遊戲」。
 
   account:
     import_detail: |-
@@ -257,8 +293,8 @@ zh_TW:
 
   lib:
     dmm_already_running: DMMGamePlayer 正在執行，因此無法啟動。
-    dgp_config_not_found: 找不到 DMMGamePlayer 的設定檔 (dmmgame.cnf)。請確認已透過 DMMGamePlayer 安裝遊戲，並且設定中的「DMMGamePlayer 的資料資料夾」正確。
-    game_not_installed: "%{product_id} 尚未安裝到 DMMGamePlayer。"
+    game_not_installed: "%{product_id} 尚未安裝。請透過「遊戲」中的「安裝」或 DMMGamePlayer 進行安裝。如果已透過 DMMGamePlayer 安裝，請確認設定中的「DMMGamePlayer 的資料資料夾」是否正確。"
+    game_already_installed: "%{product_id} 已安裝。如需更新，請使用「遊戲」中的「更新」。"
     admin_run_error: 無法以系統管理員身分啟動。請在使用者帳戶控制中選擇「是」。(代碼 %{code})
     login_required: 登入已過期。請在 DMMGamePlayer 重新登入，或重新匯入帳戶。
     dmm_login_required: DMMGamePlayer 已登出。請啟動 DMMGamePlayer 並重新登入。

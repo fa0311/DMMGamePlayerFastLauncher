@@ -81,6 +81,9 @@ class FakeSession:
     def lunch(self, product_id: str, game_type: str) -> FakeResponse:
         return FakeResponse(self.result_code)
 
+    def install(self, product_id: str, game_type: str) -> FakeResponse:
+        return FakeResponse(self.result_code)
+
 
 class TestLaunchGame(unittest.TestCase):
     expired, valid = FakeSession(203), FakeSession(100)
@@ -106,6 +109,15 @@ class TestLaunchGame(unittest.TestCase):
         with mock.patch.object(FileAccount, "session", return_value=self.expired), mock.patch.object(FileAccount, "browser_config", return_value=None):
             with self.assertRaises(DgpLoginRequiredError):
                 FileAccount("main").launch_game("game", "GCL")
+
+    def test_install_logs_in_again(self):
+        with (
+            mock.patch.object(FileAccount, "session", return_value=self.expired),
+            mock.patch.object(FileAccount, "browser_config", return_value=object()),
+            mock.patch.object(FileAccount, "login", return_value=self.valid),
+        ):
+            session, _ = FileAccount("main").install_game("game", "GCL")
+        self.assertIs(session, self.valid)
 
     def test_expired_token_of_dmm(self):
         with mock.patch.object(DmmAccount, "session", return_value=self.expired):

@@ -22,6 +22,9 @@ en_US:
     import_browser: Import from Browser
     device: Register Device
     device_list: Device List
+    game_update: Update
+    game_install: Install
+    game_add: Add to My Games
 
   home:
     new_version: There is a new version of DMMGamePlayer Fast Launcher available.
@@ -123,6 +126,39 @@ en_US:
     verify_files: Verify Game Files
     verify_files_intact: No problems were found in the game files.
     verify_files_repaired: Repaired the broken game files.
+    install_detail: |-
+      Installs a game from My Games without DMMGamePlayer.
+      DMMGamePlayer also treats the game as installed.
+
+    install_account_path_tooltip: Selecting an account gets its My Games.
+    install_game: Select Game
+    install_directory: Install Folder
+    install_directory_tooltip: A folder for each game is created inside this folder.
+    install: Install
+    install_game_not_selected: No game is selected.
+    install_directory_not_entered: The install folder is not entered.
+    install_dmm_running: Cannot install while DMMGamePlayer is running. Close DMMGamePlayer and try again.
+    install_success: Installed the game.
+    install_agreement_declined: The game was not installed because the terms of use were not agreed to.
+    agreement: Terms of Use
+    agreement_detail: You need to agree to the terms of use to install this game.
+    agreement_agree: Agree
+    agreement_decline: Decline
+    add_detail: |-
+      Adds a free game of DMM GAMES to My Games.
+      The game can then be installed from "Install".
+
+    add_keyword: Game Title
+    add_keyword_tooltip: |-
+      Enter a part of the title and search.
+      Games played in a browser are not included.
+
+    add_search: Search
+    add_adult: Search adult games (only if you are 18 or older)
+    add_keyword_not_entered: The game title is not entered.
+    add_not_found: No games were found.
+    add: Add to My Games
+    add_success: Added to My Games.
 
   account:
     import_detail: |-
@@ -258,8 +294,8 @@ en_US:
 
   lib:
     dmm_already_running: DMMGamePlayer is already running, so it could not be launched.
-    dgp_config_not_found: The DMMGamePlayer config file (dmmgame.cnf) was not found. Make sure a game is installed with DMMGamePlayer and that "DMMGamePlayer Data Folder" in the settings is correct.
-    game_not_installed: "%{product_id} is not installed in DMMGamePlayer."
+    game_not_installed: "%{product_id} is not installed. Install it with \"Install\" in \"Game\" or with DMMGamePlayer. If DMMGamePlayer has already installed it, make sure \"DMMGamePlayer Data Folder\" in the settings is correct."
+    game_already_installed: "%{product_id} is already installed. To update it, use \"Update\" in \"Game\"."
     admin_run_error: Failed to run as administrator. Please select "Yes" in the User Account Control dialog. (code %{code})
     login_required: Your login has expired. Log in again with DMMGamePlayer, or import the account again.
     dmm_login_required: DMMGamePlayer is logged out. Start DMMGamePlayer and log in again.

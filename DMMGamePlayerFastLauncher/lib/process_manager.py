@@ -80,10 +80,10 @@ class ProcessManager:
         return code
 
     @staticmethod
-    def admin_run_wait(args: list[str]) -> None:
+    def admin_run_wait(args: list[str], cwd: str | None = None) -> None:
         """Start a process elevated and wait until it exits."""
         pid_manager = ProcessIdManager()
-        ProcessManager.admin_run(args)
+        ProcessManager.admin_run(args, cwd=cwd)
         pid = pid_manager.new_process().search(args[0])
         while psutil.pid_exists(pid):
             time.sleep(1)
@@ -96,7 +96,7 @@ class ProcessManager:
             return False
 
     @staticmethod
-    def run(args: list[str], cwd: str | None = None) -> subprocess.Popen:
+    def run(args: list[str] | str, cwd: str | None = None) -> subprocess.Popen:
         logging.info({"cwd": cwd, "args": args})
         return subprocess.Popen(args, cwd=cwd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
