@@ -6,6 +6,7 @@ import random
 from pathlib import Path
 from urllib.parse import parse_qsl
 
+import i18n
 import requests
 import requests.cookies
 from static.dgp_version import DGP5_ELECTRON_VERSION, DGP5_VERSION
@@ -35,15 +36,44 @@ class DgpSessionUtils:
 
 
 class DgpApiError(Exception):
+    """A DMM GAMES PLAYER API response that is not a success (result_code 100)."""
+
+    # The result_code a subclass stands for (API_ERROR_CODE of the official client)
+    RESULT_CODE: int | None = None
+
     def __init__(self, response: dict):
-        self.result_code = response["result_code"]
-        super().__init__(f"{response.get('error')} (result_code: {self.result_code})")
+        self.result_code: int = response["result_code"]
+        self.error: str | None = response.get("error")
+        super().__init__(self.message())
+
+    def message(self) -> str:
+        return f"{self.error} (result_code: {self.result_code})"
+
+    @classmethod
+    def from_response(cls, response: dict) -> "DgpApiError":
+        for error in cls.__subclasses__():
+            if error.RESULT_CODE == response["result_code"]:
+                return error(response)
+        return cls(response)
+
+
+class DgpLoginRequiredError(DgpApiError):
+    RESULT_CODE = 203  # LOGIN_REQUIRED
+
+    def message(self) -> str:
+        return i18n.t("app.lib.login_required") + "\n" + super().message()
+
+
+class DgpDeviceCheckError(DgpApiError):
+    RESULT_CODE = 307  # DEVICE_CHECK_FAILURE
+
+    def message(self) -> str:
+        return i18n.t("app.lib.device_auth_required") + "\n" + super().message()
 
 
 def check_response(response: dict) -> dict:
-    """Raise when a DMM GAMES PLAYER API response is not a success (result_code 100)."""
     if response["result_code"] != 100:
-        raise DgpApiError(response)
+        raise DgpApiError.from_response(response)
     return response
 
 
