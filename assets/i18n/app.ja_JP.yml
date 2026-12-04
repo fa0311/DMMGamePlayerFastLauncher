@@ -9,6 +9,7 @@ ja_JP:
     home: ホーム
     shortcut: ショートカット
     account: アカウント
+    game: ゲーム
     setting: 設定
     other: その他
     help: ヘルプ
@@ -98,6 +99,25 @@ ja_JP:
       Unity のコマンドライン引数についてのサイトを開きます。
       起動するゲームが Unity で作成されている場合なら参考になると思います。
     unity_command_line_args_link: https://docs.unity3d.com/ja/current/Manual/PlayerCommandLineArguments.html
+
+  game:
+    detail: インストール済みのゲームを、起動せずに更新・確認します。
+    update: アップデートを確認する
+    update_tooltip: |-
+      ゲームが最新版でなければ、変わったファイルをダウンロードして最新版に更新します。
+
+    update_latest: ゲームは最新版です。
+    update_success: ゲームを最新版に更新しました。
+    verify_files_tooltip: |-
+      ゲームのファイルをすべて読み、
+      欠けているファイルや壊れているファイルをダウンロードし直します。
+      ゲームが最新版でなければ、最新版に更新します。
+      ゲームの容量によっては時間がかかります。
+
+    account_path_tooltip: ゲームのファイルを取得するのに使うアカウントを選択してください。
+    verify_files: ゲームファイルの整合性を確認する
+    verify_files_intact: ゲームファイルに問題はありませんでした。
+    verify_files_repaired: 壊れていたゲームファイルを修復しました。
 
   account:
     import_detail: |-
@@ -219,7 +239,10 @@ ja_JP:
     "yes": はい
     "no": いいえ
 
-    download: ダウンロード中です...
+    progress: ゲームの更新
+    progress_check: ファイルを確認しています...
+    progress_download: ダウンロードしています...
+    progress_left: "残り %{time}"
 
   toast:
     report: 報告

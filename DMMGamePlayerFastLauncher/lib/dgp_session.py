@@ -1,12 +1,10 @@
-import concurrent.futures
 import hashlib
 import logging
 import random
-from pathlib import Path
-from urllib.parse import parse_qsl
 
 import requests
 import requests.cookies
+from requests.adapters import HTTPAdapter
 from static.dgp_version import DGP5_ELECTRON_VERSION, DGP5_VERSION
 
 
@@ -101,6 +99,9 @@ class DgpSession:
     WEB_LOGIN_URL = "https://accounts.dmm.com/service/oauth/=/path="
     PROXY = {}
 
+    # How many connections to a host are kept open, which is how many files are downloaded at once
+    MAX_CONNECTIONS = 32
+
     LAUNCH_GAME_OS = "win"
     LAUNCH_TYPE = "LIB"
 
@@ -110,6 +111,7 @@ class DgpSession:
     def __init__(self, actauth: dict[str, str] | None = None):
         self.actauth = actauth or {}
         self.session = requests.Session()
+        self.session.mount("https://", HTTPAdapter(pool_maxsize=self.MAX_CONNECTIONS))
         self.session.cookies = requests.cookies.RequestsCookieJar()
         self.session.cookies.set("age_check_done", "0", domain=".dmm.com", path="/")
         self.session.proxies = self.PROXY
@@ -184,74 +186,3 @@ class DgpSession:
 
     def lunch(self, product_id: str, game_type: str) -> requests.Response:
         return self.launch(product_id, game_type)
-
-    def download(self, sign: str, filelist_url: str, output: Path):
-        sign_dict = dict(parse_qsl(sign.replace(";", "&")))
-        signed = {
-            "Policy": sign_dict["CloudFront-Policy"],
-            "Signature": sign_dict["CloudFront-Signature"],
-            "Key-Pair-Id": sign_dict["CloudFront-Key-Pair-Id"],
-        }
-        url = self.API_DGP.format(filelist_url)
-        data = self.get_dgp(url).json()
-        file_list = data["data"]["file_list"]
-
-        def download_save(file: dict) -> tuple[int, dict]:
-            path = output.joinpath(file["local_path"][1:])
-            content = self.get(data["data"]["domain"] + "/" + file["path"], params=signed).content
-            path.parent.mkdir(parents=True, exist_ok=True)
-            with open(path, "wb") as f:
-                f.write(content)
-            return file["size"], file
-
-        def check_sum(file: dict) -> tuple[bool, dict]:
-            path = output.joinpath(file["local_path"][1:])
-            if not file["check_hash_flg"]:
-                return True, file
-            if file["force_delete_flg"]:
-                if path.exists():
-                    path.unlink()
-                return True, file
-            if not path.exists():
-                return False, file
-            try:
-                with open(path, "rb") as f:
-                    content = f.read()
-                return file["hash"] == hashlib.md5(content).hexdigest(), file
-            except Exception:
-                return False, file
-
-        if len(file_list) == 0:
-            return
-
-        check_count = 0
-        check_failed_list: list[dict] = []
-        with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
-            tasks = [pool.submit(check_sum, x) for x in file_list]
-            for task in concurrent.futures.as_completed(tasks):
-                res, file = task.result()
-                check_count += 1
-                if not res:
-                    check_failed_list.append(file)
-                yield check_count / len(file_list), file
-
-        yield 0, None
-
-        if len(check_failed_list) == 0:
-            return
-
-        check_failed_list = sorted(check_failed_list, key=lambda x: x["size"], reverse=True)
-        download_max_size = sum([x["size"] for x in check_failed_list])
-        download_size = 0
-        download_count = 0
-
-        with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
-            tasks = [pool.submit(download_save, x) for x in check_failed_list]
-            for task in concurrent.futures.as_completed(tasks):
-                size, file = task.result()
-                download_size += size
-                download_count += 1
-                if download_max_size > 0:
-                    yield download_size / download_max_size, file
-                else:
-                    yield download_count / len(check_failed_list), file

@@ -7,6 +7,7 @@ from component.tab_menu import TabMenuComponent
 from customtkinter import CTk, CTkFrame
 from static.config import AssetsPathConfig
 from tab.account import AccountTab
+from tab.game import GameTab
 from tab.help import HelpTab
 from tab.home import HomeTab
 from tab.setting import SettingTab
@@ -33,6 +34,7 @@ class App(CTk):
         self.tab.add(text=i18n.t("app.tab.home"), callback=self.home_callback)
         self.tab.add(text=i18n.t("app.tab.shortcut"), callback=self.shortcut_callback)
         self.tab.add(text=i18n.t("app.tab.account"), callback=self.account_callback)
+        self.tab.add(text=i18n.t("app.tab.game"), callback=self.game_callback)
         self.tab.add(text=i18n.t("app.tab.setting"), callback=self.setting_callback)
         self.tab.add(text=i18n.t("app.tab.help"), callback=self.help_callback)
         return self
@@ -45,6 +47,9 @@ class App(CTk):
 
     def account_callback(self, master: CTkFrame):
         AccountTab(master).create().pack(expand=True, fill=ctk.BOTH)
+
+    def game_callback(self, master: CTkFrame):
+        GameTab(master).create().pack(expand=True, fill=ctk.BOTH)
 
     def setting_callback(self, master):
         SettingTab(master).create().pack(expand=True, fill=ctk.BOTH)

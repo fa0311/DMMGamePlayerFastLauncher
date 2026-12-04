@@ -7,6 +7,7 @@ from pathlib import Path
 import typer
 from lib.browser import Browser, BrowserLogin
 from lib.dgp_session import DgpSession, check_response
+from lib.game_files import GameFiles
 
 
 class GameType(str, Enum):
@@ -40,8 +41,7 @@ def resolve(
 
     if game_dir is not None:
         game_dir.mkdir(parents=True, exist_ok=True)
-        for _ in session.download(response["data"]["sign"], response["data"]["file_list_url"], game_dir):
-            pass
+        GameFiles.fetch(session, response["data"]["sign"], response["data"]["file_list_url"]).update(game_dir)
 
     typer.echo(response["data"].get("execute_args"))
 

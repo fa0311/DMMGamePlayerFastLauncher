@@ -12,6 +12,7 @@ from lib.account import Account, AccountTokenEmptyError, FileAccount
 from lib.dgp_player import DgpPlayer, DgpTokenNotFoundError, DMMAlreadyRunningException
 from lib.dgp_session import DgpSession
 from lib.error_message import error_message
+from lib.game_files import GameFiles, UpdateProgress
 from lib.game_run import GameRun
 from lib.process_manager import ProcessManager
 from lib.thread import threading_wrapper
@@ -96,9 +97,9 @@ class GameLauncher(CTk):
 
     def update_game(self, session: DgpSession, launch: dict, directory: Path) -> None:
         """Download the files of the latest version, showing the progress."""
-        box = CTkProgressWindow(self).create()
-        for progress, _ in session.download(launch["sign"], launch["file_list_url"], directory):
-            box.set(progress)
+        progress = UpdateProgress()
+        box = CTkProgressWindow(self, progress).create()
+        GameFiles.fetch(session, launch["sign"], launch["file_list_url"]).update(directory, progress=progress)
         box.destroy()
 
 

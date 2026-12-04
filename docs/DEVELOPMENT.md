@@ -91,6 +91,7 @@ python tools\dgp_version.py
 | `launch.py` | ショートカットから起動されたときの処理。`GameLauncher` がゲームを、`LanchLauncher` が DMM GAMES PLAYER を起動する |
 | `cli.py` | Linux（[dmm-game-docker](https://github.com/fa0311/dmm-game-docker)）向けの CLI。ゲームの起動引数だけを出力する |
 | `lib/dgp_session.py` | `DgpSession`：DMM GAMES PLAYER の API クライアント。API のエラーは `DgpApiError` とそのサブクラス |
+| `lib/game_files.py` | `GameFiles`：ゲームの最新版のファイル一覧と、その検査・ダウンロード。検査済みのファイルは更新日時を一覧の値に揃えておき、次回はサイズと更新日時が同じなら中身を読まない。`verify=True` は全ファイルを読む |
 | `lib/dgp_player.py` | `DgpPlayer`：この PC にインストールされている DMM GAMES PLAYER（`dmmgame.cnf`、トークンの保存、起動中かどうか） |
 | `lib/account.py` | `Account`：アクセストークンの置き場所。`DmmAccount`（DMM GAMES PLAYER のログインを使う）と `FileAccount`（ランチャーに取り込んだもの） |
 | `lib/browser.py` | `Browser` と `BrowserLogin`：ブラウザでログインしてトークンを得る |
@@ -104,7 +105,7 @@ python tools\dgp_version.py
 
 ## 実装の約束事
 
-- **`cli.py` から import されるモジュールは UI に依存させない。** `cli.py` は `requirements.cli.txt` だけを入れた Linux の Python 3.10 で動きます。`lib/dgp_session.py` と `lib/browser.py` では `i18n`・`tkinter`・`win32` を import しません。CI の `cli` ジョブがこれを確かめます。
+- **`cli.py` から import されるモジュールは UI に依存させない。** `cli.py` は `requirements.cli.txt` だけを入れた Linux の Python 3.10 で動きます。`lib/dgp_session.py`・`lib/game_files.py`・`lib/browser.py` では `i18n`・`tkinter`・`win32` を import しません。CI の `cli` ジョブがこれを確かめます。
 - **例外はデータと英語の素のメッセージだけを持つ。** 利用者に見せる文言は `lib/error_message.py` に登録します。新しい例外に専用の文言を付けるときは、関数を 1 つ足します。
 
   ```python

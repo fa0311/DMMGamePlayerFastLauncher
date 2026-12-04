@@ -9,6 +9,7 @@ zh_TW:
     home: 首頁
     shortcut: 快捷方式
     account: 帳戶
+    game: 遊戲
     setting: 設定
     other: 其他
     help: 幫助
@@ -100,6 +101,24 @@ zh_TW:
       開啟有關 Unity 命令列參數的網站。
       如果您啟動的遊戲是使用 Unity 製作的，這可能會有所幫助。
     unity_command_line_args_link: https://docs.unity3d.com/cn/current/Manual/PlayerCommandLineArguments.html
+
+  game:
+    detail: 無需啟動即可更新或驗證已安裝的遊戲。
+    update: 檢查更新
+    update_tooltip: |-
+      如果遊戲不是最新版本，則下載有變更的檔案並更新到最新版本。
+
+    update_latest: 遊戲已是最新版本。
+    update_success: 已將遊戲更新到最新版本。
+    verify_files_tooltip: |-
+      讀取遊戲的所有檔案，並重新下載缺少或損壞的檔案。
+      如果遊戲不是最新版本，則會更新到最新版本。
+      依遊戲的大小，可能需要一些時間。
+
+    account_path_tooltip: 請選擇用於取得遊戲檔案的帳戶。
+    verify_files: 驗證遊戲檔案的完整性
+    verify_files_intact: 遊戲檔案沒有問題。
+    verify_files_repaired: 已修復損壞的遊戲檔案。
 
   account:
     import_detail: |-
@@ -223,7 +242,10 @@ zh_TW:
     "yes": 是
     "no": 否
 
-    download: 正在下載...
+    progress: 遊戲更新
+    progress_check: 正在檢查檔案...
+    progress_download: 正在下載...
+    progress_left: "剩餘 %{time}"
 
   toast:
     report: 報告

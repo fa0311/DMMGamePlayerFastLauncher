@@ -9,6 +9,7 @@ en_US:
     home: Home
     shortcut: Shortcut
     account: Account
+    game: Game
     setting: Setting
     other: Other
     help: Help
@@ -101,6 +102,25 @@ en_US:
       Opens a site about Unity command-line arguments.
       This may be helpful if the game you are launching is made with Unity.
     unity_command_line_args_link: https://docs.unity3d.com/Manual/PlayerCommandLineArguments.html
+
+  game:
+    detail: Updates or verifies an installed game without launching it.
+    update: Check for Updates
+    update_tooltip: |-
+      If the game is not the latest version, downloads the files that have changed.
+
+    update_latest: The game is the latest version.
+    update_success: Updated the game to the latest version.
+    verify_files_tooltip: |-
+      Reads every file of the game and downloads again
+      the ones that are missing or broken.
+      Updates the game if it is not the latest version.
+      This may take a while depending on the size of the game.
+
+    account_path_tooltip: Select the account used to get the files of the game.
+    verify_files: Verify Game Files
+    verify_files_intact: No problems were found in the game files.
+    verify_files_repaired: Repaired the broken game files.
 
   account:
     import_detail: |-
@@ -224,7 +244,10 @@ en_US:
     "yes": "Yes"
     "no": "No"
 
-    download: Downloading...
+    progress: Game Update
+    progress_check: Checking files...
+    progress_download: Downloading...
+    progress_left: "%{time} left"
 
   toast:
     report: Report
