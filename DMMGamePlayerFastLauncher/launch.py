@@ -12,8 +12,8 @@ import i18n
 import psutil
 from component.component import CTkProgressWindow
 from customtkinter import CTk
-from lib.account import Account, FileAccount, launch_game
-from lib.dgp_player import DMMAlreadyRunningException, find_game
+from lib.account import Account, FileAccount
+from lib.dgp_player import DgpPlayer, DMMAlreadyRunningException
 from lib.dgp_session import DgpSession
 from lib.discord import start_rich_presence
 from lib.error_message import error_message
@@ -45,8 +45,8 @@ class GameLauncher(CTk):
     @threading_wrapper
     def thread(self, id: str, kill: bool = False, force_non_uac: bool = False):
         try:
-            if force_non_uac:
-                run_elevated_and_wait([id, "--type", "kill-game"])
+            if force_non_uac and not ProcessManager.admin_check():
+                ProcessManager.admin_run_wait([sys.executable, id, "--type", "kill-game"])
             self.launch(id, kill, force_non_uac)
             self.quit()
         except Exception as e:
@@ -63,9 +63,9 @@ class GameLauncher(CTk):
 
         dgp_player = AppConfig.DATA.dgp_player()
         dgp_config = dgp_player.config()
-        game = find_game(dgp_config, data.product_id.get())
+        game = DgpPlayer.find_game(dgp_config, data.product_id.get())
         account = Account.from_name(data.account_path.get())
-        session, response = launch_game(account, data.product_id.get(), game["gameType"])
+        session, response = account.launch_game(data.product_id.get(), game["gameType"])
 
         if response["data"].get("drm_auth_token") is not None:
             filename = b64encode(data.product_id.get().encode("utf-8")).decode("utf-8")
@@ -191,17 +191,6 @@ class LanchLauncher(CTk):
             raise Exception(i18n.t("app.launch.import_error"))
         account.save(session)
         dgp_player.write_token(before_token)
-
-
-def run_elevated_and_wait(args: list[str]) -> None:
-    """Run this launcher with `args` as an administrator and wait until it exits. Does nothing when already elevated."""
-    if ProcessManager.admin_check():
-        return
-    pid_manager = ProcessIdManager()
-    ProcessManager.admin_run([sys.executable, *args])
-    pid = pid_manager.new_process().search(sys.executable)
-    while psutil.pid_exists(pid):
-        time.sleep(1)
 
 
 def decode(s: bytes) -> str:

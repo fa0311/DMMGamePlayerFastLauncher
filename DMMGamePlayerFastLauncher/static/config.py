@@ -1,7 +1,9 @@
 from pathlib import Path
 
+from static.dump import Dump
 
-class DataPathConfig:
+
+class DataPathConfig(Dump):
     DATA = Path("data")
     ACCOUNT = DATA.joinpath("account")
     ACCOUNT_SHORTCUT = DATA.joinpath("account_shortcut")
@@ -14,7 +16,7 @@ class DataPathConfig:
     DEVICE = DATA.joinpath("device.json")
 
 
-class AssetsPathConfig:
+class AssetsPathConfig(Dump):
     PATH = Path("assets")
     I18N = PATH.joinpath("i18n")
     ICONS = PATH.joinpath("icons")
@@ -28,7 +30,7 @@ class AssetsPathConfig:
     SHORTCUT = TEMPLATE.joinpath("shortcut.ps1")
 
 
-class UrlConfig:
+class UrlConfig(Dump):
     CONTRIBUTION = "https://github.com/fa0311/DMMGamePlayerFastLauncher"
     RELEASE_API = "https://api.github.com/repos/fa0311/DMMGamePlayerFastLauncher/releases/latest"
     RELEASE = "https://github.com/fa0311/DMMGamePlayerFastLauncher/releases/latest"
@@ -36,10 +38,10 @@ class UrlConfig:
     ISSUE = "https://github.com/fa0311/DMMGamePlayerFastLauncher/issues/new/choose"
 
 
-class SchtasksConfig:
+class SchtasksConfig(Dump):
     FILE = "schtasks_v1_{0}_{1}"
     NAME = "\\Microsoft\\Windows\\DMMGamePlayerFastLauncher\\{0}"
 
 
-class DiscordConfig:
+class DiscordConfig(Dump):
     CLIENT_ID = "1209708526889345075"

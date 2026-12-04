@@ -15,7 +15,6 @@ from launch import GameLauncher, LanchLauncher
 from lib.dgp_session import DgpSession
 from models.setting_data import AppConfig
 from static.config import AssetsPathConfig, DataPathConfig, SchtasksConfig, UrlConfig
-from static.dump import dump
 from static.env import Env
 from static.loder import config_loder, config_migrate
 from tkinter_colored_logging_handlers.main import LoggingHandler
@@ -56,13 +55,13 @@ def loder(master: LanchLauncher):
     logging.debug("==================================================")
     logging.debug("===== DMMGamePlayerFastLauncher Environment =====")
     logging.debug("==================================================")
-    logging.debug(dump(Env))
+    logging.debug(Env.dump())
     logging.debug(AppConfig.DATA.to_dict())
     logging.debug(AppConfig.DEVICE.to_dict())
-    logging.debug(dump(DataPathConfig))
-    logging.debug(dump(AssetsPathConfig))
-    logging.debug(dump(UrlConfig))
-    logging.debug(dump(SchtasksConfig))
+    logging.debug(DataPathConfig.dump())
+    logging.debug(AssetsPathConfig.dump())
+    logging.debug(UrlConfig.dump())
+    logging.debug(SchtasksConfig.dump())
     logging.debug(sys.argv)
     logging.debug("==================================================")
     logging.debug("==================================================")

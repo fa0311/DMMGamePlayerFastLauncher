@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from Crypto.Random import get_random_bytes
-from lib.dgp_player import DgpConfigNotFoundError, DgpGameNotInstalledError, DgpPlayer, find_game
+from lib.dgp_player import DgpConfigNotFoundError, DgpGameNotInstalledError, DgpPlayer
 from win32 import win32crypt
 
 
@@ -28,11 +28,11 @@ class TestConfig(unittest.TestCase):
     def test_find_game(self):
         game = {"productId": "a", "gameType": "GCL"}
         config = {"contents": [{"productId": "b", "gameType": "GCL"}, game]}
-        self.assertIs(find_game(config, "a"), game)
+        self.assertIs(DgpPlayer.find_game(config, "a"), game)
 
     def test_game_not_installed(self):
         with self.assertRaises(DgpGameNotInstalledError) as e:
-            find_game({"contents": []}, "a")
+            DgpPlayer.find_game({"contents": []}, "a")
         self.assertEqual(e.exception.product_id, "a")
 
 

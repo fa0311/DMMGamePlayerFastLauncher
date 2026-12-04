@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Optional
 
 import typer
-from lib.browser import Browser, browser_login
+from lib.browser import Browser, BrowserLogin
 from lib.dgp_session import DgpSession, check_response
 
 
@@ -34,7 +34,7 @@ def resolve(
         DgpSession.PROXY["https"] = proxy
 
     session = DgpSession()
-    browser_login(session, browser.driver(browser_arg or []))
+    BrowserLogin.login(session, browser.driver(browser_arg or []))
 
     response = session.launch(product_id, game_type.value).json()
     check_response(response)

@@ -3,6 +3,7 @@ from pathlib import Path
 
 import requests
 from static.config import UrlConfig
+from static.dump import Dump
 from windows_pathlib import WindowsPathlib
 
 
@@ -14,7 +15,7 @@ def get_release_version(default: str) -> str:
         return default
 
 
-class Env:
+class Env(Dump):
     VERSION = "v6.4.0"
     RELEASE_VERSION = get_release_version(VERSION)
 

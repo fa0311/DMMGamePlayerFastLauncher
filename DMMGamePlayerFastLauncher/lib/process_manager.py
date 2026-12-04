@@ -4,6 +4,7 @@ import logging
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Optional
 from xml.sax.saxutils import escape
@@ -20,38 +21,6 @@ class AdminRunError(OSError):
     def __init__(self, code: int):
         self.code = code
         super().__init__(f"ShellExecuteW failed with code {code}")
-
-
-class ProcessManager:
-    @staticmethod
-    def admin_run(args: list[str], cwd: Optional[str] = None) -> int:
-        """Start a process elevated. Windows shows the UAC prompt, and nothing is known about the process afterwards."""
-        file, *args = args
-        logging.info({"cwd": cwd, "args": args, "file": file})
-        code = ctypes.windll.shell32.ShellExecuteW(None, "runas", str(file), " ".join([f"{arg}" for arg in args]), cwd, 1)
-        # ShellExecuteW returns a value greater than 32 on success
-        if code <= 32:
-            raise AdminRunError(code)
-        return code
-
-    @staticmethod
-    def admin_check() -> bool:
-        try:
-            return ctypes.windll.shell32.IsUserAnAdmin()
-        except Exception:
-            return False
-
-    @staticmethod
-    def run(args: list[str], cwd: Optional[str] = None) -> subprocess.Popen:
-        logging.info({"cwd": cwd, "args": args})
-        return subprocess.Popen(args, cwd=cwd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-
-    @staticmethod
-    def run_ps(args: str) -> int:
-        logging.info(args)
-        args = args.replace('"', '\\"').replace("\n", "").replace("\r", "")
-        text = f'powershell -Command "{args}"'
-        return subprocess.call(text, shell=True)
 
 
 class ProcessIdManager:
@@ -91,6 +60,47 @@ class ProcessIdManager:
         if len(process) != 1:
             return None
         return process[0]
+
+
+class ProcessManager:
+    @staticmethod
+    def admin_run(args: list[str], cwd: Optional[str] = None) -> int:
+        """Start a process elevated. Windows shows the UAC prompt, and nothing is known about the process afterwards."""
+        file, *args = args
+        logging.info({"cwd": cwd, "args": args, "file": file})
+        code = ctypes.windll.shell32.ShellExecuteW(None, "runas", str(file), " ".join([f"{arg}" for arg in args]), cwd, 1)
+        # ShellExecuteW returns a value greater than 32 on success
+        if code <= 32:
+            raise AdminRunError(code)
+        return code
+
+    @staticmethod
+    def admin_run_wait(args: list[str]) -> None:
+        """Start a process elevated and wait until it exits."""
+        pid_manager = ProcessIdManager()
+        ProcessManager.admin_run(args)
+        pid = pid_manager.new_process().search(args[0])
+        while psutil.pid_exists(pid):
+            time.sleep(1)
+
+    @staticmethod
+    def admin_check() -> bool:
+        try:
+            return ctypes.windll.shell32.IsUserAnAdmin()
+        except Exception:
+            return False
+
+    @staticmethod
+    def run(args: list[str], cwd: Optional[str] = None) -> subprocess.Popen:
+        logging.info({"cwd": cwd, "args": args})
+        return subprocess.Popen(args, cwd=cwd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+    @staticmethod
+    def run_ps(args: str) -> int:
+        logging.info(args)
+        args = args.replace('"', '\\"').replace("\n", "").replace("\r", "")
+        text = f'powershell -Command "{args}"'
+        return subprocess.call(text, shell=True)
 
 
 @functools.lru_cache(maxsize=1)

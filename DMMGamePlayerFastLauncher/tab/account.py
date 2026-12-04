@@ -7,7 +7,7 @@ from component.component import CheckBoxComponent, EntryComponent, OptionMenuCom
 from component.tab_menu import TabMenuComponent
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkScrollableFrame
 from lib.account import Account, FileAccount
-from lib.browser import Browser, browser_login
+from lib.browser import Browser, BrowserLogin
 from lib.dgp_session import DgpSession, check_response
 from lib.toast import ToastController, error_toast
 from lib.transaction import Transaction
@@ -127,7 +127,7 @@ class AccountBrowserImport(CTkScrollableFrame):
             raise Exception(i18n.t("app.account.filename_reserved"))
 
         session = DgpSession()
-        browser_login(session, self.data.driver())
+        BrowserLogin.login(session, self.data.driver())
         FileAccount(self.name.get()).save(session, self.data if self.auto_refresh.get() else None)
         self.toast.info(i18n.t("app.account.import_browser_success"))
 

@@ -65,6 +65,14 @@ class DgpPlayer:
         LOGGER.info("READ dmmgame.cnf %s", config)
         return config
 
+    @staticmethod
+    def find_game(config: dict, product_id: str) -> dict:
+        """The entry of an installed game in dmmgame.cnf."""
+        for game in config["contents"]:
+            if game["productId"] == product_id:
+                return game
+        raise DgpGameNotInstalledError(product_id)
+
     def write_config(self, config: dict) -> None:
         self.config_path.write_text(json.dumps(config, indent=4), encoding="utf-8")
 
@@ -89,11 +97,3 @@ class DgpPlayer:
         # The key is prefixed with "DPAPI"
         encrypted_key = base64.b64decode(local_state["os_crypt"]["encrypted_key"])[5:]
         return win32crypt.CryptUnprotectData(encrypted_key, None, None, None, 0)[1]
-
-
-def find_game(config: dict, product_id: str) -> dict:
-    """The entry of an installed game in dmmgame.cnf."""
-    for game in config["contents"]:
-        if game["productId"] == product_id:
-            return game
-    raise DgpGameNotInstalledError(product_id)
