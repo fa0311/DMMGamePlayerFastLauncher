@@ -1,9 +1,8 @@
 import logging
 import webbrowser
-from contextlib import contextmanager
 from pathlib import Path
 from tkinter import Frame, StringVar
-from typing import Iterator, Optional
+from typing import Optional
 
 import customtkinter as ctk
 import i18n
@@ -84,7 +83,7 @@ class ShortcutBase(CTkScrollableFrame):
         self.account_name_list = [(x.stem, x.stem) for x in DataPathConfig.ACCOUNT.iterdir() if x.suffix == ".bytes"]
         self.account_name_list.insert(0, (Constant.ALWAYS_EXTRACT_FROM_DMM, i18n.t("app.shortcut.always_extract_from_dmm")))
 
-    def create(self):
+    def create_fields(self):
         text = i18n.t("app.shortcut.filename")
         tooltip = i18n.t("app.shortcut.filename_tooltip")
         EntryComponent(self, text=text, tooltip=tooltip, required=True, variable=self.filename, alnum_only=True).create()
@@ -104,19 +103,7 @@ class ShortcutBase(CTkScrollableFrame):
         CheckBoxComponent(self, text=i18n.t("app.shortcut.rich_presence"), variable=self.data.rich_presence).create()
         CheckBoxComponent(self, text=i18n.t("app.shortcut.rich_presence_image"), variable=self.data.rich_presence_image).create()
 
-        PaddingComponent(self, height=5).create()
-
-        text = i18n.t("app.shortcut.create_bypass_shortcut_and_save")
-        ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.create_bypass_shortcut_and_save_tooltip"), command=self.bypass_callback).create()
-        text = i18n.t("app.shortcut.create_uac_shortcut_and_save")
-        ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.create_uac_shortcut_and_save_tooltip"), command=self.uac_callback).create()
-        text = i18n.t("app.shortcut.create_shortcut_and_save")
-        ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.create_shortcut_and_save_tooltip"), command=self.save_callback).create()
-        text = i18n.t("app.shortcut.save_only")
-        ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.save_only_tooltip"), command=self.save_only_callback).create()
-        return self
-
-    def save(self, tx: Transaction):
+    def write_settings(self, tx: Transaction):
         if self.data.product_id.get() == "":
             raise Exception(i18n.t("app.shortcut.product_id_not_entered"))
         if self.filename.get() == "":
@@ -128,13 +115,6 @@ class ShortcutBase(CTkScrollableFrame):
         tx.track(path)
         file_create(path, name=i18n.t("app.shortcut.filename"))
         self.data.write_path(path)
-
-    @contextmanager
-    def saving(self) -> Iterator[Transaction]:
-        """Save the settings. What the caller does with the transaction is undone together with them on failure."""
-        with Transaction() as tx:
-            self.save(tx)
-            yield tx
 
     def create_shortcut(self, tx: Transaction, name: str, icon: Optional[Path], args: list[str], target: Optional[Path] = None):
         source = Env.DESKTOP.joinpath(name).with_suffix(".lnk")
@@ -149,38 +129,12 @@ class ShortcutBase(CTkScrollableFrame):
             self.toast.error(i18n.t("app.shortcut.game_info_error"))
             return self.filename.get(), None, False
 
-    @error_toast
-    def bypass_callback(self):
-        with self.saving() as tx:
-            task = Schtasks(self.filename.get())
-            if task.check():
-                tx.track(task.xml_path)
-                task.set()
-            name, icon, _ = self.get_game_info_or_default()
-            self.create_shortcut(tx, name, icon, args=["/run", "/tn", task.name], target=Env.SCHTASKS)
-        self.toast.info(i18n.t("app.shortcut.save_success"))
-
-    @error_toast
-    def uac_callback(self):
-        with self.saving() as tx:
-            name, icon, _ = self.get_game_info_or_default()
-            self.create_shortcut(tx, name, icon, args=[self.filename.get()])
-        self.toast.info(i18n.t("app.shortcut.save_success"))
-
-    @error_toast
-    def save_callback(self):
-        with self.saving() as tx:
-            name, icon, admin = self.get_game_info_or_default()
-            if admin:
-                raise Exception(i18n.t("app.shortcut.administrator_error"))
-            self.create_shortcut(tx, name, icon, args=[self.filename.get()])
-        self.toast.info(i18n.t("app.shortcut.save_success"))
-
-    @error_toast
-    def save_only_callback(self):
-        with self.saving():
-            pass
-        self.toast.info(i18n.t("app.shortcut.save_success"))
+    def register_task(self, tx: Transaction) -> Schtasks:
+        task = Schtasks(self.filename.get())
+        if task.check():
+            tx.track(task.xml_path)
+            task.set()
+        return task
 
     def unity_command_line_args_callback(self):
         webbrowser.open(i18n.t("app.shortcut.unity_command_line_args_link"))
@@ -214,13 +168,56 @@ class ShortcutCreate(ShortcutBase):
     def create(self):
         if not self.winfo_children():
             CTkLabel(self, text=i18n.t("app.shortcut.add_detail"), justify=ctk.LEFT).pack(anchor=ctk.W)
-        super().create()
+        self.create_fields()
+        PaddingComponent(self, height=5).create()
+
+        text = i18n.t("app.shortcut.create_bypass_shortcut_and_save")
+        ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.create_bypass_shortcut_and_save_tooltip"), command=self.bypass_callback).create()
+        text = i18n.t("app.shortcut.create_uac_shortcut_and_save")
+        ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.create_uac_shortcut_and_save_tooltip"), command=self.uac_callback).create()
+        text = i18n.t("app.shortcut.create_shortcut_and_save")
+        ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.create_shortcut_and_save_tooltip"), command=self.save_callback).create()
+        text = i18n.t("app.shortcut.save_only")
+        ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.save_only_tooltip"), command=self.save_only_callback).create()
 
         PaddingComponent(self, height=15).create()
         text = i18n.t("app.shortcut.unity_command_line_args")
         ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.unity_command_line_args_tooltip"), command=self.unity_command_line_args_callback).create()
 
         return self
+
+    @error_toast
+    def bypass_callback(self):
+        with Transaction() as tx:
+            self.write_settings(tx)
+            task = self.register_task(tx)
+            name, icon, _ = self.get_game_info_or_default()
+            self.create_shortcut(tx, name, icon, args=["/run", "/tn", task.name], target=Env.SCHTASKS)
+        self.toast.info(i18n.t("app.shortcut.save_success"))
+
+    @error_toast
+    def uac_callback(self):
+        with Transaction() as tx:
+            self.write_settings(tx)
+            name, icon, _ = self.get_game_info_or_default()
+            self.create_shortcut(tx, name, icon, args=[self.filename.get()])
+        self.toast.info(i18n.t("app.shortcut.save_success"))
+
+    @error_toast
+    def save_callback(self):
+        with Transaction() as tx:
+            self.write_settings(tx)
+            name, icon, admin = self.get_game_info_or_default()
+            if admin:
+                raise Exception(i18n.t("app.shortcut.administrator_error"))
+            self.create_shortcut(tx, name, icon, args=[self.filename.get()])
+        self.toast.info(i18n.t("app.shortcut.save_success"))
+
+    @error_toast
+    def save_only_callback(self):
+        with Transaction() as tx:
+            self.write_settings(tx)
+        self.toast.info(i18n.t("app.shortcut.save_success"))
 
 
 class ShortcutEdit(ShortcutBase):
@@ -240,7 +237,18 @@ class ShortcutEdit(ShortcutBase):
 
         if self.selected.get() in self.values:
             self.data = self.read()
-            super().create()
+            self.create_fields()
+            PaddingComponent(self, height=5).create()
+
+            text = i18n.t("app.shortcut.create_bypass_shortcut_and_save")
+            ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.create_bypass_shortcut_and_save_tooltip"), command=self.bypass_callback).create()
+            text = i18n.t("app.shortcut.create_uac_shortcut_and_save")
+            ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.create_uac_shortcut_and_save_tooltip"), command=self.uac_callback).create()
+            text = i18n.t("app.shortcut.create_shortcut_and_save")
+            ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.create_shortcut_and_save_tooltip"), command=self.save_callback).create()
+            text = i18n.t("app.shortcut.save_only")
+            ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.save_only_tooltip"), command=self.save_only_callback).create()
+
             self.filename.set(self.selected.get())
             CTkButton(self, text=i18n.t("app.shortcut.delete"), command=self.delete_callback).pack(fill=ctk.X, pady=5)
 
@@ -250,18 +258,55 @@ class ShortcutEdit(ShortcutBase):
 
         return self
 
-    @contextmanager
-    def saving(self) -> Iterator[Transaction]:
+    def replace_settings(self, tx: Transaction):
+        """Save the settings in place of the selected ones, which may have another file name."""
         selected = DataPathConfig.SHORTCUT.joinpath(self.selected.get()).with_suffix(".json")
-        with Transaction() as tx:
-            tx.track(selected)
-            selected.unlink()
-            self.save(tx)
-            yield tx
+        tx.track(selected)
+        selected.unlink()
+        self.write_settings(tx)
+
+    def select_saved(self):
         self.values.remove(self.selected.get())
         self.values.append(self.filename.get())
         self.selected.set(self.filename.get())
         self.option_callback("_")
+
+    @error_toast
+    def bypass_callback(self):
+        with Transaction() as tx:
+            self.replace_settings(tx)
+            task = self.register_task(tx)
+            name, icon, _ = self.get_game_info_or_default()
+            self.create_shortcut(tx, name, icon, args=["/run", "/tn", task.name], target=Env.SCHTASKS)
+        self.select_saved()
+        self.toast.info(i18n.t("app.shortcut.save_success"))
+
+    @error_toast
+    def uac_callback(self):
+        with Transaction() as tx:
+            self.replace_settings(tx)
+            name, icon, _ = self.get_game_info_or_default()
+            self.create_shortcut(tx, name, icon, args=[self.filename.get()])
+        self.select_saved()
+        self.toast.info(i18n.t("app.shortcut.save_success"))
+
+    @error_toast
+    def save_callback(self):
+        with Transaction() as tx:
+            self.replace_settings(tx)
+            name, icon, admin = self.get_game_info_or_default()
+            if admin:
+                raise Exception(i18n.t("app.shortcut.administrator_error"))
+            self.create_shortcut(tx, name, icon, args=[self.filename.get()])
+        self.select_saved()
+        self.toast.info(i18n.t("app.shortcut.save_success"))
+
+    @error_toast
+    def save_only_callback(self):
+        with Transaction() as tx:
+            self.replace_settings(tx)
+        self.select_saved()
+        self.toast.info(i18n.t("app.shortcut.save_success"))
 
     @error_toast
     def delete_callback(self):
@@ -295,7 +340,7 @@ class LauncherShortcutBase(CTkScrollableFrame):
         self.filename = StringVar()
         self.data = LauncherShortcutData()
 
-    def create(self):
+    def create_fields(self):
         text = i18n.t("app.shortcut.filename")
         tooltip = i18n.t("app.shortcut.filename_tooltip")
         EntryComponent(self, text=text, tooltip=tooltip, required=True, variable=self.filename, alnum_only=True).create()
@@ -304,12 +349,7 @@ class LauncherShortcutBase(CTkScrollableFrame):
         text = i18n.t("app.shortcut.dgp_args")
         EntryComponent(self, text=text, tooltip=i18n.t("app.shortcut.dgp_args_tooltip"), variable=self.data.dgp_args).create()
 
-        PaddingComponent(self, height=5).create()
-        CTkButton(self, text=i18n.t("app.shortcut.create_shortcut_and_save"), command=self.save_callback).pack(fill=ctk.X, pady=5)
-        CTkButton(self, text=i18n.t("app.shortcut.save_only"), command=self.save_only_callback).pack(fill=ctk.X, pady=5)
-        return self
-
-    def save(self, tx: Transaction):
+    def write_settings(self, tx: Transaction):
         if self.filename.get() == "":
             raise Exception(i18n.t("app.shortcut.filename_not_entered"))
         if self.data.account_path.get() == "":
@@ -320,27 +360,12 @@ class LauncherShortcutBase(CTkScrollableFrame):
         file_create(path, name=i18n.t("app.shortcut.filename"))
         self.data.write_path(path)
 
-    @contextmanager
-    def saving(self) -> Iterator[Transaction]:
-        with Transaction() as tx:
-            self.save(tx)
-            yield tx
-
-    @error_toast
-    def save_callback(self):
-        with self.saving() as tx:
-            name = self.filename.get()
-            source = Env.DESKTOP.joinpath(name).with_suffix(".lnk")
-            icon = AppConfig.DATA.dmm_game_player_program_folder.get_path().joinpath("DMMGamePlayer.exe")
-            tx.track(source)
-            Shortcut().create(source=source, args=[name, "--type", "launcher"], icon=icon)
-        self.toast.info(i18n.t("app.shortcut.save_success"))
-
-    @error_toast
-    def save_only_callback(self):
-        with self.saving():
-            pass
-        self.toast.info(i18n.t("app.shortcut.save_success"))
+    def create_shortcut(self, tx: Transaction):
+        name = self.filename.get()
+        source = Env.DESKTOP.joinpath(name).with_suffix(".lnk")
+        icon = AppConfig.DATA.dmm_game_player_program_folder.get_path().joinpath("DMMGamePlayer.exe")
+        tx.track(source)
+        Shortcut().create(source=source, args=[name, "--type", "launcher"], icon=icon)
 
 
 class LauncherShortcutCreate(LauncherShortcutBase):
@@ -351,8 +376,24 @@ class LauncherShortcutCreate(LauncherShortcutBase):
 
     def create(self):
         CTkLabel(self, text=i18n.t("app.shortcut.account_create_detail"), justify=ctk.LEFT).pack(anchor=ctk.W)
-        super().create()
+        self.create_fields()
+        PaddingComponent(self, height=5).create()
+        CTkButton(self, text=i18n.t("app.shortcut.create_shortcut_and_save"), command=self.save_callback).pack(fill=ctk.X, pady=5)
+        CTkButton(self, text=i18n.t("app.shortcut.save_only"), command=self.save_only_callback).pack(fill=ctk.X, pady=5)
         return self
+
+    @error_toast
+    def save_callback(self):
+        with Transaction() as tx:
+            self.write_settings(tx)
+            self.create_shortcut(tx)
+        self.toast.info(i18n.t("app.shortcut.save_success"))
+
+    @error_toast
+    def save_only_callback(self):
+        with Transaction() as tx:
+            self.write_settings(tx)
+        self.toast.info(i18n.t("app.shortcut.save_success"))
 
 
 class LauncherShortcutEdit(LauncherShortcutBase):
@@ -372,24 +413,42 @@ class LauncherShortcutEdit(LauncherShortcutBase):
 
         if self.selected.get() in self.values:
             self.data = self.read()
-            super().create()
+            self.create_fields()
+            PaddingComponent(self, height=5).create()
+            CTkButton(self, text=i18n.t("app.shortcut.create_shortcut_and_save"), command=self.save_callback).pack(fill=ctk.X, pady=5)
+            CTkButton(self, text=i18n.t("app.shortcut.save_only"), command=self.save_only_callback).pack(fill=ctk.X, pady=5)
             self.filename.set(self.selected.get())
             CTkButton(self, text=i18n.t("app.shortcut.delete"), command=self.delete_callback).pack(fill=ctk.X, pady=5)
 
         return self
 
-    @contextmanager
-    def saving(self) -> Iterator[Transaction]:
+    def replace_settings(self, tx: Transaction):
+        """Save the settings in place of the selected ones, which may have another file name."""
         selected = DataPathConfig.ACCOUNT_SHORTCUT.joinpath(self.selected.get()).with_suffix(".json")
-        with Transaction() as tx:
-            tx.track(selected)
-            selected.unlink()
-            self.save(tx)
-            yield tx
+        tx.track(selected)
+        selected.unlink()
+        self.write_settings(tx)
+
+    def select_saved(self):
         self.values.remove(self.selected.get())
         self.values.append(self.filename.get())
         self.selected.set(self.filename.get())
         self.option_callback("_")
+
+    @error_toast
+    def save_callback(self):
+        with Transaction() as tx:
+            self.replace_settings(tx)
+            self.create_shortcut(tx)
+        self.select_saved()
+        self.toast.info(i18n.t("app.shortcut.save_success"))
+
+    @error_toast
+    def save_only_callback(self):
+        with Transaction() as tx:
+            self.replace_settings(tx)
+        self.select_saved()
+        self.toast.info(i18n.t("app.shortcut.save_success"))
 
     @error_toast
     def delete_callback(self):
