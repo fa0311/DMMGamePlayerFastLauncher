@@ -85,7 +85,6 @@ zh_TW:
     product_id_not_entered: 未輸入 product_id。
     filename_not_entered: 未輸入檔案名稱。
     account_path_not_entered: 未選擇帳戶。
-    game_info_error: 無法檢索遊戲資訊。
     administrator_error: 需要管理員權限。請創建「UAC 自動提升的快捷方式」。
     file_not_selected: 未選擇檔案。
     save_success: 已成功保存。

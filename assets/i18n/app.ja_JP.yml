@@ -81,7 +81,6 @@ ja_JP:
     product_id_not_entered: product_id が入力されていません。
     filename_not_entered: ファイル名が入力されていません。
     account_path_not_entered: アカウントが選択されていません。
-    game_info_error: ゲーム情報の取得に失敗しました。
     administrator_error: 管理者権限が必要です。「UAC の自動昇格ショートカット」を作成してください。
     file_not_selected: ファイルが選択されていません。
     save_success: 保存しました。

@@ -85,7 +85,6 @@ en_US:
     product_id_not_entered: product_id is not entered.
     filename_not_entered: File name is not entered.
     account_path_not_entered: Account not selected.
-    game_info_error: Failed to retrieve game information.
     administrator_error: Administrator privileges are required. Please create a 'UAC auto-elevated shortcut'.
     file_not_selected: No file selected.
     save_success: Saved successfully.
