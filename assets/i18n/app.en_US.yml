@@ -17,7 +17,6 @@ en_US:
     edit: Edit Shortcut
     launch_create: Fast Launch GamePlayer
     launch_edit: Edit GamePlayer Fast Launch
-    account_import: Import (Not Recommended)
     account_edit: Edit Account
     import_browser: Import from Browser
     device: Register Device
@@ -178,20 +177,12 @@ en_US:
     remove_success: Removed from My Games.
 
   account:
-    import_detail: |-
-      Import the account logged in to DMMGamePlayer into DMMGamePlayerFastLauncher.
-      This is not recommended. Import from the browser instead.
-
     filename_tooltip: |-
       Give this account any name you like.
       Characters other than ASCII letters and digits may cause problems.
-    import: Import
     filename: File Name
     filename_not_entered: No file name entered.
     filename_already_exists: That file name already exists.
-    import_error: Import failed.
-    import_success: Import succeeded.
-
     file_select: Select File
 
     import_browser_detail: Launch a browser and import your DMMGamePlayer account.

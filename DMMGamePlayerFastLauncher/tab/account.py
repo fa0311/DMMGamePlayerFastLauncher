@@ -12,7 +12,6 @@ from lib.dgp_session import DgpSession, check_response
 from lib.toast import InputError, ToastController, error_toast
 from lib.transaction import Transaction
 from models.browser_config_data import BrowserConfigData
-from models.setting_data import AppConfig
 from static.config import DataPathConfig
 from utils.utils import children_destroy, file_create
 
@@ -31,15 +30,11 @@ class AccountTab(CTkFrame):
 
     def create(self):
         self.tab.create()
-        self.tab.add(text=i18n.t("app.tab.account_import"), callback=self.import_callback)
         self.tab.add(text=i18n.t("app.tab.import_browser"), callback=self.import_browser_callback)
         self.tab.add(text=i18n.t("app.tab.account_edit"), callback=self.edit_callback)
         self.tab.add(text=i18n.t("app.tab.device"), callback=self.device_callback)
         self.tab.add(text=i18n.t("app.tab.device_list"), callback=self.device_list_callback)
         return self
-
-    def import_callback(self, master: CTkBaseClass):
-        AccountImport(master).create().pack(expand=True, fill=ctk.BOTH)
 
     def import_browser_callback(self, master: CTkBaseClass):
         AccountBrowserImport(master).create().pack(expand=True, fill=ctk.BOTH)
@@ -55,38 +50,6 @@ class AccountTab(CTkFrame):
 
 
 # ===== Account Body =====
-
-
-class AccountImport(CTkScrollableFrame):
-    toast: ToastController
-    name: StringVar
-
-    def __init__(self, master: CTkBaseClass):
-        super().__init__(master, fg_color="transparent")
-        self.toast = ToastController(self)
-        self.name = StringVar()
-
-    def create(self):
-        CTkLabel(self, text=i18n.t("app.account.import_detail"), justify=ctk.LEFT).pack(anchor=ctk.W)
-        text = i18n.t("app.account.filename")
-        tooltip = i18n.t("app.account.filename_tooltip")
-        EntryComponent(self, text=text, tooltip=tooltip, required=True, variable=self.name, alnum_only=True).create()
-        CTkButton(self, text=i18n.t("app.account.import"), command=self.callback).pack(fill=ctk.X, pady=10)
-        return self
-
-    @error_toast
-    def callback(self):
-        path = DataPathConfig.ACCOUNT.joinpath(self.name.get()).with_suffix(".bytes")
-        if self.name.get() == "":
-            raise InputError(i18n.t("app.account.filename_not_entered"))
-        if path.exists():
-            raise InputError(i18n.t("app.account.filename_already_exists"))
-
-        token = AppConfig.DATA.dgp_player().token()
-        if token.get("accessToken") is None:
-            raise InputError(i18n.t("app.account.import_error"))
-        Account(self.name.get()).write_token(token)
-        self.toast.info(i18n.t("app.account.import_success"))
 
 
 class AccountBrowserImport(CTkScrollableFrame):
