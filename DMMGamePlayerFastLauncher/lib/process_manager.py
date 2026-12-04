@@ -6,7 +6,6 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Optional
 from xml.sax.saxutils import escape
 
 import psutil
@@ -24,9 +23,9 @@ class AdminRunError(OSError):
 
 
 class ProcessIdManager:
-    process: list[tuple[int, Optional[str]]]
+    process: list[tuple[int, str | None]]
 
-    def __init__(self, _process: Optional[list[tuple[int, Optional[str]]]] = None) -> None:
+    def __init__(self, _process: list[tuple[int, str | None]] | None = None) -> None:
         if _process is None:
             # Fetch pid + exe in a single process_iter pass. attrs= populates `.info`
             # and yields None for exe when access is denied (same result as the old
@@ -55,7 +54,7 @@ class ProcessIdManager:
             raise Exception(f"Process not found: {name}")
         return process[0]
 
-    def search_or_none(self, name: str) -> Optional[int]:
+    def search_or_none(self, name: str) -> int | None:
         process = [x[0] for x in self.process if x[1] == name]
         if len(process) != 1:
             return None
@@ -64,7 +63,7 @@ class ProcessIdManager:
 
 class ProcessManager:
     @staticmethod
-    def admin_run(args: list[str], cwd: Optional[str] = None) -> int:
+    def admin_run(args: list[str], cwd: str | None = None) -> int:
         """Start a process elevated. Windows shows the UAC prompt, and nothing is known about the process afterwards."""
         file, *args = args
         logging.info({"cwd": cwd, "args": args, "file": file})
@@ -91,7 +90,7 @@ class ProcessManager:
             return False
 
     @staticmethod
-    def run(args: list[str], cwd: Optional[str] = None) -> subprocess.Popen:
+    def run(args: list[str], cwd: str | None = None) -> subprocess.Popen:
         logging.info({"cwd": cwd, "args": args})
         return subprocess.Popen(args, cwd=cwd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
@@ -130,7 +129,7 @@ class Schtasks:
         return not self.xml_path.exists()
 
     def set(self) -> None:
-        with open(AssetsPathConfig.SCHTASKS, "r", encoding="utf-8") as f:
+        with open(AssetsPathConfig.SCHTASKS, encoding="utf-8") as f:
             template = f.read()
 
         if Env.DEVELOP:
@@ -171,9 +170,9 @@ class ShortcutCreateError(OSError):
 
 class Shortcut:
     @staticmethod
-    def create(source: Path, target: Optional[Path] = None, args: Optional[list[str]] = None, icon: Optional[Path] = None) -> None:
+    def create(source: Path, target: Path | None = None, args: list[str] | None = None, icon: Path | None = None) -> None:
         """Create the shortcut file `source`. Without `target`, it starts this launcher with `args`."""
-        with open(AssetsPathConfig.SHORTCUT, "r", encoding="utf-8") as f:
+        with open(AssetsPathConfig.SHORTCUT, encoding="utf-8") as f:
             template = f.read()
         if icon is None:
             icon = Path(sys.argv[0])
