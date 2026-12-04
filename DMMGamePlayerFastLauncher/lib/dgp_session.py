@@ -217,12 +217,20 @@ class DgpSession:
         payload = {"product_id": product_id, "game_type": game_type, "game_os": self.LAUNCH_GAME_OS}
         return self.post_dgp(self.MY_GAME_ADD, json=payload)
 
-    def search(self, keyword: str) -> requests.Response:
-        """The free games of the store whose title matches keyword."""
-        return self.get_dgp(self.SEARCH, params={"floor": "free", "page": "1", "q": keyword})
+    def verify_age(self) -> None:
+        """Tell the API that the user is an adult, as DMM GAMES PLAYER does once its age check has been answered with yes."""
+        self.session.cookies.set("age_check_done", "1", domain=".dmm.com", path="/")
 
-    def game_type(self, product_id: str, floor: str, domain: str) -> requests.Response:
+    def search(self, keyword: str, adult: bool) -> requests.Response:
+        """The free games of the store whose title matches keyword: the adult ones, or the others."""
+        if adult:
+            self.verify_age()
+        return self.get_dgp(self.SEARCH, params={"floor": "free", "page": "1", "q": keyword, "isAdult": "true" if adult else "false"})
+
+    def game_type(self, product_id: str, floor: str, domain: str, adult: bool) -> requests.Response:
         """The game_type of a game of the store. floor and domain are the ones of its page."""
+        if adult:
+            self.verify_age()
         return self.post_device_dgp(self.GAME_TYPE, json={"product_id": product_id, "floor_type": floor, "domain": domain})
 
     def agreement(self, product_id: str) -> requests.Response:

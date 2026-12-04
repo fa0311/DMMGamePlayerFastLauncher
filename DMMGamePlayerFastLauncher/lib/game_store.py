@@ -14,22 +14,26 @@ class StoreGame:
     title: str
     floor: str
     domain: str
+    adult: bool
 
     @classmethod
-    def search(cls, account: Account, keyword: str) -> list[StoreGame]:
-        """The games whose title matches keyword. Games played in a browser have no page in the store and are left out."""
-        _, response = account.call(lambda session: session.search(keyword))
+    def search(cls, account: Account, keyword: str, adult: bool) -> list[StoreGame]:
+        """The games whose title matches keyword: the adult ones, or the others.
+
+        Games played in a browser have no page in the store and are left out.
+        """
+        _, response = account.call(lambda session: session.search(keyword, adult))
         games = response["data"]["list"] or []
-        return [cls.from_response(x) for x in games if x["link"]["page_link_type"] == "store"]
+        return [cls.from_response(x, adult) for x in games if x["link"]["page_link_type"] == "store"]
 
     @classmethod
-    def from_response(cls, game: dict) -> StoreGame:
+    def from_response(cls, game: dict, adult: bool) -> StoreGame:
         # /detail/<domain>/<floor>/<product_id>
         _, _, domain, floor, _ = game["link"]["url"].split("/")
-        return cls(game["product_id"], game["title"], floor, domain)
+        return cls(game["product_id"], game["title"], floor, domain, adult)
 
     def add_to_my_games(self, account: Account) -> None:
-        _, response = account.call(lambda session: session.game_type(self.product_id, self.floor, self.domain))
+        _, response = account.call(lambda session: session.game_type(self.product_id, self.floor, self.domain, self.adult))
         game_type = response["data"]["game_type"]
         account.call(lambda session: session.add_my_game(self.product_id, game_type))
 

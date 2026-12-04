@@ -154,6 +154,7 @@ en_US:
       Games played in a browser are not included.
 
     add_search: Search
+    add_adult: Search adult games (only if you are 18 or older)
     add_keyword_not_entered: The game title is not entered.
     add_not_found: No games were found.
     add: Add to My Games

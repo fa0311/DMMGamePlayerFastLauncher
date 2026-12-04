@@ -152,6 +152,7 @@ zh_CN:
       不包括在浏览器中游玩的游戏。
 
     add_search: 搜索
+    add_adult: 搜索成人游戏（仅限年满 18 岁的用户）
     add_keyword_not_entered: 尚未输入游戏标题。
     add_not_found: 未找到游戏。
     add: 添加到我的游戏

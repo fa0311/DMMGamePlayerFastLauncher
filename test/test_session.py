@@ -38,6 +38,16 @@ class TestLaunchUrl(unittest.TestCase):
         self.assertEqual(e.exception.game_type, "X")
 
 
+class TestAgeCheck(unittest.TestCase):
+    def test_not_verified_by_default(self):
+        self.assertEqual(DgpSession().session.cookies.get("age_check_done"), "0")
+
+    def test_verify_age(self):
+        session = DgpSession()
+        session.verify_age()
+        self.assertEqual(session.session.cookies.get("age_check_done"), "1")
+
+
 class TestInstallUrl(unittest.TestCase):
     def test_known_game_type(self):
         self.assertEqual(DgpSession().get_install_url("GCL"), DgpSession.INSTALL_CL)

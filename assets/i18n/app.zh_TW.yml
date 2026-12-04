@@ -153,6 +153,7 @@ zh_TW:
       不包含在瀏覽器中遊玩的遊戲。
 
     add_search: 搜尋
+    add_adult: 搜尋成人遊戲（僅限年滿 18 歲的使用者）
     add_keyword_not_entered: 尚未輸入遊戲標題。
     add_not_found: 找不到遊戲。
     add: 新增至我的遊戲

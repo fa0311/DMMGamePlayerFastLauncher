@@ -3,11 +3,20 @@ from __future__ import annotations
 import threading
 from dataclasses import dataclass
 from pathlib import Path
-from tkinter import Misc, StringVar
+from tkinter import BooleanVar, Misc, StringVar
 
 import customtkinter as ctk
 import i18n
-from component.component import ButtonComponent, CTkProgressWindow, DirectoryPathComponent, EntryComponent, OptionMenuComponent, OptionMenuTupleComponent, PaddingComponent
+from component.component import (
+    ButtonComponent,
+    CheckBoxComponent,
+    CTkProgressWindow,
+    DirectoryPathComponent,
+    EntryComponent,
+    OptionMenuComponent,
+    OptionMenuTupleComponent,
+    PaddingComponent,
+)
 from component.tab_menu import TabMenuComponent
 from component.var import PathVar
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkScrollableFrame, CTkTextbox, CTkToplevel
@@ -71,9 +80,9 @@ class GameTab(CTkFrame):
 
     def create(self):
         self.tab.create()
-        self.tab.add(text=i18n.t("app.tab.game_update"), callback=self.update_callback)
-        self.tab.add(text=i18n.t("app.tab.game_install"), callback=self.install_callback)
         self.tab.add(text=i18n.t("app.tab.game_add"), callback=self.add_callback)
+        self.tab.add(text=i18n.t("app.tab.game_install"), callback=self.install_callback)
+        self.tab.add(text=i18n.t("app.tab.game_update"), callback=self.update_callback)
         return self
 
     def update_callback(self, master: CTkBaseClass):
@@ -261,6 +270,7 @@ class GameAddTab(CTkScrollableFrame):
     toast: ToastController
     account_path: StringVar
     keyword: StringVar
+    adult: BooleanVar
     games: list[StoreGame]
     product_id: StringVar
 
@@ -269,6 +279,7 @@ class GameAddTab(CTkScrollableFrame):
         self.toast = ToastController(self)
         self.account_path = StringVar(value=Constant.ALWAYS_EXTRACT_FROM_DMM)
         self.keyword = StringVar()
+        self.adult = BooleanVar()
         self.games = []
         self.product_id = StringVar()
 
@@ -280,9 +291,9 @@ class GameAddTab(CTkScrollableFrame):
         CTkLabel(self, text=i18n.t("app.game.add_detail"), justify=ctk.LEFT).pack(anchor=ctk.W)
         OptionMenuTupleComponent(self, text=i18n.t("app.shortcut.account_path"), values=accounts, variable=self.account_path).create()
         text = i18n.t("app.game.add_keyword")
-        EntryComponent(
-            self, text=text, tooltip=i18n.t("app.game.add_keyword_tooltip"), variable=self.keyword, required=True, command=[(i18n.t("app.game.add_search"), self.search_callback)]
-        ).create()
+        search = [(i18n.t("app.game.add_search"), self.search_callback)]
+        EntryComponent(self, text=text, tooltip=i18n.t("app.game.add_keyword_tooltip"), variable=self.keyword, required=True, command=search).create()
+        CheckBoxComponent(self, text=i18n.t("app.game.add_adult"), variable=self.adult).create()
 
         if games:
             OptionMenuTupleComponent(self, text=i18n.t("app.game.install_game"), values=games, variable=self.product_id).create()
@@ -294,7 +305,7 @@ class GameAddTab(CTkScrollableFrame):
     def search_callback(self, variable: StringVar):
         if self.keyword.get() == "":
             raise InputError(i18n.t("app.game.add_keyword_not_entered"))
-        self.games = StoreGame.search(Account.from_name(self.account_path.get()), self.keyword.get())
+        self.games = StoreGame.search(Account.from_name(self.account_path.get()), self.keyword.get(), self.adult.get())
         self.product_id.set("")
         children_destroy(self)
         self.create()

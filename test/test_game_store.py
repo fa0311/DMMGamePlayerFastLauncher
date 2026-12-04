@@ -20,11 +20,12 @@ class FakeSession:
         self.agreements = agreements or []
         self.requested: list[tuple] = []
 
-    def search(self, keyword: str) -> FakeResponse:
+    def search(self, keyword: str, adult: bool) -> FakeResponse:
+        self.requested.append(("search", keyword, adult))
         return FakeResponse({"list": self.games})
 
-    def game_type(self, product_id: str, floor: str, domain: str) -> FakeResponse:
-        self.requested.append(("game_type", product_id, floor, domain))
+    def game_type(self, product_id: str, floor: str, domain: str, adult: bool) -> FakeResponse:
+        self.requested.append(("game_type", product_id, floor, domain, adult))
         return FakeResponse({"game_type": "GCL"})
 
     def add_my_game(self, product_id: str, game_type: str) -> FakeResponse:
@@ -57,16 +58,22 @@ class TestStoreGame(unittest.TestCase):
             store_game("client", {"url": "/detail/app-gameplayer.dmm.com/free/client", "page_link_type": "store"}),
             store_game("browser", {"url": "http://www.dmm.com/netgame_s/browser/", "page_link_type": "external"}),
         ]
-        found = StoreGame.search(FakeAccount(FakeSession(games)), "c")
-        self.assertEqual(found, [StoreGame("client", "CLIENT", "free", "app-gameplayer.dmm.com")])
+        found = StoreGame.search(FakeAccount(FakeSession(games)), "c", adult=False)
+        self.assertEqual(found, [StoreGame("client", "CLIENT", "free", "app-gameplayer.dmm.com", adult=False)])
 
     def test_search_without_a_hit(self):
-        self.assertEqual(StoreGame.search(FakeAccount(FakeSession(None)), "c"), [])
+        self.assertEqual(StoreGame.search(FakeAccount(FakeSession(None)), "c", adult=False), [])
+
+    def test_search_adult_games(self):
+        session = FakeSession([store_game("client", {"url": "/detail/app-gameplayer.dmm.co.jp/free/client", "page_link_type": "store"})])
+        found = StoreGame.search(FakeAccount(session), "c", adult=True)
+        self.assertEqual(found, [StoreGame("client", "CLIENT", "free", "app-gameplayer.dmm.co.jp", adult=True)])
+        self.assertEqual(session.requested, [("search", "c", True)])
 
     def test_add_to_my_games(self):
         session = FakeSession()
-        StoreGame("client", "CLIENT", "free", "app-gameplayer.dmm.com").add_to_my_games(FakeAccount(session))
-        self.assertEqual(session.requested, [("game_type", "client", "free", "app-gameplayer.dmm.com"), ("add_my_game", "client", "GCL")])
+        StoreGame("client", "CLIENT", "free", "app-gameplayer.dmm.com", adult=False).add_to_my_games(FakeAccount(session))
+        self.assertEqual(session.requested, [("game_type", "client", "free", "app-gameplayer.dmm.com", False), ("add_my_game", "client", "GCL")])
 
 
 class TestGameAgreement(unittest.TestCase):

@@ -149,6 +149,7 @@ ja_JP:
       ブラウザーで遊ぶゲームは対象外です。
 
     add_search: 検索
+    add_adult: 成人向けゲームを検索する (18 歳以上の方のみ)
     add_keyword_not_entered: ゲームのタイトルが入力されていません。
     add_not_found: ゲームが見つかりませんでした。
     add: マイゲームに追加する
