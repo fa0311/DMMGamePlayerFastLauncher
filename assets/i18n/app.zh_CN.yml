@@ -84,7 +84,6 @@ zh_CN:
     product_id_not_entered: 未输入 product_id。
     filename_not_entered: 未输入文件名。
     account_path_not_entered: 未选择账户。
-    game_info_error: 无法检索游戏信息。
     administrator_error: 需要管理员权限。请创建“UAC 自动提升的快捷方式”。
     file_not_selected: 未选择文件。
     save_success: 已成功保存。
