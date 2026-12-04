@@ -1,8 +1,10 @@
+import sys
 import unittest
 
 from lib.process_manager import ProcessManager
 
 
+@unittest.skipUnless(sys.platform == "win32", "Windows only")
 class TestProcessManager(unittest.TestCase):
     def test_run(self):
         value = ProcessManager.run(["echo", "test"])

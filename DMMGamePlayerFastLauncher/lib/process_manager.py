@@ -168,6 +168,12 @@ class Schtasks:
         ProcessManager.admin_run(delete_args)
 
 
+class ShortcutCreateError(OSError):
+    def __init__(self, source: Path):
+        self.source = source
+        super().__init__(f"Failed to create the shortcut {source}")
+
+
 class Shortcut:
     @staticmethod
     def create(source: Path, target: Path | None = None, args: list[str] | None = None, icon: Path | None = None) -> None:
@@ -192,4 +198,5 @@ class Shortcut:
         template = template.replace(r"{{ICON_LOCATION}}", str(icon.absolute()))
         template = template.replace(r"{{ARGUMENTS}}", " ".join(f"{x}" for x in args))
 
-        ProcessManager.run_ps(template)
+        if ProcessManager.run_ps(template) != 0 or not source.exists():
+            raise ShortcutCreateError(source)

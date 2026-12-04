@@ -1,3 +1,4 @@
+import sys
 import time
 import unittest
 
@@ -6,6 +7,7 @@ from static.config import DataPathConfig
 from static.env import Env
 
 
+@unittest.skipUnless(sys.platform == "win32", "Windows only")
 class TestSchtasks(unittest.TestCase):
     """Requires administrator privileges (GitHub Actions runners have them)."""
 
