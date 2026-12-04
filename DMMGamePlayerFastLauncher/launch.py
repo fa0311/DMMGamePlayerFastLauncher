@@ -1,7 +1,5 @@
 import logging
-import subprocess
 import sys
-import time
 import traceback
 from base64 import b64encode
 from pathlib import Path
@@ -9,15 +7,14 @@ from typing import Callable
 
 import customtkinter as ctk
 import i18n
-import psutil
 from component.component import CTkProgressWindow
 from customtkinter import CTk
 from lib.account import Account, FileAccount
 from lib.dgp_player import DgpPlayer, DMMAlreadyRunningException
 from lib.dgp_session import DgpSession
-from lib.discord import start_rich_presence
 from lib.error_message import error_message
-from lib.process_manager import ProcessIdManager, ProcessManager
+from lib.game_run import GameRun
+from lib.process_manager import ProcessManager
 from lib.thread import threading_wrapper
 from lib.toast import ErrorWindow
 from models.setting_data import AppConfig
@@ -66,74 +63,44 @@ class GameLauncher(CTk):
         game = DgpPlayer.find_game(dgp_config, data.product_id.get())
         account = Account.from_name(data.account_path.get())
         session, response = account.launch_game(data.product_id.get(), game["gameType"])
+        launch = response["data"]
 
-        if response["data"].get("drm_auth_token") is not None:
-            filename = b64encode(data.product_id.get().encode("utf-8")).decode("utf-8")
-            drm_path = Env.DMM_GAME_PLAYER_HIDDEN_FOLDER.joinpath(filename)
-            drm_path.parent.mkdir(parents=True, exist_ok=True)
-            with open(drm_path.absolute(), "w+") as f:
-                f.write(response["data"]["drm_auth_token"])
+        if launch.get("drm_auth_token") is not None:
+            self.write_drm_auth_token(data.product_id.get(), launch["drm_auth_token"])
 
-        game_file = Path(game["detail"]["path"])
-        game_path = game_file.joinpath(response["data"]["exec_file_name"])
+        directory = Path(game["detail"]["path"])
+        if data.auto_update.get() and launch["latest_version"] != game["detail"]["version"]:
+            self.update_game(session, launch, directory)
+            game["detail"]["version"] = launch["latest_version"]
+            dgp_player.write_config(dgp_config)
 
-        if response["data"]["latest_version"] != game["detail"]["version"]:
-            if data.auto_update.get():
-                download = session.download(response["data"]["sign"], response["data"]["file_list_url"], game_file)
-                box = CTkProgressWindow(self).create()
-                for progress, file in download:
-                    box.set(progress)
-                box.destroy()
-                game["detail"]["version"] = response["data"]["latest_version"]
-                dgp_player.write_config(dgp_config)
-
-        dmm_args = response["data"]["execute_args"].split() + data.game_args.get().split()
-        game_path = str(game_path.relative_to(game_file))
-        game_full_path = str(game_file.joinpath(game_path))
+        run = GameRun(
+            data=data,
+            title=launch["title"],
+            directory=directory,
+            exec_path=directory.joinpath(launch["exec_file_name"]).relative_to(directory),
+            args=launch["execute_args"].split() + data.game_args.get().split(),
+        )
         if kill:
-            process = ProcessManager.run([game_path] + dmm_args, cwd=str(game_file))
-            try:
-                process.wait(2)
-            except subprocess.TimeoutExpired:
-                for child in psutil.Process(process.pid).children(recursive=True):
-                    child.kill()
+            run.run_and_kill()
+        elif launch["is_administrator"] and not ProcessManager.admin_check() and not force_non_uac:
+            run.run_elevated()
         else:
-            pid_manager = ProcessIdManager()
-            timer = time.time()
-            if response["data"]["is_administrator"] and (not ProcessManager.admin_check()) and (not force_non_uac):
-                process = ProcessManager.admin_run([game_path] + dmm_args, cwd=str(game_file))
-                game_pid = pid_manager.new_process().search(game_full_path)
-                if data.external_tool_path.get() != "":
-                    external_tool_pid_manager = ProcessIdManager()
-                    ProcessManager.admin_run([data.external_tool_path.get()], cwd=str(game_file))
-                    external_tool_pid = external_tool_pid_manager.new_process().search_or_none(data.external_tool_path.get())
-                if data.rich_presence.get():
-                    start_rich_presence(game_pid, data.product_id.get(), response["data"]["title"], data.rich_presence_image.get())
-                while psutil.pid_exists(game_pid):
-                    time.sleep(1)
-            else:
-                process = ProcessManager.run([game_path] + dmm_args, cwd=str(game_file))
-                if data.external_tool_path.get() != "":
-                    external_tool_process = ProcessManager.run([data.external_tool_path.get()], cwd=str(game_file))
-                    external_tool_pid = external_tool_process.pid
-                if data.rich_presence.get():
-                    start_rich_presence(process.pid, data.product_id.get(), response["data"]["title"], data.rich_presence_image.get())
-                assert process.stdout is not None
-                for line in process.stdout:
-                    logging.debug(decode(line))
-            if time.time() - timer < 10:
-                logging.warning("Unexpected process termination")
-                time.sleep(10 - (time.time() - timer))
-                logging.warning("Restarting the process")
-                game_pid = pid_manager.new_process().search_or_none(game_full_path)
-                if game_pid is not None:
-                    if data.rich_presence.get():
-                        start_rich_presence(game_pid, data.product_id.get(), response["data"]["title"], data.rich_presence_image.get())
-                    while psutil.pid_exists(game_pid):
-                        time.sleep(1)
-            if data.external_tool_path.get() != "" and external_tool_pid is not None:
-                for child in psutil.Process(external_tool_pid).children(recursive=True):
-                    child.kill()
+            run.run()
+
+    @staticmethod
+    def write_drm_auth_token(product_id: str, token: str) -> None:
+        """Leave the token where the game expects DMM GAMES PLAYER to have put it."""
+        path = Env.DMM_GAME_PLAYER_HIDDEN_FOLDER.joinpath(b64encode(product_id.encode("utf-8")).decode("utf-8"))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(token)
+
+    def update_game(self, session: DgpSession, launch: dict, directory: Path) -> None:
+        """Download the files of the latest version, showing the progress."""
+        box = CTkProgressWindow(self).create()
+        for progress, _ in session.download(launch["sign"], launch["file_list_url"], directory):
+            box.set(progress)
+        box.destroy()
 
 
 class LanchLauncher(CTk):
@@ -184,22 +151,10 @@ class LanchLauncher(CTk):
 
         assert process.stdout is not None
         for line in process.stdout:
-            logging.debug(decode(line))
+            logging.debug(GameRun.decode(line))
 
         session = DgpSession(dgp_player.token())
         if session.get_access_token() is None:
             raise Exception(i18n.t("app.launch.import_error"))
         account.save(session)
         dgp_player.write_token(before_token)
-
-
-def decode(s: bytes) -> str:
-    try:
-        return s.decode("utf-8").strip()
-    except Exception:
-        pass
-    try:
-        return s.decode("cp932").strip()
-    except Exception:
-        pass
-    return str(s)
