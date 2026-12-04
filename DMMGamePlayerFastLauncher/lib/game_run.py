@@ -3,7 +3,6 @@ import subprocess
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
 
 import psutil
 from lib.discord import start_rich_presence
@@ -104,7 +103,7 @@ class GameRun:
             time.sleep(1)
 
     @staticmethod
-    def kill_children(pid: Optional[int]) -> None:
+    def kill_children(pid: int | None) -> None:
         if pid is not None:
             for child in psutil.Process(pid).children(recursive=True):
                 child.kill()

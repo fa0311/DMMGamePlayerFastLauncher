@@ -1,10 +1,9 @@
 from pathlib import Path
 from tkinter import StringVar
-from typing import Optional
 
 
 class PathVar(StringVar):
-    def __init__(self, master=None, value: Optional[Path] = None, name=None):
+    def __init__(self, master=None, value: Path | None = None, name=None):
         super().__init__(master, str(value) if value else None, name)
 
     def get_path(self):

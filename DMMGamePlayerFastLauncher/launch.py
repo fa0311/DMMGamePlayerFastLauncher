@@ -2,8 +2,8 @@ import logging
 import sys
 import traceback
 from base64 import b64encode
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 import customtkinter as ctk
 import i18n
