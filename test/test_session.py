@@ -38,5 +38,15 @@ class TestLaunchUrl(unittest.TestCase):
         self.assertEqual(e.exception.game_type, "X")
 
 
+class TestInstallUrl(unittest.TestCase):
+    def test_known_game_type(self):
+        self.assertEqual(DgpSession().get_install_url("GCL"), DgpSession.INSTALL_CL)
+        self.assertEqual(DgpSession().get_install_url("GMAIN"), DgpSession.INSTALL_PKG)
+
+    def test_unknown_game_type(self):
+        with self.assertRaises(UnknownGameTypeError):
+            DgpSession().get_install_url("X")
+
+
 if __name__ == "__main__":
     unittest.main()

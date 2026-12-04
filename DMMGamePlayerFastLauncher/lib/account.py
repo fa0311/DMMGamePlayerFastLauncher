@@ -1,8 +1,10 @@
 import json
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+import requests
 from lib.browser import BrowserLogin
 from lib.dgp_session import DgpLoginRequiredError, DgpSession, check_response
 from lib.transaction import Transaction
@@ -50,11 +52,21 @@ class Account(ABC):
         """A session that uses the stored access token."""
 
     @abstractmethod
-    def launch_game(self, product_id: str, game_type: str) -> tuple[DgpSession, dict]:
-        """Call the launch API. If the access token has expired, log in again where the account allows it.
+    def call(self, request: Callable[[DgpSession], requests.Response]) -> tuple[DgpSession, dict]:
+        """Call an API. If the access token has expired, log in again where the account allows it.
 
         Returns the session that succeeded along with the response.
         """
+
+    def launch_game(self, product_id: str, game_type: str) -> tuple[DgpSession, dict]:
+        return self.call(lambda session: session.lunch(product_id, game_type))
+
+    def install_game(self, product_id: str, game_type: str) -> tuple[DgpSession, dict]:
+        return self.call(lambda session: session.install(product_id, game_type))
+
+    def my_games(self) -> list[dict]:
+        _, response = self.call(lambda session: session.my_games())
+        return response["data"]
 
 
 class DmmAccount(Account):
@@ -63,10 +75,10 @@ class DmmAccount(Account):
     def session(self) -> DgpSession:
         return DgpSession(AppConfig.DATA.dgp_player().token())
 
-    def launch_game(self, product_id: str, game_type: str) -> tuple[DgpSession, dict]:
+    def call(self, request: Callable[[DgpSession], requests.Response]) -> tuple[DgpSession, dict]:
         session = self.session()
         try:
-            return session, check_response(session.lunch(product_id, game_type).json())
+            return session, check_response(request(session).json())
         except DgpLoginRequiredError as e:
             raise DmmLoginRequiredError() from e
 
@@ -118,13 +130,13 @@ class FileAccount(Account):
             if browser_config is not None:
                 browser_config.write_path(self.browser_config_path)
 
-    def launch_game(self, product_id: str, game_type: str) -> tuple[DgpSession, dict]:
+    def call(self, request: Callable[[DgpSession], requests.Response]) -> tuple[DgpSession, dict]:
         session = self.session()
         try:
-            return session, check_response(session.lunch(product_id, game_type).json())
+            return session, check_response(request(session).json())
         except DgpLoginRequiredError:
             browser_config = self.browser_config()
             if browser_config is None:
                 raise
         session = self.login(browser_config)
-        return session, check_response(session.lunch(product_id, game_type).json())
+        return session, check_response(request(session).json())

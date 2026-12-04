@@ -87,6 +87,9 @@ class DgpSession:
     API_DGP = "https://apidgp-gameplayer.games.dmm.com{0}"
     LAUNCH_CL = API_DGP.format("/v5/r2/launch/cl")
     LAUNCH_PKG = API_DGP.format("/v5/r2/launch/pkg")
+    INSTALL_CL = API_DGP.format("/v5/r2/install/cl")
+    INSTALL_PKG = API_DGP.format("/v5/r2/install/pkg")
+    MY_GAMES = API_DGP.format("/v5/mygames")
     HARDWARE_CODE = API_DGP.format("/v5/hardwarecode")
     HARDWARE_CONF = API_DGP.format("/v5/hardwareconf")
     HARDWARE_LIST = API_DGP.format("/v5/hardwarelist")
@@ -183,6 +186,22 @@ class DgpSession:
         url = self.get_launch_url(game_type)
         payload = self.get_launch_payload(product_id, game_type)
         return self.post_device_dgp(url, json=payload)
+
+    def get_install_url(self, game_type: str) -> str:
+        if game_type in ["GCL", "ACL"]:
+            return self.INSTALL_CL
+        if game_type in ["AMAIN", "GMAIN"]:
+            return self.INSTALL_PKG
+        raise UnknownGameTypeError(game_type)
+
+    def install(self, product_id: str, game_type: str) -> requests.Response:
+        """What it takes to install the game: where its files are and the folder they go to."""
+        payload = {"product_id": product_id, "game_type": game_type, "game_os": self.LAUNCH_GAME_OS}
+        return self.post_device_dgp(self.get_install_url(game_type), json=payload)
+
+    def my_games(self) -> requests.Response:
+        """The games of the account's My Games."""
+        return self.post_dgp(self.MY_GAMES, json={"user_os": self.LAUNCH_GAME_OS})
 
     def lunch(self, product_id: str, game_type: str) -> requests.Response:
         return self.launch(product_id, game_type)

@@ -92,6 +92,7 @@ python tools\dgp_version.py
 | `cli.py` | Linux（[dmm-game-docker](https://github.com/fa0311/dmm-game-docker)）向けの CLI。ゲームの起動引数だけを出力する |
 | `lib/dgp_session.py` | `DgpSession`：DMM GAMES PLAYER の API クライアント。API のエラーは `DgpApiError` とそのサブクラス |
 | `lib/game_files.py` | `GameFiles`：ゲームの最新版のファイル一覧と、その検査・ダウンロード。検査済みのファイルは更新日時を一覧の値に揃えておき、次回はサイズと更新日時が同じなら中身を読まない。`verify=True` は全ファイルを読む |
+| `lib/game_install.py` | `GameInstall`：マイゲームのゲームを、install API の応答をもとに DMM GAMES PLAYER と同じ場所・同じ記録（`dmmgame.cnf`）でインストールする。インストーラーや外部モジュールが必要なゲームは扱わない |
 | `lib/dgp_player.py` | `DgpPlayer`：この PC にインストールされている DMM GAMES PLAYER（`dmmgame.cnf`、トークンの保存、起動中かどうか） |
 | `lib/account.py` | `Account`：アクセストークンの置き場所。`DmmAccount`（DMM GAMES PLAYER のログインを使う）と `FileAccount`（ランチャーに取り込んだもの） |
 | `lib/browser.py` | `Browser` と `BrowserLogin`：ブラウザでログインしてトークンを得る |

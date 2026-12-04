@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from Crypto.Random import get_random_bytes
-from lib.dgp_player import DgpConfigNotFoundError, DgpGameNotInstalledError, DgpPlayer
+from lib.dgp_player import DgpGameAlreadyInstalledError, DgpGameNotInstalledError, DgpPlayer
 from win32 import win32crypt
 
 
@@ -15,10 +15,8 @@ class TestConfig(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.player = DgpPlayer(program_path=Path(tmp.name), data_path=Path(tmp.name))
 
-    def test_config_not_found(self):
-        with self.assertRaises(DgpConfigNotFoundError) as e:
-            self.player.config()
-        self.assertEqual(e.exception.path, self.player.config_path)
+    def test_no_config(self):
+        self.assertEqual(self.player.config(), {"contents": []})
 
     def test_write_config(self):
         config = {"contents": [{"productId": "a", "gameType": "GCL"}]}
@@ -33,6 +31,24 @@ class TestConfig(unittest.TestCase):
     def test_game_not_installed(self):
         with self.assertRaises(DgpGameNotInstalledError) as e:
             DgpPlayer.find_game({"contents": []}, "a")
+        self.assertEqual(e.exception.product_id, "a")
+
+    def test_add_game_creates_the_config(self):
+        player = DgpPlayer(program_path=self.player.program_path, data_path=self.player.data_path.joinpath("dmmgameplayer5"))
+        self.assertFalse(player.is_installed("a"))
+        player.add_game({"productId": "a", "gameType": "GCL"})
+        self.assertEqual(player.config(), {"contents": [{"productId": "a", "gameType": "GCL"}]})
+        self.assertTrue(player.is_installed("a"))
+
+    def test_add_game_keeps_the_other_games(self):
+        self.player.write_config({"contents": [{"productId": "a", "gameType": "GCL"}], "other": 1})
+        self.player.add_game({"productId": "b", "gameType": "GCL"})
+        self.assertEqual(self.player.config(), {"contents": [{"productId": "a", "gameType": "GCL"}, {"productId": "b", "gameType": "GCL"}], "other": 1})
+
+    def test_add_game_already_installed(self):
+        self.player.add_game({"productId": "a", "gameType": "GCL"})
+        with self.assertRaises(DgpGameAlreadyInstalledError) as e:
+            self.player.add_game({"productId": "a", "gameType": "GCL"})
         self.assertEqual(e.exception.product_id, "a")
 
 

@@ -9,8 +9,9 @@ from functools import singledispatch
 import i18n
 from lib.account import AccountNotFoundError, AccountTokenEmptyError, DmmLoginRequiredError
 from lib.browser import BrowserNotSelectedError
-from lib.dgp_player import DgpConfigNotFoundError, DgpGameNotInstalledError, DgpTokenNotFoundError, DMMAlreadyRunningException
+from lib.dgp_player import DgpGameAlreadyInstalledError, DgpGameNotInstalledError, DgpTokenNotFoundError, DMMAlreadyRunningException
 from lib.dgp_session import DgpDeviceCheckError, DgpLoginRequiredError
+from lib.game_install import GameInstallerRequiredError
 from lib.process_manager import AdminRunError
 
 
@@ -30,13 +31,18 @@ def _(error: DgpDeviceCheckError) -> str:
 
 
 @error_message.register
-def _(error: DgpConfigNotFoundError) -> str:
-    return i18n.t("app.lib.dgp_config_not_found")
+def _(error: DgpGameNotInstalledError) -> str:
+    return i18n.t("app.lib.game_not_installed", product_id=error.product_id)
 
 
 @error_message.register
-def _(error: DgpGameNotInstalledError) -> str:
-    return i18n.t("app.lib.game_not_installed", product_id=error.product_id)
+def _(error: DgpGameAlreadyInstalledError) -> str:
+    return i18n.t("app.lib.game_already_installed", product_id=error.product_id)
+
+
+@error_message.register
+def _(error: GameInstallerRequiredError) -> str:
+    return i18n.t("app.lib.game_installer_required", product_id=error.product_id)
 
 
 @error_message.register

@@ -22,6 +22,8 @@ en_US:
     import_browser: Import from Browser
     device: Register Device
     device_list: Device List
+    game_update: Update
+    game_install: Install
 
   home:
     new_version: There is a new version of DMMGamePlayer Fast Launcher available.
@@ -123,6 +125,19 @@ en_US:
     verify_files: Verify Game Files
     verify_files_intact: No problems were found in the game files.
     verify_files_repaired: Repaired the broken game files.
+    install_detail: |-
+      Installs a game from My Games without DMMGamePlayer.
+      DMMGamePlayer also treats the game as installed.
+
+    install_account_path_tooltip: Selecting an account gets its My Games.
+    install_game: Select Game
+    install_directory: Install Folder
+    install_directory_tooltip: A folder for each game is created inside this folder.
+    install: Install
+    install_game_not_selected: No game is selected.
+    install_directory_not_entered: The install folder is not entered.
+    install_dmm_running: Cannot install while DMMGamePlayer is running. Close DMMGamePlayer and try again.
+    install_success: Installed the game.
 
   account:
     import_detail: |-
@@ -258,8 +273,9 @@ en_US:
 
   lib:
     dmm_already_running: DMMGamePlayer is already running, so it could not be launched.
-    dgp_config_not_found: The DMMGamePlayer config file (dmmgame.cnf) was not found. Make sure a game is installed with DMMGamePlayer and that "DMMGamePlayer Data Folder" in the settings is correct.
-    game_not_installed: "%{product_id} is not installed in DMMGamePlayer."
+    game_not_installed: "%{product_id} is not installed. Install it with \"Install\" in \"Game\" or with DMMGamePlayer. If DMMGamePlayer has already installed it, make sure \"DMMGamePlayer Data Folder\" in the settings is correct."
+    game_already_installed: "%{product_id} is already installed. To update it, use \"Update\" in \"Game\"."
+    game_installer_required: "%{product_id} needs its own installer, so this tool cannot install it. Install it with DMMGamePlayer."
     admin_run_error: Failed to run as administrator. Please select "Yes" in the User Account Control dialog. (code %{code})
     login_required: Your login has expired. Log in again with DMMGamePlayer, or import the account again.
     dmm_login_required: DMMGamePlayer is logged out. Start DMMGamePlayer and log in again.

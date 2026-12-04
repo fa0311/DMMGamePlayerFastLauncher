@@ -22,6 +22,8 @@ zh_CN:
     import_browser: 从浏览器导入
     device: 注册设备
     device_list: 设备列表
+    game_update: 更新
+    game_install: 安装
 
   home:
     new_version: DMMGamePlayer Fast Launcher有新版本可用。
@@ -121,6 +123,19 @@ zh_CN:
     verify_files: 验证游戏文件的完整性
     verify_files_intact: 游戏文件没有问题。
     verify_files_repaired: 已修复损坏的游戏文件。
+    install_detail: |-
+      无需使用 DMMGamePlayer 即可安装“我的游戏”中的游戏。
+      DMMGamePlayer 也会将该游戏视为已安装。
+
+    install_account_path_tooltip: 选择账户后，将获取该账户的“我的游戏”。
+    install_game: 选择游戏
+    install_directory: 安装位置
+    install_directory_tooltip: 将在此文件夹中为每个游戏创建一个文件夹。
+    install: 安装
+    install_game_not_selected: 尚未选择游戏。
+    install_directory_not_entered: 尚未输入安装位置。
+    install_dmm_running: DMMGamePlayer 正在运行，因此无法安装。请退出 DMMGamePlayer 后重试。
+    install_success: 游戏安装完成。
 
   account:
     import_detail: |-
@@ -256,8 +271,9 @@ zh_CN:
 
   lib:
     dmm_already_running: DMMGamePlayer 正在运行，因此无法启动。
-    dgp_config_not_found: 找不到 DMMGamePlayer 的配置文件 (dmmgame.cnf)。请确认已通过 DMMGamePlayer 安装游戏，并且设置中的“DMMGamePlayer 的数据文件夹”正确。
-    game_not_installed: "%{product_id} 尚未安装到 DMMGamePlayer。"
+    game_not_installed: "%{product_id} 尚未安装。请通过“游戏”中的“安装”或 DMMGamePlayer 进行安装。如果已通过 DMMGamePlayer 安装，请确认设置中的“DMMGamePlayer 的数据文件夹”是否正确。"
+    game_already_installed: "%{product_id} 已安装。如需更新，请使用“游戏”中的“更新”。"
+    game_installer_required: "%{product_id} 需要专用的安装程序，因此无法用本工具安装。请使用 DMMGamePlayer 安装。"
     admin_run_error: 以管理员身份启动失败。请在用户账户控制对话框中选择“是”。(代码 %{code})
     login_required: 登录已过期。请在 DMMGamePlayer 中重新登录，或重新导入账户。
     dmm_login_required: DMMGamePlayer 已退出登录。请启动 DMMGamePlayer 并重新登录。
