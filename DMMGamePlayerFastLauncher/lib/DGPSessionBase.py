@@ -36,23 +36,37 @@ class DgpSessionUtils:
 
 
 class DgpApiError(Exception):
-    # result_code values the user can resolve (names from API_ERROR_CODE of the official client)
-    HINTS = {
-        203: "app.lib.login_required",  # LOGIN_REQUIRED
-        307: "app.lib.device_auth_required",  # DEVICE_CHECK_FAILURE
-    }
+    """A DMM GAMES PLAYER API response that is not a success (result_code 100)."""
 
     def __init__(self, response: dict):
-        self.result_code = response["result_code"]
-        message = f"{response.get('error')} (result_code: {self.result_code})"
-        hint = self.HINTS.get(self.result_code)
-        super().__init__(f"{i18n.t(hint)}\n{message}" if hint else message)
+        self.result_code: int = response["result_code"]
+        self.error: str | None = response.get("error")
+        super().__init__(self.message())
+
+    def message(self) -> str:
+        return f"{self.error} (result_code: {self.result_code})"
+
+
+class DgpLoginRequiredError(DgpApiError):
+    def message(self) -> str:
+        return i18n.t("app.lib.login_required") + "\n" + super().message()
+
+
+class DgpDeviceCheckError(DgpApiError):
+    def message(self) -> str:
+        return i18n.t("app.lib.device_auth_required") + "\n" + super().message()
+
+
+# result_code values are API_ERROR_CODE of the official client
+API_ERRORS: dict[int, type[DgpApiError]] = {
+    203: DgpLoginRequiredError,  # LOGIN_REQUIRED
+    307: DgpDeviceCheckError,  # DEVICE_CHECK_FAILURE
+}
 
 
 def check_response(response: dict) -> dict:
-    """Raise when a DMM GAMES PLAYER API response is not a success (result_code 100)."""
     if response["result_code"] != 100:
-        raise DgpApiError(response)
+        raise API_ERRORS.get(response["result_code"], DgpApiError)(response)
     return response
 
 
