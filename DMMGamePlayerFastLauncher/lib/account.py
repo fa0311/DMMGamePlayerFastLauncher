@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Optional
 
 from lib.browser import browser_login
+from lib.DGPSessionBase import DgpLoginRequiredError, check_response
 from lib.DGPSessionWrap import DgpSessionWrap
 from lib.transaction import Transaction
 from models.shortcut_data import BrowserConfigData
@@ -83,3 +84,23 @@ class FileAccount(Account):
             session.write_bytes(str(self.token_path))
             if browser_config is not None:
                 browser_config.write_path(self.browser_config_path)
+
+
+def launch_game(account: Account, product_id: str, game_type: str) -> tuple[DgpSessionWrap, dict]:
+    """Call the launch API. If the access token has expired, log in again where the account allows it.
+
+    Returns the session that succeeded along with the response.
+    """
+    session = account.session()
+    try:
+        return session, check_response(session.lunch(product_id, game_type).json())
+    except DgpLoginRequiredError as e:
+        match account:
+            case FileAccount():
+                browser_config = account.browser_config()
+                if browser_config is None:
+                    raise
+                session = account.login(browser_config)
+            case DmmAccount():
+                raise DmmLoginRequiredError() from e
+    return session, check_response(session.lunch(product_id, game_type).json())

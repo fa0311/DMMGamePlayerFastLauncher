@@ -12,8 +12,8 @@ import i18n
 import psutil
 from component.component import CTkProgressWindow
 from customtkinter import CTk
-from lib.account import Account, DmmAccount, DmmLoginRequiredError, FileAccount
-from lib.DGPSessionBase import DgpLoginRequiredError, DMMAlreadyRunningException, check_response
+from lib.account import Account, FileAccount, launch_game
+from lib.DGPSessionBase import DMMAlreadyRunningException
 from lib.DGPSessionWrap import DgpSessionWrap
 from lib.discord import start_rich_presence
 from lib.error_message import error_message
@@ -61,23 +61,10 @@ class GameLauncher(CTk):
         path = DataPathConfig.SHORTCUT.joinpath(id).with_suffix(".json")
         data = ShortcutData.from_path(path)
 
+        dgp_config = DgpSessionWrap().get_config()
+        game = DgpSessionWrap.find_game(dgp_config, data.product_id.get())
         account = Account.from_name(data.account_path.get())
-        session = account.session()
-        dgp_config = session.get_config()
-        game = session.find_game(dgp_config, data.product_id.get())
-
-        try:
-            response = check_response(session.lunch(data.product_id.get(), game["gameType"]).json())
-        except DgpLoginRequiredError as e:
-            match account:
-                case FileAccount():
-                    browser_config = account.browser_config()
-                    if browser_config is None:
-                        raise
-                    session = account.login(browser_config)
-                case DmmAccount():
-                    raise DmmLoginRequiredError() from e
-            response = check_response(session.lunch(data.product_id.get(), game["gameType"]).json())
+        session, response = launch_game(account, data.product_id.get(), game["gameType"])
 
         if response["data"].get("drm_auth_token") is not None:
             filename = b64encode(data.product_id.get().encode("utf-8")).decode("utf-8")
