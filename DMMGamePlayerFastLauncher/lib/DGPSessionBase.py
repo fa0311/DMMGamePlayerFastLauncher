@@ -78,7 +78,22 @@ def check_response(response: dict) -> dict:
 
 
 class DMMAlreadyRunningException(Exception):
-    pass
+    def __init__(self):
+        super().__init__(i18n.t("app.lib.dmm_already_running"))
+
+
+class DgpConfigNotFoundError(FileNotFoundError):
+    """dmmgame.cnf, which DMM GAMES PLAYER creates once a game is installed, does not exist."""
+
+    def __init__(self, path: Path):
+        self.path = path
+        super().__init__(i18n.t("app.lib.dgp_config_not_found"))
+
+
+class DgpGameNotInstalledError(LookupError):
+    def __init__(self, product_id: str):
+        self.product_id = product_id
+        super().__init__(i18n.t("app.lib.game_not_installed", product_id=product_id))
 
 
 class DgpSessionBase:
@@ -269,12 +284,23 @@ class DgpSessionBase:
                 else:
                     yield download_count / len(check_failed_list), file
 
-    def get_config(self):
-        with open(self.DGP5_DATA_PATH.joinpath("dmmgame.cnf"), "r", encoding="utf-8") as f:
-            config = f.read()
+    def get_config(self) -> dict:
+        path = self.DGP5_DATA_PATH.joinpath("dmmgame.cnf")
+        try:
+            config = path.read_text(encoding="utf-8")
+        except FileNotFoundError as e:
+            raise DgpConfigNotFoundError(path) from e
         res = json.loads(config)
         self.LOGGER.info("READ dmmgame.cnf %s", res)
         return res
+
+    @staticmethod
+    def find_game(config: dict, product_id: str) -> dict:
+        """The entry of an installed game in dmmgame.cnf."""
+        for game in config["contents"]:
+            if game["productId"] == product_id:
+                return game
+        raise DgpGameNotInstalledError(product_id)
 
     def set_config(self, config):
         with open(self.DGP5_DATA_PATH.joinpath("dmmgame.cnf"), "w", encoding="utf-8") as f:

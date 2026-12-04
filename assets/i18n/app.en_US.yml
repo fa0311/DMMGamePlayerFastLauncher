@@ -86,7 +86,6 @@ en_US:
     filename_not_entered: File name is not entered.
     account_path_not_entered: Account not selected.
     game_info_error: Failed to retrieve game information.
-    dgp_config_not_found: The DMMGamePlayer config file (dmmgame.cnf) was not found. Make sure a game is installed with DMMGamePlayer and that "DMMGamePlayer Data Folder" in the settings is correct.
     administrator_error: Administrator privileges are required. Please create a 'UAC auto-elevated shortcut'.
     file_not_selected: No file selected.
     save_success: Saved successfully.
@@ -218,7 +217,6 @@ en_US:
     import_error: Import failed.
 
     admin_error: Administrator privileges required.
-    game_not_installed: "%{product_id} is not installed in DMMGamePlayer."
 
   component:
     required: This field is required.
@@ -237,6 +235,8 @@ en_US:
 
   lib:
     dmm_already_running: DMMGamePlayer is already running, so it could not be launched.
+    dgp_config_not_found: The DMMGamePlayer config file (dmmgame.cnf) was not found. Make sure a game is installed with DMMGamePlayer and that "DMMGamePlayer Data Folder" in the settings is correct.
+    game_not_installed: "%{product_id} is not installed in DMMGamePlayer."
     admin_run_error: Failed to run as administrator. Please select "Yes" in the User Account Control dialog. (code %{code})
     login_required: Your login has expired. Log in again with DMMGamePlayer, or import the account again.
     device_auth_required: This device is not authenticated. Authenticate it in "Register Device" under "Account".

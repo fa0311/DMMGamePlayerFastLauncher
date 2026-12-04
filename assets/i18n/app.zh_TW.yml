@@ -86,7 +86,6 @@ zh_TW:
     filename_not_entered: 未輸入檔案名稱。
     account_path_not_entered: 未選擇帳戶。
     game_info_error: 無法檢索遊戲資訊。
-    dgp_config_not_found: 找不到 DMMGamePlayer 的設定檔 (dmmgame.cnf)。請確認已透過 DMMGamePlayer 安裝遊戲，並且設定中的「DMMGamePlayer 數據文件夾」正確。
     administrator_error: 需要管理員權限。請創建「UAC 自動提升的快捷方式」。
     file_not_selected: 未選擇檔案。
     save_success: 已成功保存。
@@ -217,7 +216,6 @@ zh_TW:
     import_error: 匯入失敗。
 
     admin_error: 需要管理員權限。
-    game_not_installed: "%{product_id} 未安裝在 DMMGamePlayer 中。"
 
   component:
     required: 此字段為必填項目。
@@ -236,6 +234,8 @@ zh_TW:
 
   lib:
     dmm_already_running: DMMGamePlayer 已經在運行，因此無法啟動。
+    dgp_config_not_found: 找不到 DMMGamePlayer 的設定檔 (dmmgame.cnf)。請確認已透過 DMMGamePlayer 安裝遊戲，並且設定中的「DMMGamePlayer 數據文件夾」正確。
+    game_not_installed: "%{product_id} 未安裝在 DMMGamePlayer 中。"
     admin_run_error: 以系統管理員身分啟動失敗。請在使用者帳戶控制對話方塊中選擇「是」。(代碼 %{code})
     login_required: 登入已過期。請在 DMMGamePlayer 中重新登入，或重新匯入帳戶。
     device_auth_required: 此裝置尚未認證。請在「帳戶」的「註冊設備」中進行認證。

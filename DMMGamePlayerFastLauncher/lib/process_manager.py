@@ -15,15 +15,23 @@ from static.config import AssetsPathConfig, DataPathConfig, SchtasksConfig
 from static.env import Env
 
 
+class AdminRunError(OSError):
+    """ShellExecuteW failed to start an elevated process. `code` is its return value (5 when the UAC prompt is declined)."""
+
+    def __init__(self, code: int):
+        self.code = code
+        super().__init__(i18n.t("app.lib.admin_run_error", code=code))
+
+
 class ProcessManager:
     @staticmethod
     def admin_run(args: list[str], cwd: Optional[str] = None) -> int:
         file = args.pop(0)
         logging.info({"cwd": cwd, "args": args, "file": file})
         code = ctypes.windll.shell32.ShellExecuteW(None, "runas", str(file), " ".join([f"{arg}" for arg in args]), cwd, 1)
-        # ShellExecuteW returns a value greater than 32 on success (e.g. 5 when the UAC prompt is declined)
+        # ShellExecuteW returns a value greater than 32 on success
         if code <= 32:
-            raise Exception(i18n.t("app.lib.admin_run_error", code=code))
+            raise AdminRunError(code)
         return code
 
     @staticmethod
@@ -140,7 +148,7 @@ class Schtasks:
 
         try:
             ProcessManager.admin_run(create_args)
-        except Exception:
+        except AdminRunError:
             xml_path.unlink()
             raise
 

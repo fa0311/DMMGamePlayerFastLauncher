@@ -82,7 +82,6 @@ ja_JP:
     filename_not_entered: ファイル名が入力されていません。
     account_path_not_entered: アカウントが選択されていません。
     game_info_error: ゲーム情報の取得に失敗しました。
-    dgp_config_not_found: DMMGamePlayer の設定ファイル (dmmgame.cnf) が見つかりません。DMMGamePlayer でゲームをインストールしているか、設定の「DMMGamePlayer のデータフォルダー」が正しいか確認してください。
     administrator_error: 管理者権限が必要です。「UAC の自動昇格ショートカット」を作成してください。
     file_not_selected: ファイルが選択されていません。
     save_success: 保存しました。
@@ -213,7 +212,6 @@ ja_JP:
     import_error: インポートに失敗しました。
 
     admin_error: 管理者権限が必要です。
-    game_not_installed: "%{product_id} が DMMGamePlayer にインストールされていません。"
 
   component:
     required: 入力必須項目です。
@@ -232,6 +230,8 @@ ja_JP:
 
   lib:
     dmm_already_running: DMMGamePlayer が実行中のため、起動できませんでした。
+    dgp_config_not_found: DMMGamePlayer の設定ファイル (dmmgame.cnf) が見つかりません。DMMGamePlayer でゲームをインストールしているか、設定の「DMMGamePlayer のデータフォルダー」が正しいか確認してください。
+    game_not_installed: "%{product_id} が DMMGamePlayer にインストールされていません。"
     admin_run_error: 管理者権限での起動に失敗しました。ユーザーアカウント制御で「はい」を選択してください。(コード %{code})
     login_required: ログインの有効期限が切れています。DMMGamePlayer でログインし直すか、アカウントをインポートし直してください。
     device_auth_required: このデバイスは認証されていません。「アカウント」の「デバイスの登録」で認証してください。
