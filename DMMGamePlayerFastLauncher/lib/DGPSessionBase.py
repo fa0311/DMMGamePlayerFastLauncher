@@ -8,6 +8,7 @@ from urllib.parse import parse_qsl
 
 import requests
 import requests.cookies
+from static.dgp_version import DGP5_ELECTRON_VERSION, DGP5_VERSION
 
 
 def text_factory(x: bytes):
@@ -58,11 +59,6 @@ class DgpSessionBase:
         "Upgrade-Insecure-Requests": "1",
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36",
     }
-    # Version of the official DMM GAMES PLAYER this launcher claims to be.
-    # DMM rejects requests from versions older than its required version (result_code 912).
-    # Both values are taken from the official installer: package.json version and the bundled Electron.
-    DGP5_VERSION: str = "5.5.28"
-    DGP5_ELECTRON_VERSION: str = "45.3.3"
     DGP5_HEADERS: dict[str, str] = {
         "Connection": "keep-alive",
         "Client-App": "DMMGamePlayer5",
@@ -115,8 +111,8 @@ class DgpSessionBase:
 
     def get_headers(self):
         return self.DGP5_HEADERS | {
-            "User-Agent": f"DMMGamePlayer5-Win/{self.DGP5_VERSION} Electron/{self.DGP5_ELECTRON_VERSION}",
-            "Client-Version": self.DGP5_VERSION,
+            "User-Agent": f"DMMGamePlayer5-Win/{DGP5_VERSION} Electron/{DGP5_ELECTRON_VERSION}",
+            "Client-Version": DGP5_VERSION,
             "actauth": self.get_access_token(),
         }
 
