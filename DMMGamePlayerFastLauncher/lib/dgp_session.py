@@ -48,6 +48,12 @@ class DgpDeviceCheckError(DgpApiError):
     RESULT_CODE = 307  # DEVICE_CHECK_FAILURE
 
 
+class UnknownGameTypeError(ValueError):
+    def __init__(self, game_type: str):
+        self.game_type = game_type
+        super().__init__(f"Unknown game_type: {game_type}")
+
+
 def check_response(response: dict) -> dict:
     if response["result_code"] != 100:
         raise DgpApiError.from_response(response)
@@ -161,7 +167,7 @@ class DgpSession:
             return self.LAUNCH_CL
         if game_type in ["AMAIN", "GMAIN"]:
             return self.LAUNCH_PKG
-        raise Exception("Unknown game_type: " + game_type)
+        raise UnknownGameTypeError(game_type)
 
     def get_launch_payload(self, product_id: str, game_type: str) -> dict[str, str]:
         return {

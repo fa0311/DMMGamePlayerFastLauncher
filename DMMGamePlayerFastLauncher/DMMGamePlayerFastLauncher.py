@@ -145,4 +145,4 @@ elif type == "kill-game":
     lanch.mainloop()
 
 else:
-    raise Exception("type error")
+    raise ValueError(f"Unknown type: {type}")

@@ -17,7 +17,7 @@ from component.component import (
 from component.tab_menu import TabMenuComponent
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkOptionMenu, CTkScrollableFrame
 from lib.process_manager import Schtasks, Shortcut
-from lib.toast import ToastController, error_toast
+from lib.toast import InputError, ToastController, error_toast
 from lib.transaction import Transaction
 from models.setting_data import AppConfig
 from models.shortcut_data import LauncherShortcutData, ShortcutData
@@ -66,11 +66,11 @@ class ShortcutWriter:
     @staticmethod
     def write_settings(tx: Transaction, filename: str, data: ShortcutData):
         if data.product_id.get() == "":
-            raise Exception(i18n.t("app.shortcut.product_id_not_entered"))
+            raise InputError(i18n.t("app.shortcut.product_id_not_entered"))
         if filename == "":
-            raise Exception(i18n.t("app.shortcut.filename_not_entered"))
+            raise InputError(i18n.t("app.shortcut.filename_not_entered"))
         if data.account_path.get() == "":
-            raise Exception(i18n.t("app.shortcut.account_path_not_entered"))
+            raise InputError(i18n.t("app.shortcut.account_path_not_entered"))
 
         path = DataPathConfig.SHORTCUT.joinpath(filename).with_suffix(".json")
         tx.track(path)
@@ -188,7 +188,7 @@ class ShortcutCreate(CTkScrollableFrame):
             ShortcutWriter.write_settings(tx, filename, self.data)
             game = self.data.game_info(self.dgp_config)
             if game.is_administrator:
-                raise Exception(i18n.t("app.shortcut.administrator_error"))
+                raise InputError(i18n.t("app.shortcut.administrator_error"))
             ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=[filename])
         self.toast.info(i18n.t("app.shortcut.save_success"))
 
@@ -285,7 +285,7 @@ class ShortcutEdit(CTkScrollableFrame):
             self.replace_settings(tx)
             game = self.data.game_info(self.dgp_config)
             if game.is_administrator:
-                raise Exception(i18n.t("app.shortcut.administrator_error"))
+                raise InputError(i18n.t("app.shortcut.administrator_error"))
             ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=[filename])
         self.select_saved()
         self.toast.info(i18n.t("app.shortcut.save_success"))
@@ -320,9 +320,9 @@ class LauncherShortcutWriter:
     @staticmethod
     def write_settings(tx: Transaction, filename: str, data: LauncherShortcutData):
         if filename == "":
-            raise Exception(i18n.t("app.shortcut.filename_not_entered"))
+            raise InputError(i18n.t("app.shortcut.filename_not_entered"))
         if data.account_path.get() == "":
-            raise Exception(i18n.t("app.shortcut.file_not_selected"))
+            raise InputError(i18n.t("app.shortcut.file_not_selected"))
 
         path = DataPathConfig.ACCOUNT_SHORTCUT.joinpath(filename).with_suffix(".json")
         tx.track(path)

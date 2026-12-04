@@ -22,6 +22,12 @@ class AdminRunError(OSError):
         super().__init__(f"ShellExecuteW failed with code {code}")
 
 
+class ProcessNotFoundError(LookupError):
+    def __init__(self, name: str):
+        self.name = name
+        super().__init__(f"Process not found: {name}")
+
+
 class ProcessIdManager:
     process: list[tuple[int, str | None]]
 
@@ -51,7 +57,7 @@ class ProcessIdManager:
     def search(self, name: str) -> int:
         process = [x[0] for x in self.process if x[1] == name]
         if len(process) == 0:
-            raise Exception(f"Process not found: {name}")
+            raise ProcessNotFoundError(name)
         return process[0]
 
     def search_or_none(self, name: str) -> int | None:

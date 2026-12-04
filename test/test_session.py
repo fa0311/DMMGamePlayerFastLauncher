@@ -1,6 +1,6 @@
 import unittest
 
-from lib.dgp_session import DgpApiError, DgpLoginRequiredError, DgpSession, check_response
+from lib.dgp_session import DgpApiError, DgpLoginRequiredError, DgpSession, UnknownGameTypeError, check_response
 from static.dgp_version import DGP5_ELECTRON_VERSION, DGP5_VERSION
 
 
@@ -25,6 +25,16 @@ class TestCheckResponse(unittest.TestCase):
         with self.assertRaises(DgpLoginRequiredError) as e:
             check_response({"result_code": 203, "data": None, "error": None})
         self.assertIn("(result_code: 203)", str(e.exception))
+
+
+class TestLaunchUrl(unittest.TestCase):
+    def test_known_game_type(self):
+        self.assertEqual(DgpSession().get_launch_url("GCL"), DgpSession.LAUNCH_CL)
+
+    def test_unknown_game_type(self):
+        with self.assertRaises(UnknownGameTypeError) as e:
+            DgpSession().get_launch_url("X")
+        self.assertEqual(e.exception.game_type, "X")
 
 
 if __name__ == "__main__":
