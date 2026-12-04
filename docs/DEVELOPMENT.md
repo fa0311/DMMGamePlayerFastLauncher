@@ -51,7 +51,7 @@ Pull Request では GitHub Actions が同じテストを `windows-latest` で実
 
 ## DMM GAMES PLAYER のバージョン追従
 
-DMM は古いバージョンのクライアントからのリクエストを拒否します。`dgp-version` ワークフローが 1 時間ごとに公式の最新バージョンを確認し、変わっていれば `lib/DGPSessionBase.py` の `DGP5_VERSION` / `DGP5_ELECTRON_VERSION` を更新する Pull Request を作成します。
+DMM は古いバージョンのクライアントからのリクエストを拒否します。`dgp-version` ワークフローが 1 時間ごとに公式の最新バージョンを確認し、変わっていれば `static/dgp_version.py` を生成し直す Pull Request を作成します。
 
 手元で実行する場合（7z が必要です）:
 
