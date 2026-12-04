@@ -18,7 +18,7 @@ from component.component import (
 )
 from component.tab_menu import TabMenuComponent
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkOptionMenu, CTkScrollableFrame
-from lib.DGPSessionBase import check_response
+from lib.account import Account, launch_game
 from lib.DGPSessionWrap import DgpSessionWrap
 from lib.process_manager import Schtasks, Shortcut
 from lib.toast import ToastController, error_toast
@@ -73,12 +73,8 @@ class GameInfo:
 
 def get_game_info(data: ShortcutData, dgp_config: dict) -> GameInfo:
     game = DgpSessionWrap.find_game(dgp_config, data.product_id.get())
-    if data.account_path.get() == Constant.ALWAYS_EXTRACT_FROM_DMM:
-        session = DgpSessionWrap.read_dgp()
-    else:
-        path = DataPathConfig.ACCOUNT.joinpath(data.account_path.get()).with_suffix(".bytes")
-        session = DgpSessionWrap.read_cookies(path)
-    response = check_response(session.lunch(data.product_id.get(), game["gameType"]).json())["data"]
+    account = Account.from_name(data.account_path.get())
+    response = launch_game(account, data.product_id.get(), game["gameType"])[1]["data"]
     return GameInfo(
         title=response["title"],
         exec_path=Path(game["detail"]["path"]).joinpath(response["exec_file_name"]),

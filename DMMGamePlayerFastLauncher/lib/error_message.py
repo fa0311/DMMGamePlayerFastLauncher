@@ -7,6 +7,8 @@ so that the modules raising them do not depend on the UI (cli.py runs without it
 from functools import singledispatch
 
 import i18n
+from lib.account import AccountNotFoundError, DmmLoginRequiredError
+from lib.browser import BrowserNotSelectedError
 from lib.DGPSessionBase import DgpConfigNotFoundError, DgpDeviceCheckError, DgpGameNotInstalledError, DgpLoginRequiredError, DMMAlreadyRunningException
 from lib.process_manager import AdminRunError
 
@@ -44,3 +46,18 @@ def _(error: DMMAlreadyRunningException) -> str:
 @error_message.register
 def _(error: AdminRunError) -> str:
     return i18n.t("app.lib.admin_run_error", code=error.code)
+
+
+@error_message.register
+def _(error: AccountNotFoundError) -> str:
+    return i18n.t("app.lib.account_not_found", name=error.name)
+
+
+@error_message.register
+def _(error: DmmLoginRequiredError) -> str:
+    return i18n.t("app.lib.dmm_login_required")
+
+
+@error_message.register
+def _(error: BrowserNotSelectedError) -> str:
+    return i18n.t("app.account.browser_not_selected")

@@ -233,6 +233,8 @@ ja_JP:
     game_not_installed: "%{product_id} が DMMGamePlayer にインストールされていません。"
     admin_run_error: 管理者権限での起動に失敗しました。ユーザーアカウント制御で「はい」を選択してください。(コード %{code})
     login_required: ログインの有効期限が切れています。DMMGamePlayer でログインし直すか、アカウントをインポートし直してください。
+    dmm_login_required: DMMGamePlayer からログアウトされています。DMMGamePlayer を起動してログインし直してください。
+    account_not_found: "アカウント「%{name}」が見つかりません。ショートカットの設定でアカウントを選び直してください。"
     device_auth_required: このデバイスは認証されていません。「アカウント」の「デバイスの登録」で認証してください。
 
   utils:
