@@ -107,7 +107,7 @@ ja_JP:
       ゲームが最新版でなければ、変わったファイルをダウンロードして最新版に更新します。
 
     update_latest: ゲームは最新版です。
-    update_success: "ゲームを最新版に更新しました。ダウンロードしたファイル: %{count} 個"
+    update_success: ゲームを最新版に更新しました。
     verify_files_tooltip: |-
       ゲームのファイルをすべて読み、
       欠けているファイルや壊れているファイルをダウンロードし直します。
@@ -116,7 +116,8 @@ ja_JP:
 
     account_path_tooltip: ゲームのファイルを取得するのに使うアカウントを選択してください。
     verify_files: ゲームファイルの整合性を確認する
-    verify_files_success: "ゲームファイルの確認が終わりました。ダウンロードし直したファイル: %{count} 個"
+    verify_files_intact: ゲームファイルに問題はありませんでした。
+    verify_files_repaired: 壊れていたゲームファイルを修復しました。
 
   account:
     import_detail: |-

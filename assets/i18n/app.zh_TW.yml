@@ -109,7 +109,7 @@ zh_TW:
       如果遊戲不是最新版本，則下載有變更的檔案並更新到最新版本。
 
     update_latest: 遊戲已是最新版本。
-    update_success: "已將遊戲更新到最新版本。下載的檔案數: %{count}"
+    update_success: 已將遊戲更新到最新版本。
     verify_files_tooltip: |-
       讀取遊戲的所有檔案，並重新下載缺少或損壞的檔案。
       如果遊戲不是最新版本，則會更新到最新版本。
@@ -117,7 +117,8 @@ zh_TW:
 
     account_path_tooltip: 請選擇用於取得遊戲檔案的帳戶。
     verify_files: 驗證遊戲檔案的完整性
-    verify_files_success: "遊戲檔案驗證完成。重新下載的檔案數: %{count}"
+    verify_files_intact: 遊戲檔案沒有問題。
+    verify_files_repaired: 已修復損壞的遊戲檔案。
 
   account:
     import_detail: |-
