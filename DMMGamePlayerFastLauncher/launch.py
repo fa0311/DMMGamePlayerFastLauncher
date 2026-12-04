@@ -12,7 +12,7 @@ import i18n
 import psutil
 from component.component import CTkProgressWindow
 from customtkinter import CTk
-from lib.DGPSessionBase import check_response
+from lib.DGPSessionBase import DMMAlreadyRunningException, check_response
 from lib.DGPSessionWrap import DgpSessionWrap
 from lib.discord import start_rich_presence
 from lib.process_manager import ProcessIdManager, ProcessManager
@@ -83,10 +83,7 @@ class GameLauncher(CTk):
                     session.write_bytes(str(account_path))
 
         dgp_config = session.get_config()
-        games = [x for x in dgp_config["contents"] if x["productId"] == data.product_id.get()]
-        if not games:
-            raise Exception(i18n.t("app.launch.game_not_installed", product_id=data.product_id.get()))
-        game = games[0]
+        game = session.find_game(dgp_config, data.product_id.get())
 
         response = session.lunch(data.product_id.get(), game["gameType"]).json()
 
@@ -190,7 +187,7 @@ class LanchLauncher(CTk):
 
     def launch(self, id: str):
         if DgpSessionWrap.is_running_dmm():
-            raise Exception(i18n.t("app.lib.dmm_already_running"))
+            raise DMMAlreadyRunningException()
 
         path = DataPathConfig.ACCOUNT_SHORTCUT.joinpath(id).with_suffix(".json")
         data = LauncherShortcutData.from_path(path)

@@ -7,7 +7,7 @@ from pathlib import Path
 import psutil
 from Crypto.Cipher import AES
 from Crypto.Random import get_random_bytes
-from lib.DGPSessionBase import DMMAlreadyRunningException, DgpSessionBase, DgpSessionUtils, text_factory
+from lib.DGPSessionBase import DgpSessionBase, DgpSessionUtils, text_factory
 from win32 import win32crypt
 
 
