@@ -71,3 +71,48 @@ DMM は古いバージョンのクライアントからのリクエストを拒�
 ```ps1
 python tools\dgp_version.py
 ```
+
+## コードの構成
+
+`DMMGamePlayerFastLauncher/` 以下の主なモジュールです。
+
+| モジュール | 役割 |
+|---|---|
+| `DMMGamePlayerFastLauncher.py` | エントリポイント。引数に応じて設定画面（`app.py`）か起動処理（`launch.py`）を開く |
+| `launch.py` | ショートカットから起動されたときの処理。`GameLauncher` がゲームを、`LanchLauncher` が DMM GAMES PLAYER を起動する |
+| `cli.py` | Linux（[dmm-game-docker](https://github.com/fa0311/dmm-game-docker)）向けの CLI。ゲームの起動引数だけを出力する |
+| `lib/dgp_session.py` | `DgpSession`：DMM GAMES PLAYER の API クライアント。API のエラーは `DgpApiError` とそのサブクラス |
+| `lib/dgp_player.py` | `DgpPlayer`：この PC にインストールされている DMM GAMES PLAYER（`dmmgame.cnf`、トークンの保存、起動中かどうか） |
+| `lib/account.py` | `Account`：アクセストークンの置き場所。`DmmAccount`（DMM GAMES PLAYER のログインを使う）と `FileAccount`（ランチャーに取り込んだもの） |
+| `lib/browser.py` | `Browser` と `BrowserLogin`：ブラウザでログインしてトークンを得る |
+| `lib/transaction.py` | `Transaction`：途中で失敗したら、それまでのファイルの変更を元に戻す |
+| `lib/error_message.py` | 例外から、利用者に見せる文言を選ぶ |
+| `lib/process_manager.py` | プロセスの起動、UAC での昇格、タスクスケジューラ、ショートカットファイルの作成 |
+| `models/` | 設定ファイル（JSON）と画面の入力欄を結ぶデータクラス |
+| `tab/` | 設定画面の各タブ |
+| `static/` | 定数と設定の読み込み。`dgp_version.py` は自動生成 |
+
+## 実装の約束事
+
+- **`cli.py` から import されるモジュールは UI に依存させない。** `cli.py` は `requirements.cli.txt` だけを入れた Linux の Python 3.10 で動きます。`lib/dgp_session.py` と `lib/browser.py` では `i18n`・`tkinter`・`win32` を import しません。CI の `cli` ジョブがこれを確かめます。
+- **例外はデータと英語の素のメッセージだけを持つ。** 利用者に見せる文言は `lib/error_message.py` に登録します。新しい例外に専用の文言を付けるときは、関数を 1 つ足します。
+
+  ```python
+  @error_message.register
+  def _(error: DgpLoginRequiredError) -> str:
+      return i18n.t("app.lib.login_required") + "\n" + str(error)
+  ```
+
+  API の `result_code` に対応する例外は、`DgpApiError` のサブクラスに `RESULT_CODE` を書けば `DgpApiError.from_response` が選びます。
+- **ファイルを書き換える保存処理は `Transaction` で囲む。** 書き換える前に `tx.track(path)` を呼んでおくと、ブロックの途中で例外が出たときに元の内容へ戻ります。
+
+  ```python
+  with Transaction() as tx:
+      ShortcutWriter.write_settings(tx, filename, self.data)
+      game = self.data.game_info(self.dgp_config)
+      ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=[filename])
+  ```
+
+- **関連する処理はクラスにまとめる。** モジュール直下に関数を並べると、どれが仲間なのかが伝わらず、名前も衝突しやすくなります。データを持つならメソッド、持たないなら static メソッド、生成は classmethod（`GameInfo.from_response` など）にします。
+- **処理を差し込むための継承はしない。** 基底クラスのメソッドを `super()` で呼んで前後に処理を足す形や、揃えるためだけの抽象メソッドは避けます。似ている処理でも、違う処理は違うコードとして書きます（作成タブと編集タブのコールバックは別々に書いてあります）。
+- **翻訳を足したら 4 言語すべてに足す。** `assets/i18n/` の値に `: ` を含めるとき、または `%` で始めるときは、値をクォートします。
