@@ -46,6 +46,10 @@ class DgpDeviceCheckError(DgpApiError):
     RESULT_CODE = 307  # DEVICE_CHECK_FAILURE
 
 
+class DgpAgreementRequiredError(DgpApiError):
+    RESULT_CODE = 308  # NOT_CONSENT_AGREEMENT
+
+
 class UnknownGameTypeError(ValueError):
     def __init__(self, game_type: str):
         self.game_type = game_type
@@ -90,6 +94,12 @@ class DgpSession:
     INSTALL_CL = API_DGP.format("/v5/r2/install/cl")
     INSTALL_PKG = API_DGP.format("/v5/r2/install/pkg")
     MY_GAMES = API_DGP.format("/v5/mygames")
+    MY_GAME_ADD = API_DGP.format("/v5/detail/mygame/add")
+    SEARCH = API_DGP.format("/v5/view/search")
+    GAME_TYPE = API_DGP.format("/v5/gametype")
+    AGREEMENT = API_DGP.format("/v5/agreement")
+    AGREEMENT_CONFIRM_CL = API_DGP.format("/v5/agreement/confirm/client")
+    AGREEMENT_CONFIRM_PKG = API_DGP.format("/v5/agreement/confirm/pkg")
     HARDWARE_CODE = API_DGP.format("/v5/hardwarecode")
     HARDWARE_CONF = API_DGP.format("/v5/hardwareconf")
     HARDWARE_LIST = API_DGP.format("/v5/hardwarelist")
@@ -202,6 +212,27 @@ class DgpSession:
     def my_games(self) -> requests.Response:
         """The games of the account's My Games."""
         return self.post_dgp(self.MY_GAMES, json={"user_os": self.LAUNCH_GAME_OS})
+
+    def add_my_game(self, product_id: str, game_type: str) -> requests.Response:
+        payload = {"product_id": product_id, "game_type": game_type, "game_os": self.LAUNCH_GAME_OS}
+        return self.post_dgp(self.MY_GAME_ADD, json=payload)
+
+    def search(self, keyword: str) -> requests.Response:
+        """The free games of the store whose title matches keyword."""
+        return self.get_dgp(self.SEARCH, params={"floor": "free", "page": "1", "q": keyword})
+
+    def game_type(self, product_id: str, floor: str, domain: str) -> requests.Response:
+        """The game_type of a game of the store. floor and domain are the ones of its page."""
+        return self.post_device_dgp(self.GAME_TYPE, json={"product_id": product_id, "floor_type": floor, "domain": domain})
+
+    def agreement(self, product_id: str) -> requests.Response:
+        """The terms of use of the game."""
+        return self.post_dgp(self.AGREEMENT, json={"product_id": product_id})
+
+    def confirm_agreement(self, product_id: str, game_type: str) -> requests.Response:
+        """Agree to the terms of use of the game."""
+        url = self.AGREEMENT_CONFIRM_CL if self.get_install_url(game_type) == self.INSTALL_CL else self.AGREEMENT_CONFIRM_PKG
+        return self.post_dgp(url, json={"product_id": product_id, "is_notification": False})
 
     def lunch(self, product_id: str, game_type: str) -> requests.Response:
         return self.launch(product_id, game_type)

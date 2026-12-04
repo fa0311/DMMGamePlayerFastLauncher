@@ -24,6 +24,7 @@ ja_JP:
     device_list: デバイスの一覧
     game_update: 更新
     game_install: インストール
+    game_add: マイゲームに追加
 
   home:
     new_version: DMMGamePlayerFastLauncher の新しいバージョンがあります。
@@ -133,6 +134,25 @@ ja_JP:
     install_directory_not_entered: インストール先のフォルダーが入力されていません。
     install_dmm_running: DMMGamePlayer が実行中のため、インストールできません。DMMGamePlayer を終了してからやり直してください。
     install_success: ゲームをインストールしました。
+    install_agreement_declined: 利用規約に同意していないため、インストールしませんでした。
+    agreement: 利用規約
+    agreement_detail: このゲームをインストールするには、利用規約への同意が必要です。
+    agreement_agree: 同意する
+    agreement_decline: 同意しない
+    add_detail: |-
+      DMM GAMES の無料ゲームをマイゲームに追加します。
+      追加したゲームは「インストール」からインストールできます。
+
+    add_keyword: ゲームのタイトル
+    add_keyword_tooltip: |-
+      タイトルの一部を入力して検索してください。
+      ブラウザーで遊ぶゲームは対象外です。
+
+    add_search: 検索
+    add_keyword_not_entered: ゲームのタイトルが入力されていません。
+    add_not_found: ゲームが見つかりませんでした。
+    add: マイゲームに追加する
+    add_success: マイゲームに追加しました。
 
   account:
     import_detail: |-
@@ -268,7 +288,6 @@ ja_JP:
     dmm_already_running: DMMGamePlayer が実行中のため、起動できませんでした。
     game_not_installed: "%{product_id} がインストールされていません。「ゲーム」の「インストール」か DMMGamePlayer でインストールしてください。DMMGamePlayer でインストール済みの場合は、設定の「DMMGamePlayer のデータフォルダー」が正しいか確認してください。"
     game_already_installed: "%{product_id} は既にインストールされています。更新は「ゲーム」の「更新」から行ってください。"
-    game_installer_required: "%{product_id} は専用のインストーラーが必要なため、このツールではインストールできません。DMMGamePlayer でインストールしてください。"
     admin_run_error: 管理者権限での起動に失敗しました。ユーザーアカウント制御で「はい」を選択してください。(コード %{code})
     login_required: ログインの有効期限が切れています。DMMGamePlayer でログインし直すか、アカウントをインポートし直してください。
     dmm_login_required: DMMGamePlayer からログアウトされています。DMMGamePlayer を起動してログインし直してください。

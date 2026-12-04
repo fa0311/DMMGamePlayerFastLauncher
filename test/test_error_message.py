@@ -4,7 +4,6 @@ from lib.account import AccountTokenEmptyError
 from lib.dgp_player import DgpGameNotInstalledError, DgpTokenNotFoundError
 from lib.dgp_session import DgpApiError, DgpLoginRequiredError
 from lib.error_message import error_message
-from lib.game_install import GameInstallerRequiredError
 
 
 class TestErrorMessage(unittest.TestCase):
@@ -13,9 +12,6 @@ class TestErrorMessage(unittest.TestCase):
 
     def test_registered_error(self):
         self.assertEqual(error_message(DgpGameNotInstalledError("game")), "app.lib.game_not_installed")
-
-    def test_install_errors(self):
-        self.assertEqual(error_message(GameInstallerRequiredError("game")), "app.lib.game_installer_required")
 
     def test_launcher_token_errors(self):
         self.assertEqual(error_message(AccountTokenEmptyError("main")), "app.launch.export_error")

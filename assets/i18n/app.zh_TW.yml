@@ -24,6 +24,7 @@ zh_TW:
     device_list: 裝置清單
     game_update: 更新
     game_install: 安裝
+    game_add: 新增至我的遊戲
 
   home:
     new_version: DMMGamePlayer Fast Launcher 有新版本可用。
@@ -137,6 +138,25 @@ zh_TW:
     install_directory_not_entered: 尚未輸入安裝位置。
     install_dmm_running: DMMGamePlayer 正在執行，因此無法安裝。請結束 DMMGamePlayer 後再試一次。
     install_success: 遊戲安裝完成。
+    install_agreement_declined: 由於未同意使用條款，因此未進行安裝。
+    agreement: 使用條款
+    agreement_detail: 安裝這個遊戲需要同意使用條款。
+    agreement_agree: 同意
+    agreement_decline: 不同意
+    add_detail: |-
+      將 DMM GAMES 的免費遊戲新增至「我的遊戲」。
+      新增後可從「安裝」進行安裝。
+
+    add_keyword: 遊戲標題
+    add_keyword_tooltip: |-
+      請輸入標題的一部分進行搜尋。
+      不包含在瀏覽器中遊玩的遊戲。
+
+    add_search: 搜尋
+    add_keyword_not_entered: 尚未輸入遊戲標題。
+    add_not_found: 找不到遊戲。
+    add: 新增至我的遊戲
+    add_success: 已新增至「我的遊戲」。
 
   account:
     import_detail: |-
@@ -274,7 +294,6 @@ zh_TW:
     dmm_already_running: DMMGamePlayer 正在執行，因此無法啟動。
     game_not_installed: "%{product_id} 尚未安裝。請透過「遊戲」中的「安裝」或 DMMGamePlayer 進行安裝。如果已透過 DMMGamePlayer 安裝，請確認設定中的「DMMGamePlayer 的資料資料夾」是否正確。"
     game_already_installed: "%{product_id} 已安裝。如需更新，請使用「遊戲」中的「更新」。"
-    game_installer_required: "%{product_id} 需要專用的安裝程式，因此無法用本工具安裝。請使用 DMMGamePlayer 安裝。"
     admin_run_error: 無法以系統管理員身分啟動。請在使用者帳戶控制中選擇「是」。(代碼 %{code})
     login_required: 登入已過期。請在 DMMGamePlayer 重新登入，或重新匯入帳戶。
     dmm_login_required: DMMGamePlayer 已登出。請啟動 DMMGamePlayer 並重新登入。

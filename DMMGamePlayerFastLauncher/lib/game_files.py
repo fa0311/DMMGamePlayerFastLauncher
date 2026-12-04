@@ -112,14 +112,18 @@ class GameFiles:
     @classmethod
     def fetch(cls, session: DgpSession, sign: str, file_list_url: str) -> GameFiles:
         """sign and file_list_url are the ones of the launch response."""
+        data = session.get_dgp(session.API_DGP.format(file_list_url)).json()["data"]
+        return cls(session, data["domain"], cls.signature_of(sign), [GameFile.from_response(x) for x in data["file_list"]])
+
+    @staticmethod
+    def signature_of(sign: str) -> dict[str, str]:
+        """The query parameters that let a file be downloaded, out of the signed cookie an API response carries."""
         cookie = dict(parse_qsl(sign.replace(";", "&")))
-        signature = {
+        return {
             "Policy": cookie["CloudFront-Policy"],
             "Signature": cookie["CloudFront-Signature"],
             "Key-Pair-Id": cookie["CloudFront-Key-Pair-Id"],
         }
-        data = session.get_dgp(session.API_DGP.format(file_list_url)).json()["data"]
-        return cls(session, data["domain"], signature, [GameFile.from_response(x) for x in data["file_list"]])
 
     def update(self, directory: Path, verify: bool = False, progress: UpdateProgress | None = None) -> list[GameFile]:
         """Download the files that differ from the file list. Returns them.
