@@ -4,6 +4,7 @@ from tkinter import Misc
 import i18n
 from customtkinter import CTkFont, CTkFrame, CTkImage, CTkLabel
 from lib.toast import ToastController
+from lib.version import Version
 from PIL import Image
 from static.config import AssetsPathConfig, UrlConfig
 from static.env import Env
@@ -27,7 +28,7 @@ class HomeTab(CTkFrame):
 
         CTkLabel(frame, text=Env.VERSION, font=CTkFont(size=18)).pack()
 
-        if Env.RELEASE_VERSION != Env.VERSION and HomeTab.update_flag is False:
+        if Version.parse(Env.RELEASE_VERSION) > Version.parse(Env.VERSION) and HomeTab.update_flag is False:
             HomeTab.update_flag = True
             self.toast.command_info(i18n.t("app.home.new_version"), lambda: webbrowser.open(UrlConfig.RELEASE))
 
