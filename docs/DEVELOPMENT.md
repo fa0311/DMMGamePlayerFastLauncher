@@ -96,7 +96,7 @@ python tools\dgp_version.py
 | `lib/game_store.py` | `StoreGame`：ストアの無料ゲームの検索とマイゲームへの追加。`GameAgreement`：ゲームの利用規約の取得と同意 |
 | `lib/installed_games.py` | `InstalledGames`：インストール済みのゲームの一覧 `dmmgame.cnf` の読み書き（`game`・`add_game`・`set_version`）。DMM GAMES PLAYER と同じ形式で、`cli.py` も同じ形式で持つ |
 | `lib/dgp_player.py` | `DgpPlayer`：この PC にインストールされている DMM GAMES PLAYER（`dmmgame.cnf` の場所、トークンの保存、起動中かどうか） |
-| `lib/account.py` | `Account`：アクセストークンの置き場所。`DmmAccount`（DMM GAMES PLAYER のログインを使う）と `FileAccount`（ランチャーに取り込んだもの） |
+| `lib/account.py` | `Account`：ランチャーに取り込んだ DMM のアカウント。アクセストークンの置き場所と、期限切れのときのログインし直し |
 | `lib/browser.py` | `Browser` と `BrowserLogin`：ブラウザでログインしてトークンを得る |
 | `lib/game_run.py` | `GameRun`：ゲーム 1 回分の実行。通常の起動、管理者としての起動、起動してすぐ止める、の 3 通り |
 | `lib/transaction.py` | `Transaction`：途中で失敗したら、それまでのファイルの変更を元に戻す |

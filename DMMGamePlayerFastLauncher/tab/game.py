@@ -30,8 +30,6 @@ from lib.process_manager import WindowsProgramRunner
 from lib.thread import threading_wrapper
 from lib.toast import InputError, ToastController, error_toast
 from models.setting_data import AppConfig
-from static.config import DataPathConfig
-from static.constant import Constant
 from utils.utils import children_destroy
 
 
@@ -48,9 +46,11 @@ class InstalledGame:
     def fetch(cls, product_id: str, account_name: str) -> InstalledGame:
         if product_id == "":
             raise InputError(i18n.t("app.shortcut.product_id_not_entered"))
+        if account_name == "":
+            raise InputError(i18n.t("app.shortcut.account_path_not_entered"))
         games = AppConfig.DATA.dgp_player().games
         game = games.game(product_id)
-        session, response = Account.from_name(account_name).launch_game(product_id, game["gameType"])
+        session, response = Account(account_name).launch_game(product_id, game["gameType"])
         return cls(games, game, session, response["data"])
 
     def is_latest(self) -> bool:
@@ -104,18 +104,17 @@ class GameUpdateTab(CTkScrollableFrame):
         super().__init__(master, fg_color="transparent")
         self.toast = ToastController(self)
         self.product_id = StringVar()
-        self.account_path = StringVar(value=Constant.ALWAYS_EXTRACT_FROM_DMM)
+        self.account_path = StringVar()
 
     def create(self):
         product_ids = [x["productId"] for x in AppConfig.DATA.dgp_player().games.games()]
-        accounts = [(x.stem, x.stem) for x in DataPathConfig.ACCOUNT.iterdir() if x.suffix == ".bytes"]
-        accounts.insert(0, (Constant.ALWAYS_EXTRACT_FROM_DMM, i18n.t("app.shortcut.always_extract_from_dmm")))
+        accounts = Account.names()
 
         CTkLabel(self, text=i18n.t("app.game.detail"), justify=ctk.LEFT).pack(anchor=ctk.W)
         text = i18n.t("app.shortcut.product_id")
         OptionMenuComponent(self, text=text, tooltip=i18n.t("app.shortcut.product_id_tooltip"), values=product_ids, variable=self.product_id).create()
         text = i18n.t("app.shortcut.account_path")
-        OptionMenuTupleComponent(self, text=text, tooltip=i18n.t("app.game.account_path_tooltip"), values=accounts, variable=self.account_path).create()
+        OptionMenuComponent(self, text=text, tooltip=i18n.t("app.game.account_path_tooltip"), values=accounts, variable=self.account_path).create()
 
         PaddingComponent(self, height=5).create()
         ButtonComponent(self, text=i18n.t("app.game.update"), tooltip=i18n.t("app.game.update_tooltip"), command=self.update_callback).create()
@@ -162,14 +161,13 @@ class GameInstallTab(CTkScrollableFrame):
         self.directory = PathVar(value=Path.home().joinpath("Games"))
 
     def create(self):
-        accounts = [(x.stem, x.stem) for x in DataPathConfig.ACCOUNT.iterdir() if x.suffix == ".bytes"]
-        accounts.insert(0, (Constant.ALWAYS_EXTRACT_FROM_DMM, i18n.t("app.shortcut.always_extract_from_dmm")))
+        accounts = Account.names()
         games = [(x["product_id"], x["title"]) for x in self.games]
 
         CTkLabel(self, text=i18n.t("app.game.install_detail"), justify=ctk.LEFT).pack(anchor=ctk.W)
         text = i18n.t("app.shortcut.account_path")
         tooltip = i18n.t("app.game.install_account_path_tooltip")
-        OptionMenuTupleComponent(self, text=text, tooltip=tooltip, values=accounts, variable=self.account_path, command=self.select_callback).create()
+        OptionMenuComponent(self, text=text, tooltip=tooltip, values=accounts, variable=self.account_path, command=self.select_callback).create()
 
         if games:
             OptionMenuTupleComponent(self, text=i18n.t("app.game.install_game"), values=games, variable=self.product_id).create()
@@ -182,7 +180,7 @@ class GameInstallTab(CTkScrollableFrame):
     @error_toast
     def select_callback(self, value: str):
         """List the games of the account that are installed on a PC, as opposed to the ones played in a browser."""
-        session = Account.from_name(self.account_path.get()).valid_session()
+        session = Account(self.account_path.get()).valid_session()
         games = check_response(session.my_games().json())["data"]
         self.games = [x for x in games if x["is_game_requires_install"]]
         self.product_id.set("")
@@ -206,7 +204,7 @@ class GameInstallTab(CTkScrollableFrame):
         if dgp_player.games.is_installed(game["product_id"]):
             raise DgpGameAlreadyInstalledError(game["product_id"])
 
-        session = Account.from_name(self.account_path.get()).valid_session()
+        session = Account(self.account_path.get()).valid_session()
         try:
             install = GameInstall.fetch(session, game["product_id"], game["type"])
         except DgpAgreementRequiredError:
@@ -276,19 +274,18 @@ class GameAddTab(CTkScrollableFrame):
     def __init__(self, master: CTkBaseClass):
         super().__init__(master, fg_color="transparent")
         self.toast = ToastController(self)
-        self.account_path = StringVar(value=Constant.ALWAYS_EXTRACT_FROM_DMM)
+        self.account_path = StringVar()
         self.keyword = StringVar()
         self.adult = BooleanVar()
         self.games = []
         self.product_id = StringVar()
 
     def create(self):
-        accounts = [(x.stem, x.stem) for x in DataPathConfig.ACCOUNT.iterdir() if x.suffix == ".bytes"]
-        accounts.insert(0, (Constant.ALWAYS_EXTRACT_FROM_DMM, i18n.t("app.shortcut.always_extract_from_dmm")))
+        accounts = Account.names()
         games = [(x.product_id, x.title) for x in self.games]
 
         CTkLabel(self, text=i18n.t("app.game.add_detail"), justify=ctk.LEFT).pack(anchor=ctk.W)
-        OptionMenuTupleComponent(self, text=i18n.t("app.shortcut.account_path"), values=accounts, variable=self.account_path).create()
+        OptionMenuComponent(self, text=i18n.t("app.shortcut.account_path"), values=accounts, variable=self.account_path).create()
         text = i18n.t("app.game.add_keyword")
         search = [(i18n.t("app.game.add_search"), self.search_callback)]
         EntryComponent(self, text=text, tooltip=i18n.t("app.game.add_keyword_tooltip"), variable=self.keyword, required=True, command=search).create()
@@ -302,9 +299,11 @@ class GameAddTab(CTkScrollableFrame):
 
     @error_toast
     def search_callback(self, variable: StringVar):
+        if self.account_path.get() == "":
+            raise InputError(i18n.t("app.shortcut.account_path_not_entered"))
         if self.keyword.get() == "":
             raise InputError(i18n.t("app.game.add_keyword_not_entered"))
-        session = Account.from_name(self.account_path.get()).valid_session()
+        session = Account(self.account_path.get()).valid_session()
         self.games = StoreGame.search(session, self.keyword.get(), self.adult.get())
         self.product_id.set("")
         children_destroy(self)
@@ -317,5 +316,5 @@ class GameAddTab(CTkScrollableFrame):
         if self.product_id.get() == "":
             raise InputError(i18n.t("app.game.install_game_not_selected"))
         game = next(x for x in self.games if x.product_id == self.product_id.get())
-        game.add_to_my_games(Account.from_name(self.account_path.get()).valid_session())
+        game.add_to_my_games(Account(self.account_path.get()).valid_session())
         self.toast.info(i18n.t("app.game.add_success"))

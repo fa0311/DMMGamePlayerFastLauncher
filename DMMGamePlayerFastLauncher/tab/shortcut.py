@@ -11,11 +11,11 @@ from component.component import (
     FilePathComponent,
     LabelComponent,
     OptionMenuComponent,
-    OptionMenuTupleComponent,
     PaddingComponent,
 )
 from component.tab_menu import TabMenuComponent
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkOptionMenu, CTkScrollableFrame
+from lib.account import Account
 from lib.installed_games import InstalledGames
 from lib.process_manager import Schtasks, Shortcut
 from lib.toast import InputError, ToastController, error_toast
@@ -23,7 +23,6 @@ from lib.transaction import Transaction
 from models.setting_data import AppConfig
 from models.shortcut_data import LauncherShortcutData, ShortcutData
 from static.config import DataPathConfig
-from static.constant import Constant
 from static.env import Env
 from utils.utils import children_destroy, file_create
 
@@ -99,8 +98,7 @@ class ShortcutFields:
     @staticmethod
     def create(master: Frame, filename: StringVar, data: ShortcutData, games: InstalledGames):
         product_ids = [x["productId"] for x in games.games()]
-        accounts = [(x.stem, x.stem) for x in DataPathConfig.ACCOUNT.iterdir() if x.suffix == ".bytes"]
-        accounts.insert(0, (Constant.ALWAYS_EXTRACT_FROM_DMM, i18n.t("app.shortcut.always_extract_from_dmm")))
+        accounts = Account.names()
 
         text = i18n.t("app.shortcut.filename")
         tooltip = i18n.t("app.shortcut.filename_tooltip")
@@ -108,7 +106,7 @@ class ShortcutFields:
         text = i18n.t("app.shortcut.product_id")
         OptionMenuComponent(master, text=text, tooltip=i18n.t("app.shortcut.product_id_tooltip"), values=product_ids, variable=data.product_id).create()
         text = i18n.t("app.shortcut.account_path")
-        OptionMenuTupleComponent(master, text=text, tooltip=i18n.t("app.shortcut.account_path_tooltip"), values=accounts, variable=data.account_path).create()
+        OptionMenuComponent(master, text=text, tooltip=i18n.t("app.shortcut.account_path_tooltip"), values=accounts, variable=data.account_path).create()
 
         text = i18n.t("app.shortcut.game_args")
         EntryComponent(master, text=text, tooltip=i18n.t("app.shortcut.game_args_tooltip"), variable=data.game_args).create()
@@ -341,7 +339,7 @@ class LauncherShortcutWriter:
 class LauncherShortcutFields:
     @staticmethod
     def create(master: Frame, filename: StringVar, data: LauncherShortcutData):
-        accounts = [x.stem for x in DataPathConfig.ACCOUNT.iterdir() if x.suffix == ".bytes"]
+        accounts = Account.names()
 
         text = i18n.t("app.shortcut.filename")
         tooltip = i18n.t("app.shortcut.filename_tooltip")

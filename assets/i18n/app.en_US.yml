@@ -46,7 +46,6 @@ en_US:
     account_path: Select Account
     account_path_tooltip: |-
       Select an account you created on the "Account" tab.
-    always_extract_from_dmm: Always Extract from DMM (Not Recommended)
     game_args: Game Arguments
     game_args_tooltip: |-
       Specify the arguments to pass to the game.
@@ -172,7 +171,6 @@ en_US:
     filename: File Name
     filename_not_entered: No file name entered.
     filename_already_exists: That file name already exists.
-    filename_reserved: That file name is reserved.
     import_error: Import failed.
     import_success: Import succeeded.
 
@@ -298,7 +296,6 @@ en_US:
     game_already_installed: "%{product_id} is already installed. To update it, use \"Update\" in \"Game\"."
     admin_run_error: Failed to run as administrator. Please select "Yes" in the User Account Control dialog. (code %{code})
     login_required: Your login has expired. Log in again with DMMGamePlayer, or import the account again.
-    dmm_login_required: DMMGamePlayer is logged out. Start DMMGamePlayer and log in again.
     account_not_found: Account "%{name}" was not found. Select the account again in the shortcut settings.
     device_auth_required: This device is not authenticated. Authenticate it in "Register Device" under "Account".
 

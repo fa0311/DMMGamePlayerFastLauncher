@@ -1,5 +1,4 @@
 import json
-from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -9,9 +8,7 @@ from lib.browser import BrowserLogin
 from lib.dgp_session import DgpLoginRequiredError, DgpSession, check_response
 from lib.transaction import Transaction
 from models.browser_config_data import BrowserConfigData
-from models.setting_data import AppConfig
 from static.config import DataPathConfig
-from static.constant import Constant
 from win32 import win32crypt
 
 TOKEN_DESCRIPTION = "DMMGamePlayerFastLauncher"
@@ -24,68 +21,23 @@ class AccountNotFoundError(FileNotFoundError):
 
 
 class AccountTokenEmptyError(Exception):
-    """The token file of a FileAccount holds no access token."""
+    """The token file of an account holds no access token."""
 
     def __init__(self, name: str):
         self.name = name
         super().__init__(f"Account {name!r} has no access token")
 
 
-class DmmLoginRequiredError(Exception):
-    """The token of a DmmAccount has expired."""
-
-    def __init__(self):
-        super().__init__("DMM GAMES PLAYER is logged out")
-
-
-class Account(ABC):
-    """Where the access token of a DMM account is kept."""
-
-    @staticmethod
-    def from_name(name: str) -> "Account":
-        if name == Constant.ALWAYS_EXTRACT_FROM_DMM:
-            return DmmAccount()
-        return FileAccount(name)
-
-    @abstractmethod
-    def session(self) -> DgpSession:
-        """A session that uses the stored access token."""
-
-    @abstractmethod
-    def call(self, request: Callable[[DgpSession], requests.Response]) -> tuple[DgpSession, dict]:
-        """Call an API. If the access token has expired, log in again where the account allows it.
-
-        Returns the session that succeeded along with the response.
-        """
-
-    def launch_game(self, product_id: str, game_type: str) -> tuple[DgpSession, dict]:
-        return self.call(lambda session: session.lunch(product_id, game_type))
-
-    def valid_session(self) -> DgpSession:
-        """A session whose access token has just been accepted."""
-        session, _ = self.call(lambda session: session.post_dgp(session.USER_INFO))
-        return session
-
-
-class DmmAccount(Account):
-    """The account that is logged in to DMM GAMES PLAYER. Only DMM GAMES PLAYER can log in to it again."""
-
-    def session(self) -> DgpSession:
-        return DgpSession(AppConfig.DATA.dgp_player().token())
-
-    def call(self, request: Callable[[DgpSession], requests.Response]) -> tuple[DgpSession, dict]:
-        session = self.session()
-        try:
-            return session, check_response(request(session).json())
-        except DgpLoginRequiredError as e:
-            raise DmmLoginRequiredError() from e
-
-
 @dataclass(frozen=True)
-class FileAccount(Account):
-    """An account imported into the launcher."""
+class Account:
+    """A DMM account imported into the launcher: where its access token is kept, and how it logs in again."""
 
     name: str
+
+    @staticmethod
+    def names() -> list[str]:
+        """The names of the accounts that have been imported."""
+        return [x.stem for x in DataPathConfig.ACCOUNT.iterdir() if x.suffix == ".bytes"]
 
     @property
     def token_path(self) -> Path:
@@ -129,6 +81,10 @@ class FileAccount(Account):
                 browser_config.write_path(self.browser_config_path)
 
     def call(self, request: Callable[[DgpSession], requests.Response]) -> tuple[DgpSession, dict]:
+        """Call an API. If the access token has expired, log in again with the browser of the account, if it has one.
+
+        Returns the session that succeeded along with the response.
+        """
         session = self.session()
         try:
             return session, check_response(request(session).json())
@@ -138,3 +94,11 @@ class FileAccount(Account):
                 raise
         session = self.login(browser_config)
         return session, check_response(request(session).json())
+
+    def launch_game(self, product_id: str, game_type: str) -> tuple[DgpSession, dict]:
+        return self.call(lambda session: session.lunch(product_id, game_type))
+
+    def valid_session(self) -> DgpSession:
+        """A session whose access token has just been accepted."""
+        session, _ = self.call(lambda session: session.post_dgp(session.USER_INFO))
+        return session

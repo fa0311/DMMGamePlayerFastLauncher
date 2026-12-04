@@ -22,7 +22,7 @@ class ShortcutData(VariableBase):
     def game_info(self, games: InstalledGames) -> GameInfo:
         """Ask DMM about the game of the shortcut. The account logs in again if its access token has expired."""
         game = games.game(self.product_id.get())
-        account = Account.from_name(self.account_path.get())
+        account = Account(self.account_path.get())
         _, response = account.launch_game(self.product_id.get(), game["gameType"])
         return GameInfo.from_response(game, response)
 

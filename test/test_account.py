@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from lib.account import Account, AccountNotFoundError, DmmAccount, DmmLoginRequiredError, FileAccount
+from lib.account import Account, AccountNotFoundError
 from lib.browser import Browser, BrowserLogin
 from lib.dgp_session import DgpLoginRequiredError
 from models.browser_config_data import BrowserConfigData
@@ -15,7 +15,7 @@ def fake_browser_login(session, driver):
     session.actauth = {"accessToken": "new"}
 
 
-class TestFileAccount(unittest.TestCase):
+class TestAccount(unittest.TestCase):
     def setUp(self):
         self.root = tkinter.Tk()
         self.addCleanup(self.root.destroy)
@@ -27,12 +27,18 @@ class TestFileAccount(unittest.TestCase):
             patch = mock.patch.object(DataPathConfig, name, path)
             patch.start()
             self.addCleanup(patch.stop)
-        self.account = FileAccount("main")
+        self.account = Account("main")
 
     def login(self):
         browser_config = self.account.browser_config() or BrowserConfigData(browser=tkinter.StringVar(value=Browser.EDGE.value))
         with mock.patch.object(BrowserLogin, "login", fake_browser_login), mock.patch.object(BrowserConfigData, "driver", return_value=None):
             return self.account.login(browser_config)
+
+    def test_names(self):
+        self.assertEqual(Account.names(), [])
+        self.login()
+        DataPathConfig.ACCOUNT.joinpath("note.txt").write_text("")
+        self.assertEqual(Account.names(), ["main"])
 
     def test_not_found(self):
         with self.assertRaises(AccountNotFoundError):
@@ -60,12 +66,6 @@ class TestFileAccount(unittest.TestCase):
         self.assertFalse(self.account.browser_config_path.exists())
 
 
-class TestAccount(unittest.TestCase):
-    def test_from_name(self):
-        self.assertIsInstance(Account.from_name("ALWAYS_EXTRACT_FROM_DMM"), DmmAccount)
-        self.assertEqual(Account.from_name("main"), FileAccount("main"))
-
-
 class FakeResponse:
     def __init__(self, result_code: int):
         self.result_code = result_code
@@ -91,40 +91,35 @@ class TestLaunchGame(unittest.TestCase):
     expired, valid = FakeSession(203), FakeSession(100)
 
     def test_valid_token(self):
-        with mock.patch.object(FileAccount, "session", return_value=self.valid):
-            session, response = FileAccount("main").launch_game("game", "GCL")
+        with mock.patch.object(Account, "session", return_value=self.valid):
+            session, response = Account("main").launch_game("game", "GCL")
         self.assertIs(session, self.valid)
         self.assertEqual(response["result_code"], 100)
 
     def test_expired_token_logs_in_again(self):
         browser_config = object()
         with (
-            mock.patch.object(FileAccount, "session", return_value=self.expired),
-            mock.patch.object(FileAccount, "browser_config", return_value=browser_config),
-            mock.patch.object(FileAccount, "login", return_value=self.valid) as login,
+            mock.patch.object(Account, "session", return_value=self.expired),
+            mock.patch.object(Account, "browser_config", return_value=browser_config),
+            mock.patch.object(Account, "login", return_value=self.valid) as login,
         ):
-            session, _ = FileAccount("main").launch_game("game", "GCL")
+            session, _ = Account("main").launch_game("game", "GCL")
         login.assert_called_once_with(browser_config)
         self.assertIs(session, self.valid)
 
     def test_expired_token_without_browser_config(self):
-        with mock.patch.object(FileAccount, "session", return_value=self.expired), mock.patch.object(FileAccount, "browser_config", return_value=None):
+        with mock.patch.object(Account, "session", return_value=self.expired), mock.patch.object(Account, "browser_config", return_value=None):
             with self.assertRaises(DgpLoginRequiredError):
-                FileAccount("main").launch_game("game", "GCL")
+                Account("main").launch_game("game", "GCL")
 
     def test_valid_session_logs_in_again(self):
         with (
-            mock.patch.object(FileAccount, "session", return_value=self.expired),
-            mock.patch.object(FileAccount, "browser_config", return_value=object()),
-            mock.patch.object(FileAccount, "login", return_value=self.valid),
+            mock.patch.object(Account, "session", return_value=self.expired),
+            mock.patch.object(Account, "browser_config", return_value=object()),
+            mock.patch.object(Account, "login", return_value=self.valid),
         ):
-            session = FileAccount("main").valid_session()
+            session = Account("main").valid_session()
         self.assertIs(session, self.valid)
-
-    def test_expired_token_of_dmm(self):
-        with mock.patch.object(DmmAccount, "session", return_value=self.expired):
-            with self.assertRaises(DmmLoginRequiredError):
-                DmmAccount().launch_game("game", "GCL")
 
 
 if __name__ == "__main__":
