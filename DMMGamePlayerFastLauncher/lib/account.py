@@ -21,6 +21,14 @@ class AccountNotFoundError(FileNotFoundError):
         super().__init__(f"Account {name!r} does not exist")
 
 
+class AccountTokenEmptyError(Exception):
+    """The token file of a FileAccount holds no access token."""
+
+    def __init__(self, name: str):
+        self.name = name
+        super().__init__(f"Account {name!r} has no access token")
+
+
 class DmmLoginRequiredError(Exception):
     """The token of a DmmAccount has expired."""
 
