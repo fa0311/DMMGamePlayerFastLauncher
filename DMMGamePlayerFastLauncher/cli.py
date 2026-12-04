@@ -7,7 +7,7 @@ from typing import Optional
 
 import typer
 from lib.browser import Browser, browser_login
-from lib.DGPSessionBase import DgpSessionBase, check_response
+from lib.dgp_session import DgpSession, check_response
 
 
 class GameType(str, Enum):
@@ -30,10 +30,10 @@ def resolve(
     logging.basicConfig(level=getattr(logging, log_level.upper(), logging.WARNING), format="[%(levelname)s] %(message)s")
 
     if proxy:
-        DgpSessionBase.PROXY["http"] = proxy
-        DgpSessionBase.PROXY["https"] = proxy
+        DgpSession.PROXY["http"] = proxy
+        DgpSession.PROXY["https"] = proxy
 
-    session = DgpSessionBase()
+    session = DgpSession()
     browser_login(session, browser.driver(browser_arg or []))
 
     response = session.launch(product_id, game_type.value).json()

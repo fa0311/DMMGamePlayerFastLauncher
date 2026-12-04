@@ -1,15 +1,29 @@
+import json
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
 from lib.browser import browser_login
-from lib.DGPSessionBase import DgpLoginRequiredError, check_response
-from lib.DGPSessionWrap import DgpSessionWrap
+from lib.dgp_session import DgpLoginRequiredError, DgpSession, check_response
 from lib.transaction import Transaction
+from models.setting_data import AppConfig
 from models.shortcut_data import BrowserConfigData
 from static.config import DataPathConfig
 from static.constant import Constant
+from win32 import win32crypt
+
+TOKEN_DESCRIPTION = "DMMGamePlayerFastLauncher"
+
+
+def read_token(path: Path) -> dict[str, str]:
+    """Read an access token stored with write_token. Only the Windows user who stored it can."""
+    _, token = win32crypt.CryptUnprotectData(path.read_bytes())
+    return json.loads(token.decode())
+
+
+def write_token(path: Path, token: dict[str, str]) -> None:
+    path.write_bytes(win32crypt.CryptProtectData(json.dumps(token).encode(), TOKEN_DESCRIPTION))
 
 
 class AccountNotFoundError(FileNotFoundError):
@@ -35,15 +49,15 @@ class Account(ABC):
         return FileAccount(name)
 
     @abstractmethod
-    def session(self) -> DgpSessionWrap:
+    def session(self) -> DgpSession:
         """A session that uses the stored access token."""
 
 
 class DmmAccount(Account):
     """The account that is logged in to DMM GAMES PLAYER. Only DMM GAMES PLAYER can log in to it again."""
 
-    def session(self) -> DgpSessionWrap:
-        return DgpSessionWrap.read_dgp()
+    def session(self) -> DgpSession:
+        return DgpSession(AppConfig.DATA.dgp_player().token())
 
 
 @dataclass(frozen=True)
@@ -60,10 +74,10 @@ class FileAccount(Account):
     def browser_config_path(self) -> Path:
         return DataPathConfig.BROWSER_CONFIG.joinpath(self.name).with_suffix(".json")
 
-    def session(self) -> DgpSessionWrap:
+    def session(self) -> DgpSession:
         if not self.token_path.exists():
             raise AccountNotFoundError(self.name)
-        return DgpSessionWrap.read_cookies(self.token_path)
+        return DgpSession(read_token(self.token_path))
 
     def browser_config(self) -> Optional[BrowserConfigData]:
         """The browser profile the account logs in with. Accounts imported without "auto refresh" have none."""
@@ -71,22 +85,22 @@ class FileAccount(Account):
             return None
         return BrowserConfigData.from_path(self.browser_config_path)
 
-    def login(self, browser_config: BrowserConfigData) -> DgpSessionWrap:
+    def login(self, browser_config: BrowserConfigData) -> DgpSession:
         """Let the user log in with the browser, and store the new access token."""
-        session = DgpSessionWrap()
+        session = DgpSession()
         browser_login(session, browser_config.driver())
         self.save(session, browser_config)
         return session
 
-    def save(self, session: DgpSessionWrap, browser_config: Optional[BrowserConfigData] = None) -> None:
+    def save(self, session: DgpSession, browser_config: Optional[BrowserConfigData] = None) -> None:
         with Transaction() as tx:
             tx.track(self.token_path, self.browser_config_path)
-            session.write_bytes(str(self.token_path))
+            write_token(self.token_path, session.actauth)
             if browser_config is not None:
                 browser_config.write_path(self.browser_config_path)
 
 
-def launch_game(account: Account, product_id: str, game_type: str) -> tuple[DgpSessionWrap, dict]:
+def launch_game(account: Account, product_id: str, game_type: str) -> tuple[DgpSession, dict]:
     """Call the launch API. If the access token has expired, log in again where the account allows it.
 
     Returns the session that succeeded along with the response.

@@ -19,8 +19,8 @@ from component.component import (
 from component.tab_menu import TabMenuComponent
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkOptionMenu, CTkScrollableFrame
 from lib.account import Account, launch_game
-from lib.DGPSessionWrap import DgpSessionWrap
-from lib.process_manager import Schtasks, Shortcut
+from lib.dgp_player import find_game
+from lib.process_manager import Schtasks, create_lnk
 from lib.toast import ToastController, error_toast
 from lib.transaction import Transaction
 from models.setting_data import AppConfig
@@ -72,7 +72,7 @@ class GameInfo:
 
 
 def get_game_info(data: ShortcutData, dgp_config: dict) -> GameInfo:
-    game = DgpSessionWrap.find_game(dgp_config, data.product_id.get())
+    game = find_game(dgp_config, data.product_id.get())
     account = Account.from_name(data.account_path.get())
     response = launch_game(account, data.product_id.get(), game["gameType"])[1]["data"]
     return GameInfo(
@@ -115,7 +115,7 @@ def register_task(tx: Transaction, filename: str) -> Schtasks:
 def create_shortcut(tx: Transaction, name: str, icon: Path, args: list[str], target: Optional[Path] = None):
     source = Env.DESKTOP.joinpath(name).with_suffix(".lnk")
     tx.track(source)
-    Shortcut().create(source=source, target=target, args=args, icon=icon)
+    create_lnk(source=source, target=target, args=args, icon=icon)
 
 
 def create_fields(master: Frame, filename: StringVar, data: ShortcutData, dgp_config: dict):
@@ -163,7 +163,7 @@ class ShortcutCreate(CTkScrollableFrame):
         self.toast = ToastController(self)
         self.data = ShortcutData()
         self.filename = StringVar()
-        self.dgp_config = DgpSessionWrap().get_config()
+        self.dgp_config = AppConfig.DATA.dgp_player().config()
 
     def create(self):
         if not self.winfo_children():
@@ -234,7 +234,7 @@ class ShortcutEdit(CTkScrollableFrame):
         self.toast = ToastController(self)
         self.data = ShortcutData()
         self.filename = StringVar()
-        self.dgp_config = DgpSessionWrap().get_config()
+        self.dgp_config = AppConfig.DATA.dgp_player().config()
         self.values = [x.stem for x in DataPathConfig.SHORTCUT.iterdir() if x.suffix == ".json"]
         self.selected = StringVar()
 
@@ -352,7 +352,7 @@ def create_launcher_shortcut(tx: Transaction, filename: str):
     source = Env.DESKTOP.joinpath(filename).with_suffix(".lnk")
     icon = AppConfig.DATA.dmm_game_player_program_folder.get_path().joinpath("DMMGamePlayer.exe")
     tx.track(source)
-    Shortcut().create(source=source, args=[filename, "--type", "launcher"], icon=icon)
+    create_lnk(source=source, args=[filename, "--type", "launcher"], icon=icon)
 
 
 def create_launcher_fields(master: Frame, filename: StringVar, data: LauncherShortcutData):

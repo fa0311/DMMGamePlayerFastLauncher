@@ -1,7 +1,8 @@
 import unittest
 from pathlib import Path
 
-from lib.DGPSessionBase import DgpApiError, DgpConfigNotFoundError, DgpLoginRequiredError
+from lib.dgp_player import DgpConfigNotFoundError
+from lib.dgp_session import DgpApiError, DgpLoginRequiredError
 from lib.error_message import error_message
 
 

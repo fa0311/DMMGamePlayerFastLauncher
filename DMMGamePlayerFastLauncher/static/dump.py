@@ -1,5 +1,3 @@
-class Dump:
-    @classmethod
-    def dump(cls):
-        item = [(k, v) for k, v in cls.__dict__.items() if not k.startswith("__") and not isinstance(v, classmethod)]
-        return dict(item)
+def dump(namespace: type) -> dict:
+    """The constants of a class that is used as a namespace."""
+    return {k: v for k, v in vars(namespace).items() if not k.startswith("__")}

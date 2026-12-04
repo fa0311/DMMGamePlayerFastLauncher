@@ -4,7 +4,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Iterable
 
-from lib.DGPSessionBase import DgpSessionBase
+from lib.dgp_session import DgpSession
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options as ChromeOptions
 from selenium.webdriver.edge.options import Options as EdgeOptions
@@ -57,7 +57,7 @@ def wait_for_login(driver: Driver, url: str) -> str:
         time.sleep(0.2)
 
 
-def browser_login(session: DgpSessionBase, driver: Driver) -> None:
+def browser_login(session: DgpSession, driver: Driver) -> None:
     """Log the session in by letting the user log in to DMM in the browser. The browser is closed afterwards."""
     try:
         session.login(wait_for_login(driver, session.get_login_url()))

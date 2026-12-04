@@ -12,9 +12,10 @@ from coloredlogs import ColoredFormatter
 from component.logger import LoggingHandlerMask, StyleScheme, TkinkerLogger
 from customtkinter import ThemeManager
 from launch import GameLauncher, LanchLauncher
-from lib.DGPSessionV2 import DgpSessionV2
+from lib.dgp_session import DgpSession
 from models.setting_data import AppConfig
 from static.config import AssetsPathConfig, DataPathConfig, SchtasksConfig, UrlConfig
+from static.dump import dump
 from static.env import Env
 from static.loder import config_loder, config_migrate
 from tkinter_colored_logging_handlers.main import LoggingHandler
@@ -55,13 +56,13 @@ def loder(master: LanchLauncher):
     logging.debug("==================================================")
     logging.debug("===== DMMGamePlayerFastLauncher Environment =====")
     logging.debug("==================================================")
-    logging.debug(Env.dump())
+    logging.debug(dump(Env))
     logging.debug(AppConfig.DATA.to_dict())
     logging.debug(AppConfig.DEVICE.to_dict())
-    logging.debug(DataPathConfig.dump())
-    logging.debug(AssetsPathConfig.dump())
-    logging.debug(UrlConfig.dump())
-    logging.debug(SchtasksConfig.dump())
+    logging.debug(dump(DataPathConfig))
+    logging.debug(dump(AssetsPathConfig))
+    logging.debug(dump(UrlConfig))
+    logging.debug(dump(SchtasksConfig))
     logging.debug(sys.argv)
     logging.debug("==================================================")
     logging.debug("==================================================")
@@ -72,8 +73,8 @@ def loder(master: LanchLauncher):
     if AppConfig.DATA.proxy_all.get() != "":
         os.environ["ALL_PROXY"] = AppConfig.DATA.proxy_all.get()
     if AppConfig.DATA.dmm_proxy_all.get() != "":
-        DgpSessionV2.PROXY["http"] = AppConfig.DATA.dmm_proxy_all.get()
-        DgpSessionV2.PROXY["https"] = AppConfig.DATA.dmm_proxy_all.get()
+        DgpSession.PROXY["http"] = AppConfig.DATA.dmm_proxy_all.get()
+        DgpSession.PROXY["https"] = AppConfig.DATA.dmm_proxy_all.get()
 
     ctk.set_default_color_theme(str(AssetsPathConfig.THEMES.joinpath(AppConfig.DATA.theme.get()).with_suffix(".json")))
 

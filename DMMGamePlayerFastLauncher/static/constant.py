@@ -1,5 +1,2 @@
-from static.dump import Dump
-
-
-class Constant(Dump):
+class Constant:
     ALWAYS_EXTRACT_FROM_DMM = "ALWAYS_EXTRACT_FROM_DMM"

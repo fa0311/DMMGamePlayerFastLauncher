@@ -1,9 +1,9 @@
 import concurrent.futures
 import hashlib
-import json
 import logging
 import random
 from pathlib import Path
+from typing import Optional
 from urllib.parse import parse_qsl
 
 import requests
@@ -11,27 +11,13 @@ import requests.cookies
 from static.dgp_version import DGP5_ELECTRON_VERSION, DGP5_VERSION
 
 
-def text_factory(x: bytes):
-    try:
-        return x.decode("utf-8")
-    except Exception:
-        return x
+def gen_rand_hex() -> str:
+    return hashlib.sha256(str(random.random()).encode()).hexdigest()
 
 
-class DgpSessionUtils:
-    @staticmethod
-    def gen_rand_hex():
-        return hashlib.sha256(str(random.random()).encode()).hexdigest()
-
-    @staticmethod
-    def gen_rand_address():
-        hex = DgpSessionUtils.gen_rand_hex()
-        address = ""
-        for x in range(12):
-            address += hex[x]
-            if x % 2 == 1:
-                address += ":"
-        return address[:-1]
+def gen_rand_address() -> str:
+    hex = gen_rand_hex()
+    return ":".join(hex[x : x + 2] for x in range(0, 12, 2))
 
 
 class DgpApiError(Exception):
@@ -67,27 +53,8 @@ def check_response(response: dict) -> dict:
     return response
 
 
-class DMMAlreadyRunningException(Exception):
-    def __init__(self):
-        super().__init__("DMM GAMES PLAYER is running")
-
-
-class DgpConfigNotFoundError(FileNotFoundError):
-    """dmmgame.cnf, which DMM GAMES PLAYER creates once a game is installed, does not exist."""
-
-    def __init__(self, path: Path):
-        self.path = path
-        super().__init__(f"{path} does not exist")
-
-
-class DgpGameNotInstalledError(LookupError):
-    def __init__(self, product_id: str):
-        self.product_id = product_id
-        super().__init__(f"{product_id} is not installed")
-
-
-class DgpSessionBase:
-    DGP5_DATA_PATH = Path(".")
+class DgpSession:
+    """A client of the DMM GAMES PLAYER API. `actauth` holds the access token it sends."""
 
     HEADERS: dict[str, str] = {
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
@@ -105,13 +72,12 @@ class DgpSessionBase:
         "Priority": "u=1, i",
     }
     DGP5_DEVICE_PARAMS: dict[str, str] = {
-        "mac_address": DgpSessionUtils.gen_rand_address(),
-        "hdd_serial": DgpSessionUtils.gen_rand_hex(),
-        "motherboard": DgpSessionUtils.gen_rand_hex(),
+        "mac_address": gen_rand_address(),
+        "hdd_serial": gen_rand_hex(),
+        "motherboard": gen_rand_hex(),
         "user_os": "win",
     }
-    DATA_DESCR: str = "DMMGamePlayerFastLauncher"
-    LOGGER = logging.getLogger("DgpSessionBase")
+    LOGGER = logging.getLogger("DgpSession")
 
     API_DGP = "https://apidgp-gameplayer.games.dmm.com{0}"
     LAUNCH_CL = API_DGP.format("/v5/r2/launch/cl")
@@ -134,8 +100,8 @@ class DgpSessionBase:
     actauth: dict[str, str]
     session: requests.Session
 
-    def __init__(self):
-        self.actauth = {}
+    def __init__(self, actauth: Optional[dict[str, str]] = None):
+        self.actauth = actauth or {}
         self.session = requests.Session()
         self.session.cookies = requests.cookies.RequestsCookieJar()
         self.session.cookies.set("age_check_done", "0", domain=".dmm.com", path="/")
@@ -282,36 +248,3 @@ class DgpSessionBase:
                     yield download_size / download_max_size, file
                 else:
                     yield download_count / len(check_failed_list), file
-
-    def get_config(self) -> dict:
-        path = self.DGP5_DATA_PATH.joinpath("dmmgame.cnf")
-        try:
-            config = path.read_text(encoding="utf-8")
-        except FileNotFoundError as e:
-            raise DgpConfigNotFoundError(path) from e
-        res = json.loads(config)
-        self.LOGGER.info("READ dmmgame.cnf %s", res)
-        return res
-
-    @staticmethod
-    def find_game(config: dict, product_id: str) -> dict:
-        """The entry of an installed game in dmmgame.cnf."""
-        for game in config["contents"]:
-            if game["productId"] == product_id:
-                return game
-        raise DgpGameNotInstalledError(product_id)
-
-    def set_config(self, config):
-        with open(self.DGP5_DATA_PATH.joinpath("dmmgame.cnf"), "w", encoding="utf-8") as f:
-            f.write(json.dumps(config, indent=4))
-
-    def split_encrypted_data(self, encrypted_data: bytes) -> tuple[bytes, bytes, bytes, bytes]:
-        return (
-            encrypted_data[0:3],
-            encrypted_data[3:15],
-            encrypted_data[15:-16],
-            encrypted_data[-16:],
-        )
-
-    def join_encrypted_data(self, v10: bytes, nonce: bytes, data: bytes, mac: bytes) -> bytes:
-        return v10 + nonce + data + mac
