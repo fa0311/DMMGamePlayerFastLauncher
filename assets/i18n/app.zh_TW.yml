@@ -7,227 +7,230 @@ zh_TW:
 
   tab:
     home: 首頁
-    shortcut: 快捷方式
+    shortcut: 捷徑
     account: 帳戶
     game: 遊戲
     setting: 設定
     other: 其他
-    help: 幫助
-    create: 創建快捷方式
-    edit: 編輯快捷方式
+    help: 說明
+    create: 建立捷徑
+    edit: 編輯捷徑
     launch_create: 快速啟動 GamePlayer
-    launch_edit: 編輯快速啟動 GamePlayer
-    account_import: 匯入（已棄用）
-    account_edit: 編輯帳號
+    launch_edit: 編輯 GamePlayer 的快速啟動
+    account_import: 匯入（不建議）
+    account_edit: 編輯帳戶
     import_browser: 從瀏覽器匯入
-    device: 註冊設備
-    device_list: 設備清單
+    device: 註冊裝置
+    device_list: 裝置清單
 
   home:
-    new_version: DMMGamePlayer Fast Launcher有新版本可用。
+    new_version: DMMGamePlayer Fast Launcher 有新版本可用。
 
   shortcut:
     filename: 檔案名稱
     filename_tooltip: |-
-      請為此快捷方式提供任何名稱。
-      使用半形英數字以外的字元可能會導致問題。
+      請為這個捷徑取一個名稱。
+      使用半形英數字以外的字元可能會發生問題。
 
     product_id: 選擇 product_id
     product_id_tooltip: |-
       product_id 是 DMM 用來識別遊戲的 ID。
 
     account_create_detail: |-
-      創建一個用於快速啟動 DMMGamePlayer 的快捷方式。
-      請在「帳戶」選項卡中選擇您創建的帳戶。
+      建立用來快速啟動 DMMGamePlayer 的捷徑。
+      請選擇在「帳戶」分頁建立的帳戶。
 
     account_path: 選擇帳戶
     account_path_tooltip: |-
-      請在「帳戶」選項卡中選擇您創建的帳戶。
-    always_extract_from_dmm: 總是從DMM提取（已棄用）
-    game_args: 遊戲引數
+      請選擇在「帳戶」分頁建立的帳戶。
+    always_extract_from_dmm: 一律從 DMM 擷取（不建議）
+    game_args: 遊戲的引數
     game_args_tooltip: |-
-      指定要傳遞給遊戲的引數。
-      對於基於 Unity 的遊戲，您可以輸入像 '-screen-fullscreen 0 -screen-width 1280 -screen-height 720' 這樣的引數，以以 1280x720 的解析度以視窗模式啟動遊戲。
-    external_tool_path: 外部工具路徑
-    external_tool_path_tooltip: 如果在啟動遊戲時需要使用外部工具，請在此指定路徑。
+      指定要傳給遊戲的引數。
+      如果是 Unity 製作的遊戲，輸入「-screen-fullscreen 0 -screen-width 1280 -screen-height 720」
+      就會以視窗模式、1280x720 的解析度啟動遊戲。
+    external_tool_path: 外部工具的路徑
+    external_tool_path_tooltip: 如果啟動遊戲時要使用外部工具，請在這裡指定路徑。
     auto_update: 啟動時自動更新遊戲
-    rich_presence: 啟用 Discord 的豐富存在
-    rich_presence_image: 在 Discord 的豐富存在中顯示遊戲圖片
+    rich_presence: 啟用 Discord 的 Rich Presence
+    rich_presence_image: 在 Discord 的 Rich Presence 顯示遊戲圖片
 
-    create_bypass_shortcut_and_save: 創建UAC自動提升快捷方式並保存設置
-    create_bypass_shortcut_and_save_tooltip: |
-      創建UAC自動提升的快捷方式並保存設置。
-      如果遊戲運行需要管理員權限，請選擇此選項。
+    create_bypass_shortcut_and_save: 建立 UAC 自動提升權限的捷徑並儲存設定
+    create_bypass_shortcut_and_save_tooltip: |-
+      建立 UAC 自動提升權限的捷徑並儲存設定。
+      如果遊戲啟動時需要系統管理員權限，請選擇這個選項。
 
-    create_uac_shortcut_and_save: 創建UAC手動提升快捷方式並保存設置
+    create_uac_shortcut_and_save: 建立 UAC 手動提升權限的捷徑並儲存設定
     create_uac_shortcut_and_save_tooltip: |-
-      建立並保存UAC手動提升的快捷方式。
-      如果遊戲運行需要管理員權限，請選擇此選項。
-      由於遊戲啟動時會顯示UAC對話框，因此需要手動提升權限。
-      它在同一進程中執行，與其他軟件的整合性更好。
+      建立 UAC 手動提升權限的捷徑並儲存設定。
+      如果遊戲啟動時需要系統管理員權限，請選擇這個選項。
+      每次啟動遊戲都會顯示 UAC 對話方塊，需要手動提升權限。
+      由於在同一個處理程序中執行，與其他軟體的整合會更好。
 
-    create_shortcut_and_save: 創建快捷方式並保存設置
-    create_shortcut_and_save_tooltip: |
-      創建快捷方式並保存設置。
-      如果遊戲運行不需要管理員權限，請選擇此選項。
-      對於需要管理員權限的遊戲選擇此選項將導致錯誤。
+    create_shortcut_and_save: 建立捷徑並儲存設定
+    create_shortcut_and_save_tooltip: |-
+      建立捷徑並儲存設定。
+      如果遊戲啟動時不需要系統管理員權限，請選擇這個選項。
+      需要系統管理員權限的遊戲選擇這個選項會發生錯誤。
 
-    save_only: 僅保存設置
-    save_only_tooltip: |
-      僅保存設置而不創建快捷方式。
-      若要從快捷方式啟動保存的設置，請執行命令行：
-      `DMMGamePlayerFastLauncher.exe [檔名] --type game`。
+    save_only: 只儲存設定
+    save_only_tooltip: |-
+      不建立捷徑，只儲存設定。
+      要用儲存的設定啟動時，請在命令列執行
+      「DMMGamePlayerFastLauncher.exe [檔案名稱] --type game」。
 
-    add_detail: 創建快速啟動的快捷方式和設置。
-    edit_detail: 編輯快速啟動快捷方式的設置。
+    add_detail: 建立快速啟動用的捷徑與設定。
+    edit_detail: 編輯快速啟動捷徑的設定。
 
     file_select: 選擇檔案
 
-    product_id_not_entered: 未輸入 product_id。
-    filename_not_entered: 未輸入檔案名稱。
-    account_path_not_entered: 未選擇帳戶。
-    administrator_error: 需要管理員權限。請創建「UAC 自動提升的快捷方式」。
-    file_not_selected: 未選擇檔案。
-    save_success: 已成功保存。
+    product_id_not_entered: 尚未輸入 product_id。
+    filename_not_entered: 尚未輸入檔案名稱。
+    account_path_not_entered: 尚未選擇帳戶。
+    administrator_error: 需要系統管理員權限。請建立「UAC 自動提升權限的捷徑」。
+    file_not_selected: 尚未選擇檔案。
+    save_success: 已儲存。
     delete: 刪除
 
-    account_edit_detail: 編輯快速啟動 DMMGamePlayer 的設置。
-    dgp_args: DMMGamePlayer 引數
+    account_edit_detail: 編輯快速啟動 DMMGamePlayer 的捷徑設定。
+    dgp_args: DMMGamePlayer 的引數
     dgp_args_tooltip: |-
-      指定要傳遞給 DMMGamePlayer 的引數。
-      例如，輸入 'dmmgameplayer://play/GCL/priconner/cl/win' 將啟動 '公主連結！Re:Dive' 在 DMMGamePlayer 中。留空以僅啟動 DMMGamePlayer。
-    unity_command_line_args: 了解更多關於Unity命令列參數
+      指定要傳給 DMMGamePlayer 的引數。
+      例如輸入「dmmgameplayer://play/GCL/priconner/cl/win」，
+      DMMGamePlayer 啟動時就會啟動「超異域公主連結！Re:Dive」。
+      留空則只啟動 DMMGamePlayer。
+    unity_command_line_args: 查看 Unity 命令列引數的詳細說明
     unity_command_line_args_tooltip: |-
-      開啟有關 Unity 命令列參數的網站。
-      如果您啟動的遊戲是使用 Unity 製作的，這可能會有所幫助。
+      開啟說明 Unity 命令列引數的網站。
+      如果要啟動的遊戲是用 Unity 製作的，可以參考。
     unity_command_line_args_link: https://docs.unity3d.com/cn/current/Manual/PlayerCommandLineArguments.html
 
   game:
-    detail: 無需啟動即可更新或驗證已安裝的遊戲。
+    detail: 不啟動遊戲，直接更新或檢查已安裝的遊戲。
     update: 檢查更新
     update_tooltip: |-
-      如果遊戲不是最新版本，則下載有變更的檔案並更新到最新版本。
+      如果遊戲不是最新版本，會下載有變更的檔案並更新到最新版本。
 
     update_latest: 遊戲已是最新版本。
     update_success: 已將遊戲更新到最新版本。
     verify_files_tooltip: |-
-      讀取遊戲的所有檔案，並重新下載缺少或損壞的檔案。
-      如果遊戲不是最新版本，則會更新到最新版本。
-      依遊戲的大小，可能需要一些時間。
+      讀取遊戲的所有檔案，並重新下載遺失或損毀的檔案。
+      如果遊戲不是最新版本，會更新到最新版本。
+      視遊戲的大小而定，可能需要一些時間。
 
-    account_path_tooltip: 請選擇用於取得遊戲檔案的帳戶。
+    account_path_tooltip: 請選擇用來取得遊戲檔案的帳戶。
     verify_files: 驗證遊戲檔案的完整性
     verify_files_intact: 遊戲檔案沒有問題。
-    verify_files_repaired: 已修復損壞的遊戲檔案。
+    verify_files_repaired: 已修復損毀的遊戲檔案。
 
   account:
     import_detail: |-
-      將您的 DMMGamePlayer 帳戶資訊匯入 DMMGamePlayerFastLauncher。
-      此操作已被棄用。建議從瀏覽器匯入。
+      將 DMMGamePlayer 的帳戶資訊匯入 DMMGamePlayerFastLauncher。
+      不建議使用這個操作。建議改從瀏覽器匯入。
 
     filename_tooltip: |-
-      請為此帳戶提供任何名稱。
-      非英數字元的使用可能導致問題。
+      請為這個帳戶取一個名稱。
+      使用半形英數字以外的字元可能會發生問題。
     import: 匯入
     filename: 檔案名稱
-    filename_not_entered: 未輸入檔案名稱。
-    filename_already_exists: 該檔案名稱已存在。
-    filename_reserved: 檔案名稱已被保留。
+    filename_not_entered: 尚未輸入檔案名稱。
+    filename_already_exists: 這個檔案名稱已經存在。
+    filename_reserved: 這個檔案名稱是保留名稱。
     import_error: 匯入失敗。
     import_success: 匯入成功。
 
     file_select: 選擇檔案
 
-    import_browser_detail: 啟動瀏覽器以從DMMGamePlayer匯入帳號資訊。
+    import_browser_detail: 啟動瀏覽器，匯入 DMMGamePlayer 的帳戶資訊。
     browser_select: 選擇瀏覽器
     browser_select_tooltip: |-
-      選擇您偏好的瀏覽器。
-      系統將啟動指定的瀏覽器並開啟登入畫面。
-    auto_refresh: 自動刷新登入會話
-    browser_not_selected: 未選擇瀏覽器。
+      請選擇要使用的瀏覽器。
+      會啟動指定的瀏覽器並開啟登入畫面。
+    auto_refresh: 自動更新登入工作階段
+    browser_not_selected: 尚未選擇瀏覽器。
     import_browser: 匯入
     import_browser_success: 匯入成功。
 
     edit_detail: |-
-      編輯您的帳戶資訊。
-      這是一項高級操作。
+      編輯帳戶資訊。
+      這是非常進階的操作。
 
-    save: 保存
+    save: 儲存
     delete: 刪除
-    save_success: 已成功保存。
+    save_success: 已儲存。
 
     device_detail: |-
-      輸入發送到您電子郵件地址的「設備認證碼」。
+      請輸入寄到電子郵件地址的「裝置驗證碼」。
 
-    send_auth_code: 發送認證碼
-    auth: 認證
+    send_auth_code: 傳送驗證碼
+    auth: 驗證
 
-    hardware_name: 設備名稱
-    auth_code: 設備認證碼
+    hardware_name: 裝置名稱
+    auth_code: 裝置驗證碼
     auth_code_tooltip: |-
-      輸入您電子郵件中提供的字母數字代碼。
-    send_auth_code_success: 已成功發送認證碼。
-    auth_success: 認證成功。
-    device_list_success: 成功檢索設備清單。
-    delete_success: 已成功刪除。
+      請輸入電子郵件中的英數字。
+    send_auth_code_success: 已傳送驗證碼。
+    auth_success: 驗證成功。
+    device_list_success: 已取得裝置清單。
+    delete_success: 已刪除。
 
-    device_registrations: "已註冊設備數： %{count} / %{limit}"
+    device_registrations: "已註冊的裝置數：%{count} / %{limit}"
 
   setting:
-    save: 保存
-    reset_all_settings: 重置所有設定
-    confirm_reset: 您確定要重置所有設定嗎？
-    save_success: 設定已成功保存。
-    dmm_game_player_program_folder: DMMGamePlayer 程序文件夾
-    dmm_game_player_data_folder: DMMGamePlayer 數據文件夾
+    save: 儲存
+    reset_all_settings: 重設所有設定
+    confirm_reset: 確定要重設所有設定嗎？
+    save_success: 已儲存設定。
+    dmm_game_player_program_folder: DMMGamePlayer 的程式資料夾
+    dmm_game_player_data_folder: DMMGamePlayer 的資料資料夾
     lang: 語言
-    theme: 主題
-    appearance: 外貌
+    theme: 佈景主題
+    appearance: 外觀
 
-    font_preset: 字型預設
+    font_preset: 字型預設組合
     font_preset_tooltip: |-
-      選擇字型預設。
-      i18n: 將選擇針對每種語言優化的字型。
-      os: 將選擇操作系統的預設字型。
-      theme: 將選擇與主題匹配的字型。
+      選擇字型預設組合。
+      i18n: 使用為各語言最佳化的字型。
+      os: 使用作業系統的預設字型。
+      theme: 使用配合佈景主題的字型。
 
-    proxy_all: 代理
+    proxy_all: Proxy
     proxy_all_tooltip: |-
-      設定遊戲的代理。
-      例子：http://127.0.0.1:80
+      設定遊戲使用的 Proxy。
+      範例：http://127.0.0.1:80
             https://127.0.0.1:443
             socks5://127.0.0.1:1080
             socks5://user:pass@127.0.0.1:1080
 
-    dmm_proxy_all: DMM 代理
+    dmm_proxy_all: DMM Proxy
     dmm_proxy_all_tooltip: |-
-      設定 DMM 的代理。
-      例子：http://127.0.0.1:80
+      設定 DMM 使用的 Proxy。
+      範例：http://127.0.0.1:80
             https://127.0.0.1:443
             socks5://127.0.0.1:1080
             socks5://user:pass@127.0.0.1:1080
 
     window_scaling: 視窗縮放比例
-    debug_window: 顯示除錯窗口
-    output_logfile: 以文件形式記錄日誌
-    mask_token: 隱藏日誌上的令牌
+    debug_window: 顯示偵錯視窗
+    output_logfile: 將記錄輸出到檔案
+    mask_token: 隱藏記錄中的權杖
 
     device_detail: |-
-      設定用於設備認證的設備信息。
-      這些值不需要精確。
+      設定裝置驗證時使用的裝置資訊。
+      這些值隨意填寫即可。
 
-    mac_address: MAC 地址
-    hdd_serial: 硬碟序列號
+    mac_address: MAC 位址
+    hdd_serial: 硬碟序號
     motherboard: 主機板 ID
     user_os: 作業系統
 
-    other_detail: 使用文本編輯器編輯工具設定。
-    open_save_folder: 打開設定文件夾
+    other_detail: 用文字編輯器編輯這個工具的設定。
+    open_save_folder: 開啟設定資料夾
 
   help:
-    coop_in_develop: 參與開發
-    donations_to_developer: 向開發者捐款
-    bug_report: 報告問題
+    coop_in_develop: 協助開發
+    donations_to_developer: 贊助開發者
+    bug_report: 回報錯誤
 
   launch:
     export_error: 匯出失敗。
@@ -235,9 +238,9 @@ zh_TW:
 
 
   component:
-    required: 此字段為必填項目。
+    required: 這是必填項目。
     required_symbol: "*"
-    reference: 參考
+    reference: 瀏覽
 
     "yes": 是
     "no": 否
@@ -248,19 +251,19 @@ zh_TW:
     progress_left: "剩餘 %{time}"
 
   toast:
-    report: 報告
-    copy_to_clipboard: "複製到剪貼板"
-    details: 詳細資訊
+    report: 回報
+    copy_to_clipboard: "複製到剪貼簿"
+    details: 詳細資料
 
   lib:
-    dmm_already_running: DMMGamePlayer 已經在運行，因此無法啟動。
-    dgp_config_not_found: 找不到 DMMGamePlayer 的設定檔 (dmmgame.cnf)。請確認已透過 DMMGamePlayer 安裝遊戲，並且設定中的「DMMGamePlayer 數據文件夾」正確。
-    game_not_installed: "%{product_id} 未安裝在 DMMGamePlayer 中。"
-    admin_run_error: 以系統管理員身分啟動失敗。請在使用者帳戶控制對話方塊中選擇「是」。(代碼 %{code})
-    login_required: 登入已過期。請在 DMMGamePlayer 中重新登入，或重新匯入帳戶。
+    dmm_already_running: DMMGamePlayer 正在執行，因此無法啟動。
+    dgp_config_not_found: 找不到 DMMGamePlayer 的設定檔 (dmmgame.cnf)。請確認已透過 DMMGamePlayer 安裝遊戲，並且設定中的「DMMGamePlayer 的資料資料夾」正確。
+    game_not_installed: "%{product_id} 尚未安裝到 DMMGamePlayer。"
+    admin_run_error: 無法以系統管理員身分啟動。請在使用者帳戶控制中選擇「是」。(代碼 %{code})
+    login_required: 登入已過期。請在 DMMGamePlayer 重新登入，或重新匯入帳戶。
     dmm_login_required: DMMGamePlayer 已登出。請啟動 DMMGamePlayer 並重新登入。
-    account_not_found: 找不到帳戶「%{name}」。請在捷徑設定中重新選擇帳戶。
-    device_auth_required: 此裝置尚未認證。請在「帳戶」的「註冊設備」中進行認證。
+    account_not_found: 找不到帳戶「%{name}」。請在捷徑的設定中重新選擇帳戶。
+    device_auth_required: 這個裝置尚未驗證。請在「帳戶」的「註冊裝置」進行驗證。
 
   utils:
-    file_exists: 該文件已經存在。
+    file_exists: 這個檔案已經存在。

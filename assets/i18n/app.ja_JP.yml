@@ -42,7 +42,7 @@ ja_JP:
 
     account_path: アカウントの選択
     account_path_tooltip: 「アカウント」タブで作成したアカウントを選択してください。
-    always_extract_from_dmm: 常にDMMから抽出する(非推奨)
+    always_extract_from_dmm: 常に DMM から抽出する(非推奨)
     game_args: ゲームの引数
     game_args_tooltip: |-
       ゲームに渡す引数を指定します。
@@ -56,7 +56,7 @@ ja_JP:
 
     create_bypass_shortcut_and_save: UAC 自動昇格のショートカットを作成して設定を保存する
     create_bypass_shortcut_and_save_tooltip: |-
-      UAC自動昇格のショートカットを作成して設定を保存します。
+      UAC 自動昇格のショートカットを作成して設定を保存します。
       起動する際に管理者権限が必要なゲームの場合はこちらを選択します。
     create_uac_shortcut_and_save: UAC 手動昇格のショートカットを作成して設定を保存する
     create_uac_shortcut_and_save_tooltip: |-
@@ -82,7 +82,7 @@ ja_JP:
     product_id_not_entered: product_id が入力されていません。
     filename_not_entered: ファイル名が入力されていません。
     account_path_not_entered: アカウントが選択されていません。
-    administrator_error: 管理者権限が必要です。「UAC の自動昇格ショートカット」を作成してください。
+    administrator_error: 管理者権限が必要です。「UAC 自動昇格のショートカット」を作成してください。
     file_not_selected: ファイルが選択されていません。
     save_success: 保存しました。
     delete: 削除をする
@@ -94,7 +94,7 @@ ja_JP:
       例えば「dmmgameplayer://play/GCL/priconner/cl/win」と入力すると
       DMMGamePlayer が起動した際に「プリコネ Re:Dive」が起動します。
       空欄の場合は「DMMGamePlayer のみ」が起動します。
-    unity_command_line_args: Unityのコマンドライン引数についての詳しい説明を見る
+    unity_command_line_args: Unity のコマンドライン引数についての詳しい説明を見る
     unity_command_line_args_tooltip: |-
       Unity のコマンドライン引数についてのサイトを開きます。
       起動するゲームが Unity で作成されている場合なら参考になると思います。
@@ -162,7 +162,7 @@ ja_JP:
     hardware_name: デバイス名
     auth_code: デバイス認証コード
     auth_code_tooltip: |-
-      メールに記載の英数字を入力してください
+      メールに記載の英数字を入力してください。
     send_auth_code_success: 認証コードを送信しました。
     auth_success: 認証に成功しました。
     device_list_success: デバイスの一覧を取得しました。
@@ -219,7 +219,7 @@ ja_JP:
     user_os: OS
 
     other_detail: このツールの設定をテキストエディターで編集します。
-    open_save_folder: 設定ファイルを開く
+    open_save_folder: 設定フォルダーを開く
 
   help:
     coop_in_develop: 開発に協力をする

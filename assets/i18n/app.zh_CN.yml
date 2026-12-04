@@ -8,7 +8,7 @@ zh_CN:
   tab:
     home: 主页
     shortcut: 快捷方式
-    account: 帐户
+    account: 账户
     game: 游戏
     setting: 设置
     other: 其他
@@ -17,7 +17,7 @@ zh_CN:
     edit: 编辑快捷方式
     launch_create: 快速启动 GamePlayer
     launch_edit: 编辑快速启动 GamePlayer
-    account_import: 导入（已弃用）
+    account_import: 导入（不推荐）
     account_edit: 编辑账户
     import_browser: 从浏览器导入
     device: 注册设备
@@ -29,53 +29,54 @@ zh_CN:
   shortcut:
     filename: 文件名
     filename_tooltip: |-
-      请给这个快捷方式任意名称。
-      使用半角英文数字以外的字符可能会导致问题。
+      请为这个快捷方式起一个名称。
+      使用半角英文字母和数字以外的字符可能会导致问题。
 
     product_id: 选择 product_id
     product_id_tooltip: |-
       product_id 是 DMM 用于识别游戏的 ID。
     account_create_detail: |-
-      创建一个用于快速启动 DMMGamePlayer 的快捷方式。
-      请在“帐户”选项卡中选择您创建的帐户。
+      创建用于快速启动 DMMGamePlayer 的快捷方式。
+      请选择在“账户”选项卡中创建的账户。
 
-    account_path: 选择帐户
+    account_path: 选择账户
     account_path_tooltip: |-
-      请在“帐户”选项卡中选择您创建的帐户。
-    always_extract_from_dmm: 始终从DMM提取（已弃用）
+      请选择在“账户”选项卡中创建的账户。
+    always_extract_from_dmm: 始终从 DMM 提取（不推荐）
     game_args: 游戏参数
     game_args_tooltip: |-
       指定传递给游戏的参数。
-      对于基于 Unity 的游戏，您可以输入类似 '-screen-fullscreen 0 -screen-width 1280 -screen-height 720' 的参数，以窗口模式启动游戏，分辨率为 1280x720。
+      如果是 Unity 制作的游戏，输入“-screen-fullscreen 0 -screen-width 1280 -screen-height 720”
+      就会以窗口模式、1280x720 的分辨率启动游戏。
     external_tool_path: 外部工具路径
     external_tool_path_tooltip: 如果在启动游戏时需要使用外部工具，请在此指定路径。
     auto_update: 启动时自动更新游戏
-    rich_presence: 启用 Discord 的丰富存在
-    rich_presence_image: 在 Discord 的丰富存在中显示游戏图片
+    rich_presence: 启用 Discord 的 Rich Presence
+    rich_presence_image: 在 Discord 的 Rich Presence 中显示游戏图片
 
-    create_bypass_shortcut_and_save: 创建UAC自动提升的快捷方式并保存设置
-    create_bypass_shortcut_and_save_tooltip: |
-      创建UAC自动提升的快捷方式并保存设置。
-      如果游戏运行需要管理员权限，请选择此选项。
+    create_bypass_shortcut_and_save: 创建 UAC 自动提升的快捷方式并保存设置
+    create_bypass_shortcut_and_save_tooltip: |-
+      创建 UAC 自动提升的快捷方式并保存设置。
+      如果游戏启动时需要管理员权限，请选择此选项。
 
-    create_uac_shortcut_and_save: 创建UAC手动提升的快捷方式并保存设置
+    create_uac_shortcut_and_save: 创建 UAC 手动提升的快捷方式并保存设置
     create_uac_shortcut_and_save_tooltip: |-
-      创建并保存UAC手动提升的快捷方式。
-      如果游戏运行需要管理员权限，请选择此选项。
-      由于每次启动游戏都会出现UAC对话框，因此需要手动提升权限。
-      它在同一进程中执行，与其他软件的集成性更好。
+      创建 UAC 手动提升的快捷方式并保存设置。
+      如果游戏启动时需要管理员权限，请选择此选项。
+      每次启动游戏都会显示 UAC 对话框，需要手动提升权限。
+      由于在同一进程中执行，与其他软件的配合会更好。
 
     create_shortcut_and_save: 创建快捷方式并保存设置
-    create_shortcut_and_save_tooltip: |
+    create_shortcut_and_save_tooltip: |-
       创建快捷方式并保存设置。
-      如果游戏运行不需要管理员权限，请选择此选项。
-      对于需要管理员权限的游戏选择此选项将导致错误。
+      如果游戏启动时不需要管理员权限，请选择此选项。
+      需要管理员权限的游戏选择此选项会发生错误。
 
     save_only: 仅保存设置
-    save_only_tooltip: |
-      仅保存设置而不创建快捷方式。
-      要从快捷方式启动保存的设置，请执行命令行：
-      `DMMGamePlayerFastLauncher.exe [文件名] --type game`。
+    save_only_tooltip: |-
+      不创建快捷方式，仅保存设置。
+      要用保存的设置启动时，请在命令行中执行
+      “DMMGamePlayerFastLauncher.exe [文件名] --type game”。
 
     add_detail: 创建快速启动的快捷方式和设置。
     edit_detail: 编辑快速启动快捷方式的设置。
@@ -87,18 +88,20 @@ zh_CN:
     account_path_not_entered: 未选择账户。
     administrator_error: 需要管理员权限。请创建“UAC 自动提升的快捷方式”。
     file_not_selected: 未选择文件。
-    save_success: 已成功保存。
+    save_success: 已保存。
     delete: 删除
 
-    account_edit_detail: 编辑快速启动 DMMGamePlayer 的设置。
+    account_edit_detail: 编辑快速启动 DMMGamePlayer 的快捷方式设置。
     dgp_args: DMMGamePlayer 参数
     dgp_args_tooltip: |-
       指定传递给 DMMGamePlayer 的参数。
-      例如，输入 'dmmgameplayer://play/GCL/priconner/cl/win' 将启动 '公主连结！Re:Dive' 在 DMMGamePlayer 中。留空以仅启动 DMMGamePlayer。
-    unity_command_line_args: 了解更多关于Unity命令行参数
+      例如输入“dmmgameplayer://play/GCL/priconner/cl/win”，
+      DMMGamePlayer 启动时就会启动“公主连结！Re:Dive”。
+      留空则只启动 DMMGamePlayer。
+    unity_command_line_args: 查看 Unity 命令行参数的详细说明
     unity_command_line_args_tooltip: |-
-      打开关于 Unity 命令行参数的站点。
-      如果您启动的游戏是使用 Unity 制作的，这可能会有所帮助。
+      打开说明 Unity 命令行参数的网站。
+      如果要启动的游戏是用 Unity 制作的，可以参考。
     unity_command_line_args_link: https://docs.unity3d.com/cn/current/Manual/PlayerCommandLineArguments.html
 
   game:
@@ -121,42 +124,42 @@ zh_CN:
 
   account:
     import_detail: |-
-      将您的 DMMGamePlayer 帐户信息导入 DMMGamePlayerFastLauncher。
-      此操作已被弃用。建议从浏览器导入。
+      将您的 DMMGamePlayer 账户信息导入 DMMGamePlayerFastLauncher。
+      不推荐使用此操作。建议改为从浏览器导入。
 
     filename_tooltip: |-
-      请为此帐户提供任何名称。
-      非英数字字符的使用可能导致问题。
+      请为这个账户起一个名称。
+      使用半角英文字母和数字以外的字符可能会导致问题。
     import: 导入
     filename: 文件名
     filename_not_entered: 未输入文件名。
     filename_already_exists: 该文件名已存在。
-    filename_reserved: 文件名已被保留。
+    filename_reserved: 该文件名是保留名称。
     import_error: 导入失败。
     import_success: 导入成功。
 
     file_select: 选择文件
 
-    import_browser_detail: 启动浏览器以从DMMGamePlayer导入帐户信息。
+    import_browser_detail: 启动浏览器，导入 DMMGamePlayer 的账户信息。
     browser_select: 选择浏览器
     browser_select_tooltip: |-
-      选择您喜欢的浏览器。
-      系统将启动指定的浏览器并打开登录页面。
+      请选择要使用的浏览器。
+      将启动指定的浏览器并打开登录页面。
     auto_refresh: 自动刷新登录会话
     browser_not_selected: 未选择浏览器。
     import_browser: 导入
     import_browser_success: 导入成功。
 
     edit_detail: |-
-      编辑您的帐户信息。
-      这是一项高级操作。
+      编辑账户信息。
+      这是非常高级的操作。
 
     save: 保存
     delete: 删除
-    save_success: 已成功保存。
+    save_success: 已保存。
 
     device_detail: |-
-      输入发送到您电子邮件地址的“设备认证码”。
+      请输入发送到电子邮件地址的“设备认证码”。
 
     send_auth_code: 发送认证码
     auth: 认证
@@ -164,21 +167,21 @@ zh_CN:
     hardware_name: 设备名称
     auth_code: 设备认证码
     auth_code_tooltip: |-
-      输入您电子邮件中提供的字母数字代码。
-    send_auth_code_success: 已成功发送认证码。
+      请输入电子邮件中的字母和数字。
+    send_auth_code_success: 已发送认证码。
     auth_success: 认证成功。
-    device_list_success: 成功检索设备列表。
-    delete_success: 已成功删除。
+    device_list_success: 已获取设备列表。
+    delete_success: 已删除。
 
-    device_registrations: "已注册设备数： %{count} / %{limit}"
+    device_registrations: "已注册的设备数：%{count} / %{limit}"
 
   setting:
     save: 保存
     reset_all_settings: 重置所有设置
-    confirm_reset: 您确定要重置所有设置吗？
-    save_success: 设置已成功保存。
-    dmm_game_player_program_folder: DMMGamePlayer 程序文件夹
-    dmm_game_player_data_folder: DMMGamePlayer 数据文件夹
+    confirm_reset: 确定要重置所有设置吗？
+    save_success: 已保存设置。
+    dmm_game_player_program_folder: DMMGamePlayer 的程序文件夹
+    dmm_game_player_data_folder: DMMGamePlayer 的数据文件夹
     lang: 语言
     theme: 主题
     appearance: 外观
@@ -186,13 +189,13 @@ zh_CN:
     font_preset: 字体预设
     font_preset_tooltip: |-
       选择字体预设。
-      i18n: 将选择针对每种语言优化的字体。
-      os: 将选择操作系统的默认字体。
-      theme: 将选择与主题匹配的字体。
+      i18n: 使用为各语言优化的字体。
+      os: 使用操作系统的默认字体。
+      theme: 使用与主题搭配的字体。
 
     proxy_all: 代理
     proxy_all_tooltip: |-
-      设置游戏的代理。
+      设置游戏使用的代理。
       例子：http://127.0.0.1:80
             https://127.0.0.1:443
             socks5://127.0.0.1:1080
@@ -200,7 +203,7 @@ zh_CN:
 
     dmm_proxy_all: DMM 代理
     dmm_proxy_all_tooltip: |-
-      设置 DMM 的代理。
+      设置 DMM 使用的代理。
       例子：http://127.0.0.1:80
             https://127.0.0.1:443
             socks5://127.0.0.1:1080
@@ -208,25 +211,25 @@ zh_CN:
 
     window_scaling: 窗口缩放比例
     debug_window: 显示调试窗口
-    output_logfile: 以文件形式记录日志
-    mask_token: 隐藏日志上的令牌
+    output_logfile: 将日志输出到文件
+    mask_token: 隐藏日志中的令牌
 
     device_detail: |-
-      配置用于设备认证的设备信息。
-      这些值不需要精确。
+      设置设备认证时使用的设备信息。
+      这些值随意填写即可。
 
     mac_address: MAC 地址
     hdd_serial: 硬盘序列号
     motherboard: 主板 ID
     user_os: 操作系统
 
-    other_detail: 使用文本编辑器编辑工具设置。
+    other_detail: 用文本编辑器编辑这个工具的设置。
     open_save_folder: 打开设置文件夹
 
   help:
     coop_in_develop: 参与开发
     donations_to_developer: 向开发者捐款
-    bug_report: 报告问题
+    bug_report: 报告错误
 
   launch:
     export_error: 导出失败。
@@ -234,9 +237,9 @@ zh_CN:
 
 
   component:
-    required: 此字段为必填项目。
+    required: 这是必填项。
     required_symbol: "*"
-    reference: 参考
+    reference: 浏览
 
     "yes": 是
     "no": 否
@@ -252,9 +255,9 @@ zh_CN:
     details: 详情
 
   lib:
-    dmm_already_running: DMMGamePlayer 已经在运行，因此无法启动。
-    dgp_config_not_found: 找不到 DMMGamePlayer 的配置文件 (dmmgame.cnf)。请确认已通过 DMMGamePlayer 安装游戏，并且设置中的“DMMGamePlayer 数据文件夹”正确。
-    game_not_installed: "%{product_id} 未安装在 DMMGamePlayer 中。"
+    dmm_already_running: DMMGamePlayer 正在运行，因此无法启动。
+    dgp_config_not_found: 找不到 DMMGamePlayer 的配置文件 (dmmgame.cnf)。请确认已通过 DMMGamePlayer 安装游戏，并且设置中的“DMMGamePlayer 的数据文件夹”正确。
+    game_not_installed: "%{product_id} 尚未安装到 DMMGamePlayer。"
     admin_run_error: 以管理员身份启动失败。请在用户账户控制对话框中选择“是”。(代码 %{code})
     login_required: 登录已过期。请在 DMMGamePlayer 中重新登录，或重新导入账户。
     dmm_login_required: DMMGamePlayer 已退出登录。请启动 DMMGamePlayer 并重新登录。
@@ -262,4 +265,4 @@ zh_CN:
     device_auth_required: 此设备尚未认证。请在“账户”的“注册设备”中进行认证。
 
   utils:
-    file_exists: 该文件已经存在。
+    file_exists: 该文件已存在。
