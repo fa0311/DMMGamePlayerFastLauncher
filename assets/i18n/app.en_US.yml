@@ -104,8 +104,15 @@ en_US:
     unity_command_line_args_link: https://docs.unity3d.com/Manual/PlayerCommandLineArguments.html
 
   game:
-    verify_files_detail: |-
-      Reads every file of an installed game and downloads again
+    detail: Updates or verifies an installed game without launching it.
+    update: Check for Updates
+    update_tooltip: |-
+      If the game is not the latest version, downloads the files that have changed.
+
+    update_latest: The game is the latest version.
+    update_success: "Updated the game to the latest version. Files downloaded: %{count}"
+    verify_files_tooltip: |-
+      Reads every file of the game and downloads again
       the ones that are missing or broken.
       Updates the game if it is not the latest version.
       This may take a while depending on the size of the game.

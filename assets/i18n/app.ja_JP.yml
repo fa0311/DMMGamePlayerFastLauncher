@@ -101,8 +101,15 @@ ja_JP:
     unity_command_line_args_link: https://docs.unity3d.com/ja/current/Manual/PlayerCommandLineArguments.html
 
   game:
-    verify_files_detail: |-
-      インストール済みのゲームのファイルをすべて読み、
+    detail: インストール済みのゲームを、起動せずに更新・確認します。
+    update: アップデートを確認する
+    update_tooltip: |-
+      ゲームが最新版でなければ、変わったファイルをダウンロードして最新版に更新します。
+
+    update_latest: ゲームは最新版です。
+    update_success: "ゲームを最新版に更新しました。ダウンロードしたファイル: %{count} 個"
+    verify_files_tooltip: |-
+      ゲームのファイルをすべて読み、
       欠けているファイルや壊れているファイルをダウンロードし直します。
       ゲームが最新版でなければ、最新版に更新します。
       ゲームの容量によっては時間がかかります。
