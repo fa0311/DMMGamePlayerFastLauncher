@@ -12,11 +12,19 @@ from static.config import UrlConfig
 from utils.utils import get_isinstance
 
 
+class InputError(Exception):
+    """What the user entered or selected cannot be used. The message is shown to the user as it is."""
+
+
 def error_toast(func):
     def _wrapper(self, *arg, **kwargs):
         try:
             assert isinstance(self.toast, ToastController)
             return func(self, *arg, **kwargs)
+        except InputError as e:
+            # Expected: nothing to investigate, so no traceback in the log
+            self.toast.error(str(e))
+            raise
         except Exception as e:
             self.toast.error(error_message(e))
             logging.error(traceback.format_exc())

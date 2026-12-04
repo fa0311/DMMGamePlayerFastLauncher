@@ -9,7 +9,7 @@ from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkScroll
 from lib.account import Account, FileAccount
 from lib.browser import Browser, BrowserLogin
 from lib.dgp_session import DgpSession, check_response
-from lib.toast import ToastController, error_toast
+from lib.toast import InputError, ToastController, error_toast
 from lib.transaction import Transaction
 from models.browser_config_data import BrowserConfigData
 from models.setting_data import AppConfig
@@ -79,15 +79,15 @@ class AccountImport(CTkScrollableFrame):
     def callback(self):
         path = DataPathConfig.ACCOUNT.joinpath(self.name.get()).with_suffix(".bytes")
         if self.name.get() == "":
-            raise Exception(i18n.t("app.account.filename_not_entered"))
+            raise InputError(i18n.t("app.account.filename_not_entered"))
         if path.exists():
-            raise Exception(i18n.t("app.account.filename_already_exists"))
+            raise InputError(i18n.t("app.account.filename_already_exists"))
         if self.name.get() == Constant.ALWAYS_EXTRACT_FROM_DMM:
-            raise Exception(i18n.t("app.account.filename_reserved"))
+            raise InputError(i18n.t("app.account.filename_reserved"))
 
         token = AppConfig.DATA.dgp_player().token()
         if token.get("accessToken") is None:
-            raise Exception(i18n.t("app.account.import_error"))
+            raise InputError(i18n.t("app.account.import_error"))
         FileAccount(self.name.get()).write_token(token)
         self.toast.info(i18n.t("app.account.import_success"))
 
@@ -120,11 +120,11 @@ class AccountBrowserImport(CTkScrollableFrame):
     def callback(self):
         path = DataPathConfig.ACCOUNT.joinpath(self.name.get()).with_suffix(".bytes")
         if self.name.get() == "":
-            raise Exception(i18n.t("app.account.filename_not_entered"))
+            raise InputError(i18n.t("app.account.filename_not_entered"))
         if path.exists():
-            raise Exception(i18n.t("app.account.filename_already_exists"))
+            raise InputError(i18n.t("app.account.filename_already_exists"))
         if self.name.get() == Constant.ALWAYS_EXTRACT_FROM_DMM:
-            raise Exception(i18n.t("app.account.filename_reserved"))
+            raise InputError(i18n.t("app.account.filename_reserved"))
 
         session = DgpSession()
         BrowserLogin.login(session, self.data.driver())
@@ -182,9 +182,9 @@ class AccountEdit(CTkScrollableFrame):
     @error_toast
     def save_callback(self):
         if self.body_filename.get() == "":
-            raise Exception(i18n.t("app.account.filename_not_entered"))
+            raise InputError(i18n.t("app.account.filename_not_entered"))
         if self.body_filename.get() == Constant.ALWAYS_EXTRACT_FROM_DMM:
-            raise Exception(i18n.t("app.account.filename_reserved"))
+            raise InputError(i18n.t("app.account.filename_reserved"))
 
         path = DataPathConfig.ACCOUNT.joinpath(self.filename.get()).with_suffix(".bytes")
         body_path = DataPathConfig.ACCOUNT.joinpath(self.body_filename.get()).with_suffix(".bytes")
@@ -260,7 +260,7 @@ class DeviceAuthTab(CTkScrollableFrame):
     @error_toast
     def send_auth_code_callback(self):
         if self.filename.get() == "":
-            raise Exception(i18n.t("app.account.filename_not_entered"))
+            raise InputError(i18n.t("app.account.filename_not_entered"))
 
         session = Account.from_name(self.filename.get()).session()
         res = session.post_device_dgp(DgpSession.HARDWARE_CODE).json()
@@ -274,7 +274,7 @@ class DeviceAuthTab(CTkScrollableFrame):
     @error_toast
     def auth_callback(self):
         if self.filename.get() == "":
-            raise Exception(i18n.t("app.account.filename_not_entered"))
+            raise InputError(i18n.t("app.account.filename_not_entered"))
 
         session = Account.from_name(self.filename.get()).session()
         json = {
