@@ -87,6 +87,7 @@ class DgpSession:
         "user_os": "win",
     }
     LOGGER = logging.getLogger("DgpSession")
+    LOG_LIMIT = 10000
 
     API_DGP = "https://apidgp-gameplayer.games.dmm.com{0}"
     LAUNCH_CL = API_DGP.format("/v5/r2/launch/cl")
@@ -163,9 +164,16 @@ class DgpSession:
         json = (json or {}) | self.DGP5_DEVICE_PARAMS
         return self.post_dgp(url, json=json, **kwargs)
 
+    @classmethod
+    def log_text(cls, text: str) -> str:
+        """The start of a response, for the log. The file list of a game is far too long a line for the log window to draw."""
+        if len(text) <= cls.LOG_LIMIT:
+            return text
+        return f"{text[: cls.LOG_LIMIT]}... ({len(text)} characters)"
+
     def logger(self, res: requests.Response) -> requests.Response:
         if res.headers.get("Content-Type", "").startswith("application/json"):
-            self.LOGGER.info("application/json %s", res.text)
+            self.LOGGER.info("application/json %s", self.log_text(res.text))
         return res
 
     def get_login_url(self) -> str:
