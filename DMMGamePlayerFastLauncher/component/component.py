@@ -177,25 +177,26 @@ class ButtonComponent(CTkFrame):
         return super().destroy()
 
 
-class PathComponentBase(EntryComponent):
+class FilePathComponent(EntryComponent):
     variable: PathVar
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.command.append((i18n.t("app.component.reference"), lambda v: self.reference_callback(v)))
+        self.command.append((i18n.t("app.component.reference"), self.reference_callback))
 
-    def reference_callback(self, variable: Variable):
-        raise NotImplementedError
-
-
-class FilePathComponent(PathComponentBase):
     def reference_callback(self, variable: PathVar):
         path = filedialog.askopenfilename(title=self.text, initialdir=variable.get())
         if path != "":
             variable.set_path(Path(path))
 
 
-class DirectoryPathComponent(PathComponentBase):
+class DirectoryPathComponent(EntryComponent):
+    variable: PathVar
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.command.append((i18n.t("app.component.reference"), self.reference_callback))
+
     def reference_callback(self, variable: PathVar):
         path = filedialog.askdirectory(title=self.text, initialdir=variable.get())
         if path != "":

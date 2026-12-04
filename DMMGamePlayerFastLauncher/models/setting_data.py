@@ -3,7 +3,8 @@ from tkinter import BooleanVar, DoubleVar, StringVar
 
 from component.var import PathVar
 from component.variable_base import VariableBase
-from lib.DGPSessionV2 import DgpSessionV2
+from lib.dgp_player import DgpPlayer
+from lib.dgp_session import DgpSession
 from static.env import Env
 from utils.utils import get_default_locale
 
@@ -24,20 +25,19 @@ class SettingData(VariableBase):
     output_logfile: BooleanVar = field(default_factory=lambda: BooleanVar(value=False))
     mask_token: BooleanVar = field(default_factory=lambda: BooleanVar(value=True))
 
-    def update(self):
-        DgpSessionV2.DGP5_PATH = self.dmm_game_player_program_folder.get_path()
-        DgpSessionV2.DGP5_DATA_PATH = self.dmm_game_player_data_folder.get_path()
+    def dgp_player(self) -> DgpPlayer:
+        return DgpPlayer(self.dmm_game_player_program_folder.get_path(), self.dmm_game_player_data_folder.get_path())
 
 
 @dataclass
 class DeviceData(VariableBase):
-    mac_address: StringVar = field(default_factory=lambda: StringVar(value=DgpSessionV2.DGP5_DEVICE_PARAMS["mac_address"]))
-    hdd_serial: StringVar = field(default_factory=lambda: StringVar(value=DgpSessionV2.DGP5_DEVICE_PARAMS["hdd_serial"]))
-    motherboard: StringVar = field(default_factory=lambda: StringVar(value=DgpSessionV2.DGP5_DEVICE_PARAMS["motherboard"]))
-    user_os: StringVar = field(default_factory=lambda: StringVar(value=DgpSessionV2.DGP5_DEVICE_PARAMS["user_os"]))
+    mac_address: StringVar = field(default_factory=lambda: StringVar(value=DgpSession.DGP5_DEVICE_PARAMS["mac_address"]))
+    hdd_serial: StringVar = field(default_factory=lambda: StringVar(value=DgpSession.DGP5_DEVICE_PARAMS["hdd_serial"]))
+    motherboard: StringVar = field(default_factory=lambda: StringVar(value=DgpSession.DGP5_DEVICE_PARAMS["motherboard"]))
+    user_os: StringVar = field(default_factory=lambda: StringVar(value=DgpSession.DGP5_DEVICE_PARAMS["user_os"]))
 
     def update(self):
-        DgpSessionV2.DGP5_DEVICE_PARAMS = {
+        DgpSession.DGP5_DEVICE_PARAMS = {
             "mac_address": self.mac_address.get(),
             "hdd_serial": self.hdd_serial.get(),
             "motherboard": self.motherboard.get(),

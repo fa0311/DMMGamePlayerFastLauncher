@@ -1,5 +1,4 @@
 import webbrowser
-from dataclasses import dataclass
 from pathlib import Path
 from tkinter import Frame, StringVar
 from typing import Optional
@@ -18,8 +17,6 @@ from component.component import (
 )
 from component.tab_menu import TabMenuComponent
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkOptionMenu, CTkScrollableFrame
-from lib.account import Account, launch_game
-from lib.DGPSessionWrap import DgpSessionWrap
 from lib.process_manager import Schtasks, Shortcut
 from lib.toast import ToastController, error_toast
 from lib.transaction import Transaction
@@ -28,7 +25,7 @@ from models.shortcut_data import LauncherShortcutData, ShortcutData
 from static.config import DataPathConfig
 from static.constant import Constant
 from static.env import Env
-from utils.utils import children_destroy, file_create, get_default_locale
+from utils.utils import children_destroy, file_create
 
 # ===== Shortcut Sub Menu =====
 
@@ -64,92 +61,74 @@ class ShortcutTab(CTkFrame):
 # ===== Shortcut Body =====
 
 
-@dataclass(frozen=True)
-class GameInfo:
-    title: str
-    exec_path: Path
-    is_administrator: bool
+class ShortcutWriter:
+    """The steps of saving a game shortcut. A step that changed something is undone when the transaction fails."""
+
+    @staticmethod
+    def write_settings(tx: Transaction, filename: str, data: ShortcutData):
+        if data.product_id.get() == "":
+            raise Exception(i18n.t("app.shortcut.product_id_not_entered"))
+        if filename == "":
+            raise Exception(i18n.t("app.shortcut.filename_not_entered"))
+        if data.account_path.get() == "":
+            raise Exception(i18n.t("app.shortcut.account_path_not_entered"))
+
+        path = DataPathConfig.SHORTCUT.joinpath(filename).with_suffix(".json")
+        tx.track(path)
+        file_create(path, name=i18n.t("app.shortcut.filename"))
+        data.write_path(path)
+
+    @staticmethod
+    def register_task(tx: Transaction, filename: str) -> Schtasks:
+        task = Schtasks(filename)
+        if task.check():
+            tx.track(task.xml_path)
+            task.set()
+        return task
+
+    @staticmethod
+    def create_shortcut(tx: Transaction, name: str, icon: Path, args: list[str], target: Optional[Path] = None):
+        source = Env.DESKTOP.joinpath(name).with_suffix(".lnk")
+        tx.track(source)
+        Shortcut.create(source=source, target=target, args=args, icon=icon)
 
 
-def get_game_info(data: ShortcutData, dgp_config: dict) -> GameInfo:
-    game = DgpSessionWrap.find_game(dgp_config, data.product_id.get())
-    account = Account.from_name(data.account_path.get())
-    response = launch_game(account, data.product_id.get(), game["gameType"])[1]["data"]
-    return GameInfo(
-        title=response["title"],
-        exec_path=Path(game["detail"]["path"]).joinpath(response["exec_file_name"]),
-        is_administrator=response["is_administrator"],
-    )
+class ShortcutFields:
+    """The input fields the create and edit tabs of a game shortcut have in common."""
 
+    @staticmethod
+    def create(master: Frame, filename: StringVar, data: ShortcutData, dgp_config: dict):
+        product_ids = [x["productId"] for x in dgp_config["contents"]]
+        accounts = [(x.stem, x.stem) for x in DataPathConfig.ACCOUNT.iterdir() if x.suffix == ".bytes"]
+        accounts.insert(0, (Constant.ALWAYS_EXTRACT_FROM_DMM, i18n.t("app.shortcut.always_extract_from_dmm")))
 
-def shortcut_name(game: GameInfo, filename: str) -> str:
-    """The file name of the desktop shortcut: the title of the game if the system can display it."""
-    title = game.title.translate(str.maketrans("", "", r'/\:*?"<>|'))
-    if get_default_locale()[1] == "cp932" or title.isascii():
-        return title
-    return filename
+        text = i18n.t("app.shortcut.filename")
+        tooltip = i18n.t("app.shortcut.filename_tooltip")
+        EntryComponent(master, text=text, tooltip=tooltip, required=True, variable=filename, alnum_only=True).create()
+        text = i18n.t("app.shortcut.product_id")
+        OptionMenuComponent(master, text=text, tooltip=i18n.t("app.shortcut.product_id_tooltip"), values=product_ids, variable=data.product_id).create()
+        text = i18n.t("app.shortcut.account_path")
+        OptionMenuTupleComponent(master, text=text, tooltip=i18n.t("app.shortcut.account_path_tooltip"), values=accounts, variable=data.account_path).create()
 
+        text = i18n.t("app.shortcut.game_args")
+        EntryComponent(master, text=text, tooltip=i18n.t("app.shortcut.game_args_tooltip"), variable=data.game_args).create()
 
-def write_settings(tx: Transaction, filename: str, data: ShortcutData):
-    if data.product_id.get() == "":
-        raise Exception(i18n.t("app.shortcut.product_id_not_entered"))
-    if filename == "":
-        raise Exception(i18n.t("app.shortcut.filename_not_entered"))
-    if data.account_path.get() == "":
-        raise Exception(i18n.t("app.shortcut.account_path_not_entered"))
+        # 外部ツールの起動パス
+        text = i18n.t("app.shortcut.external_tool_path")
+        FilePathComponent(master, text=text, tooltip=i18n.t("app.shortcut.external_tool_path_tooltip"), variable=data.external_tool_path).create()
 
-    path = DataPathConfig.SHORTCUT.joinpath(filename).with_suffix(".json")
-    tx.track(path)
-    file_create(path, name=i18n.t("app.shortcut.filename"))
-    data.write_path(path)
+        CheckBoxComponent(master, text=i18n.t("app.shortcut.auto_update"), variable=data.auto_update).create()
+        CheckBoxComponent(master, text=i18n.t("app.shortcut.rich_presence"), variable=data.rich_presence).create()
+        CheckBoxComponent(master, text=i18n.t("app.shortcut.rich_presence_image"), variable=data.rich_presence_image).create()
 
+    @staticmethod
+    def create_unity_command_line_args_button(master: Frame):
+        text = i18n.t("app.shortcut.unity_command_line_args")
+        ButtonComponent(master, text=text, tooltip=i18n.t("app.shortcut.unity_command_line_args_tooltip"), command=ShortcutFields.open_unity_command_line_args).create()
 
-def register_task(tx: Transaction, filename: str) -> Schtasks:
-    task = Schtasks(filename)
-    if task.check():
-        tx.track(task.xml_path)
-        task.set()
-    return task
-
-
-def create_shortcut(tx: Transaction, name: str, icon: Path, args: list[str], target: Optional[Path] = None):
-    source = Env.DESKTOP.joinpath(name).with_suffix(".lnk")
-    tx.track(source)
-    Shortcut().create(source=source, target=target, args=args, icon=icon)
-
-
-def create_fields(master: Frame, filename: StringVar, data: ShortcutData, dgp_config: dict):
-    product_ids = [x["productId"] for x in dgp_config["contents"]]
-    accounts = [(x.stem, x.stem) for x in DataPathConfig.ACCOUNT.iterdir() if x.suffix == ".bytes"]
-    accounts.insert(0, (Constant.ALWAYS_EXTRACT_FROM_DMM, i18n.t("app.shortcut.always_extract_from_dmm")))
-
-    text = i18n.t("app.shortcut.filename")
-    tooltip = i18n.t("app.shortcut.filename_tooltip")
-    EntryComponent(master, text=text, tooltip=tooltip, required=True, variable=filename, alnum_only=True).create()
-    text = i18n.t("app.shortcut.product_id")
-    OptionMenuComponent(master, text=text, tooltip=i18n.t("app.shortcut.product_id_tooltip"), values=product_ids, variable=data.product_id).create()
-    text = i18n.t("app.shortcut.account_path")
-    OptionMenuTupleComponent(master, text=text, tooltip=i18n.t("app.shortcut.account_path_tooltip"), values=accounts, variable=data.account_path).create()
-
-    text = i18n.t("app.shortcut.game_args")
-    EntryComponent(master, text=text, tooltip=i18n.t("app.shortcut.game_args_tooltip"), variable=data.game_args).create()
-
-    # 外部ツールの起動パス
-    text = i18n.t("app.shortcut.external_tool_path")
-    FilePathComponent(master, text=text, tooltip=i18n.t("app.shortcut.external_tool_path_tooltip"), variable=data.external_tool_path).create()
-
-    CheckBoxComponent(master, text=i18n.t("app.shortcut.auto_update"), variable=data.auto_update).create()
-    CheckBoxComponent(master, text=i18n.t("app.shortcut.rich_presence"), variable=data.rich_presence).create()
-    CheckBoxComponent(master, text=i18n.t("app.shortcut.rich_presence_image"), variable=data.rich_presence_image).create()
-
-
-def open_unity_command_line_args():
-    webbrowser.open(i18n.t("app.shortcut.unity_command_line_args_link"))
-
-
-def create_unity_command_line_args_button(master: Frame):
-    text = i18n.t("app.shortcut.unity_command_line_args")
-    ButtonComponent(master, text=text, tooltip=i18n.t("app.shortcut.unity_command_line_args_tooltip"), command=open_unity_command_line_args).create()
+    @staticmethod
+    def open_unity_command_line_args():
+        webbrowser.open(i18n.t("app.shortcut.unity_command_line_args_link"))
 
 
 class ShortcutCreate(CTkScrollableFrame):
@@ -163,12 +142,12 @@ class ShortcutCreate(CTkScrollableFrame):
         self.toast = ToastController(self)
         self.data = ShortcutData()
         self.filename = StringVar()
-        self.dgp_config = DgpSessionWrap().get_config()
+        self.dgp_config = AppConfig.DATA.dgp_player().config()
 
     def create(self):
         if not self.winfo_children():
             CTkLabel(self, text=i18n.t("app.shortcut.add_detail"), justify=ctk.LEFT).pack(anchor=ctk.W)
-        create_fields(self, self.filename, self.data, self.dgp_config)
+        ShortcutFields.create(self, self.filename, self.data, self.dgp_config)
 
         PaddingComponent(self, height=5).create()
         text = i18n.t("app.shortcut.create_bypass_shortcut_and_save")
@@ -181,43 +160,43 @@ class ShortcutCreate(CTkScrollableFrame):
         ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.save_only_tooltip"), command=self.save_only_callback).create()
 
         PaddingComponent(self, height=15).create()
-        create_unity_command_line_args_button(self)
+        ShortcutFields.create_unity_command_line_args_button(self)
         return self
 
     @error_toast
     def bypass_callback(self):
         filename = self.filename.get()
         with Transaction() as tx:
-            write_settings(tx, filename, self.data)
-            task = register_task(tx, filename)
-            game = get_game_info(self.data, self.dgp_config)
-            create_shortcut(tx, shortcut_name(game, filename), game.exec_path, args=["/run", "/tn", task.name], target=Env.SCHTASKS)
+            ShortcutWriter.write_settings(tx, filename, self.data)
+            task = ShortcutWriter.register_task(tx, filename)
+            game = self.data.game_info(self.dgp_config)
+            ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=["/run", "/tn", task.name], target=Env.SCHTASKS)
         self.toast.info(i18n.t("app.shortcut.save_success"))
 
     @error_toast
     def uac_callback(self):
         filename = self.filename.get()
         with Transaction() as tx:
-            write_settings(tx, filename, self.data)
-            game = get_game_info(self.data, self.dgp_config)
-            create_shortcut(tx, shortcut_name(game, filename), game.exec_path, args=[filename])
+            ShortcutWriter.write_settings(tx, filename, self.data)
+            game = self.data.game_info(self.dgp_config)
+            ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=[filename])
         self.toast.info(i18n.t("app.shortcut.save_success"))
 
     @error_toast
     def save_callback(self):
         filename = self.filename.get()
         with Transaction() as tx:
-            write_settings(tx, filename, self.data)
-            game = get_game_info(self.data, self.dgp_config)
+            ShortcutWriter.write_settings(tx, filename, self.data)
+            game = self.data.game_info(self.dgp_config)
             if game.is_administrator:
                 raise Exception(i18n.t("app.shortcut.administrator_error"))
-            create_shortcut(tx, shortcut_name(game, filename), game.exec_path, args=[filename])
+            ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=[filename])
         self.toast.info(i18n.t("app.shortcut.save_success"))
 
     @error_toast
     def save_only_callback(self):
         with Transaction() as tx:
-            write_settings(tx, self.filename.get(), self.data)
+            ShortcutWriter.write_settings(tx, self.filename.get(), self.data)
         self.toast.info(i18n.t("app.shortcut.save_success"))
 
 
@@ -234,7 +213,7 @@ class ShortcutEdit(CTkScrollableFrame):
         self.toast = ToastController(self)
         self.data = ShortcutData()
         self.filename = StringVar()
-        self.dgp_config = DgpSessionWrap().get_config()
+        self.dgp_config = AppConfig.DATA.dgp_player().config()
         self.values = [x.stem for x in DataPathConfig.SHORTCUT.iterdir() if x.suffix == ".json"]
         self.selected = StringVar()
 
@@ -247,7 +226,7 @@ class ShortcutEdit(CTkScrollableFrame):
         if self.selected.get() in self.values:
             self.data = ShortcutData.from_path(self.selected_path())
             self.filename.set(self.selected.get())
-            create_fields(self, self.filename, self.data, self.dgp_config)
+            ShortcutFields.create(self, self.filename, self.data, self.dgp_config)
 
             PaddingComponent(self, height=5).create()
             text = i18n.t("app.shortcut.create_bypass_shortcut_and_save")
@@ -261,7 +240,7 @@ class ShortcutEdit(CTkScrollableFrame):
             CTkButton(self, text=i18n.t("app.shortcut.delete"), command=self.delete_callback).pack(fill=ctk.X, pady=5)
 
         PaddingComponent(self, height=15).create()
-        create_unity_command_line_args_button(self)
+        ShortcutFields.create_unity_command_line_args_button(self)
         return self
 
     def selected_path(self) -> Path:
@@ -271,7 +250,7 @@ class ShortcutEdit(CTkScrollableFrame):
         """Save the settings in place of the selected ones, which may have another file name."""
         tx.track(self.selected_path())
         self.selected_path().unlink()
-        write_settings(tx, self.filename.get(), self.data)
+        ShortcutWriter.write_settings(tx, self.filename.get(), self.data)
 
     def select_saved(self):
         self.values.remove(self.selected.get())
@@ -284,9 +263,9 @@ class ShortcutEdit(CTkScrollableFrame):
         filename = self.filename.get()
         with Transaction() as tx:
             self.replace_settings(tx)
-            task = register_task(tx, filename)
-            game = get_game_info(self.data, self.dgp_config)
-            create_shortcut(tx, shortcut_name(game, filename), game.exec_path, args=["/run", "/tn", task.name], target=Env.SCHTASKS)
+            task = ShortcutWriter.register_task(tx, filename)
+            game = self.data.game_info(self.dgp_config)
+            ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=["/run", "/tn", task.name], target=Env.SCHTASKS)
         self.select_saved()
         self.toast.info(i18n.t("app.shortcut.save_success"))
 
@@ -295,8 +274,8 @@ class ShortcutEdit(CTkScrollableFrame):
         filename = self.filename.get()
         with Transaction() as tx:
             self.replace_settings(tx)
-            game = get_game_info(self.data, self.dgp_config)
-            create_shortcut(tx, shortcut_name(game, filename), game.exec_path, args=[filename])
+            game = self.data.game_info(self.dgp_config)
+            ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=[filename])
         self.select_saved()
         self.toast.info(i18n.t("app.shortcut.save_success"))
 
@@ -305,10 +284,10 @@ class ShortcutEdit(CTkScrollableFrame):
         filename = self.filename.get()
         with Transaction() as tx:
             self.replace_settings(tx)
-            game = get_game_info(self.data, self.dgp_config)
+            game = self.data.game_info(self.dgp_config)
             if game.is_administrator:
                 raise Exception(i18n.t("app.shortcut.administrator_error"))
-            create_shortcut(tx, shortcut_name(game, filename), game.exec_path, args=[filename])
+            ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=[filename])
         self.select_saved()
         self.toast.info(i18n.t("app.shortcut.save_success"))
 
@@ -336,35 +315,41 @@ class ShortcutEdit(CTkScrollableFrame):
 # ===== Launcher Shortcut Body =====
 
 
-def write_launcher_settings(tx: Transaction, filename: str, data: LauncherShortcutData):
-    if filename == "":
-        raise Exception(i18n.t("app.shortcut.filename_not_entered"))
-    if data.account_path.get() == "":
-        raise Exception(i18n.t("app.shortcut.file_not_selected"))
+class LauncherShortcutWriter:
+    """The steps of saving a shortcut that starts DMM GAMES PLAYER. A step that changed something is undone when the transaction fails."""
 
-    path = DataPathConfig.ACCOUNT_SHORTCUT.joinpath(filename).with_suffix(".json")
-    tx.track(path)
-    file_create(path, name=i18n.t("app.shortcut.filename"))
-    data.write_path(path)
+    @staticmethod
+    def write_settings(tx: Transaction, filename: str, data: LauncherShortcutData):
+        if filename == "":
+            raise Exception(i18n.t("app.shortcut.filename_not_entered"))
+        if data.account_path.get() == "":
+            raise Exception(i18n.t("app.shortcut.file_not_selected"))
+
+        path = DataPathConfig.ACCOUNT_SHORTCUT.joinpath(filename).with_suffix(".json")
+        tx.track(path)
+        file_create(path, name=i18n.t("app.shortcut.filename"))
+        data.write_path(path)
+
+    @staticmethod
+    def create_shortcut(tx: Transaction, filename: str):
+        source = Env.DESKTOP.joinpath(filename).with_suffix(".lnk")
+        icon = AppConfig.DATA.dmm_game_player_program_folder.get_path().joinpath("DMMGamePlayer.exe")
+        tx.track(source)
+        Shortcut.create(source=source, args=[filename, "--type", "launcher"], icon=icon)
 
 
-def create_launcher_shortcut(tx: Transaction, filename: str):
-    source = Env.DESKTOP.joinpath(filename).with_suffix(".lnk")
-    icon = AppConfig.DATA.dmm_game_player_program_folder.get_path().joinpath("DMMGamePlayer.exe")
-    tx.track(source)
-    Shortcut().create(source=source, args=[filename, "--type", "launcher"], icon=icon)
+class LauncherShortcutFields:
+    @staticmethod
+    def create(master: Frame, filename: StringVar, data: LauncherShortcutData):
+        accounts = [x.stem for x in DataPathConfig.ACCOUNT.iterdir() if x.suffix == ".bytes"]
 
-
-def create_launcher_fields(master: Frame, filename: StringVar, data: LauncherShortcutData):
-    accounts = [x.stem for x in DataPathConfig.ACCOUNT.iterdir() if x.suffix == ".bytes"]
-
-    text = i18n.t("app.shortcut.filename")
-    tooltip = i18n.t("app.shortcut.filename_tooltip")
-    EntryComponent(master, text=text, tooltip=tooltip, required=True, variable=filename, alnum_only=True).create()
-    text = i18n.t("app.shortcut.account_path")
-    OptionMenuComponent(master, text=text, values=accounts, variable=data.account_path).create()
-    text = i18n.t("app.shortcut.dgp_args")
-    EntryComponent(master, text=text, tooltip=i18n.t("app.shortcut.dgp_args_tooltip"), variable=data.dgp_args).create()
+        text = i18n.t("app.shortcut.filename")
+        tooltip = i18n.t("app.shortcut.filename_tooltip")
+        EntryComponent(master, text=text, tooltip=tooltip, required=True, variable=filename, alnum_only=True).create()
+        text = i18n.t("app.shortcut.account_path")
+        OptionMenuComponent(master, text=text, values=accounts, variable=data.account_path).create()
+        text = i18n.t("app.shortcut.dgp_args")
+        EntryComponent(master, text=text, tooltip=i18n.t("app.shortcut.dgp_args_tooltip"), variable=data.dgp_args).create()
 
 
 class LauncherShortcutCreate(CTkScrollableFrame):
@@ -380,7 +365,7 @@ class LauncherShortcutCreate(CTkScrollableFrame):
 
     def create(self):
         CTkLabel(self, text=i18n.t("app.shortcut.account_create_detail"), justify=ctk.LEFT).pack(anchor=ctk.W)
-        create_launcher_fields(self, self.filename, self.data)
+        LauncherShortcutFields.create(self, self.filename, self.data)
 
         PaddingComponent(self, height=5).create()
         CTkButton(self, text=i18n.t("app.shortcut.create_shortcut_and_save"), command=self.save_callback).pack(fill=ctk.X, pady=5)
@@ -390,14 +375,14 @@ class LauncherShortcutCreate(CTkScrollableFrame):
     @error_toast
     def save_callback(self):
         with Transaction() as tx:
-            write_launcher_settings(tx, self.filename.get(), self.data)
-            create_launcher_shortcut(tx, self.filename.get())
+            LauncherShortcutWriter.write_settings(tx, self.filename.get(), self.data)
+            LauncherShortcutWriter.create_shortcut(tx, self.filename.get())
         self.toast.info(i18n.t("app.shortcut.save_success"))
 
     @error_toast
     def save_only_callback(self):
         with Transaction() as tx:
-            write_launcher_settings(tx, self.filename.get(), self.data)
+            LauncherShortcutWriter.write_settings(tx, self.filename.get(), self.data)
         self.toast.info(i18n.t("app.shortcut.save_success"))
 
 
@@ -425,7 +410,7 @@ class LauncherShortcutEdit(CTkScrollableFrame):
         if self.selected.get() in self.values:
             self.data = LauncherShortcutData.from_path(self.selected_path())
             self.filename.set(self.selected.get())
-            create_launcher_fields(self, self.filename, self.data)
+            LauncherShortcutFields.create(self, self.filename, self.data)
 
             PaddingComponent(self, height=5).create()
             CTkButton(self, text=i18n.t("app.shortcut.create_shortcut_and_save"), command=self.save_callback).pack(fill=ctk.X, pady=5)
@@ -441,7 +426,7 @@ class LauncherShortcutEdit(CTkScrollableFrame):
         """Save the settings in place of the selected ones, which may have another file name."""
         tx.track(self.selected_path())
         self.selected_path().unlink()
-        write_launcher_settings(tx, self.filename.get(), self.data)
+        LauncherShortcutWriter.write_settings(tx, self.filename.get(), self.data)
 
     def select_saved(self):
         self.values.remove(self.selected.get())
@@ -453,7 +438,7 @@ class LauncherShortcutEdit(CTkScrollableFrame):
     def save_callback(self):
         with Transaction() as tx:
             self.replace_settings(tx)
-            create_launcher_shortcut(tx, self.filename.get())
+            LauncherShortcutWriter.create_shortcut(tx, self.filename.get())
         self.select_saved()
         self.toast.info(i18n.t("app.shortcut.save_success"))
 

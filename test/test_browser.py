@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from lib.browser import Browser, BrowserNotSelectedError, browser_login
+from lib.browser import Browser, BrowserLogin, BrowserNotSelectedError
 
 
 class FakeDriver:
@@ -36,7 +36,7 @@ class TestBrowserLogin(unittest.TestCase):
     def test_waits_for_the_redirect(self):
         driver = FakeDriver(["https://accounts.dmm.com/login", "https://webdgp-gameplayer.games.dmm.com/login/success?code=abc"])
         session = FakeSession()
-        browser_login(session, driver)
+        BrowserLogin.login(session, driver)
         self.assertEqual(driver.opened, "https://accounts.dmm.com/login")
         self.assertEqual(session.code, "abc")
         self.assertTrue(driver.closed)
@@ -49,7 +49,7 @@ class TestBrowserLogin(unittest.TestCase):
 
         driver = ClosedDriver([])
         with self.assertRaises(RuntimeError):
-            browser_login(FakeSession(), driver)
+            BrowserLogin.login(FakeSession(), driver)
         self.assertTrue(driver.closed)
 
 

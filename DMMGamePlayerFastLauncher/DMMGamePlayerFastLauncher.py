@@ -12,7 +12,7 @@ from coloredlogs import ColoredFormatter
 from component.logger import LoggingHandlerMask, StyleScheme, TkinkerLogger
 from customtkinter import ThemeManager
 from launch import GameLauncher, LanchLauncher
-from lib.DGPSessionV2 import DgpSessionV2
+from lib.dgp_session import DgpSession
 from models.setting_data import AppConfig
 from static.config import AssetsPathConfig, DataPathConfig, SchtasksConfig, UrlConfig
 from static.env import Env
@@ -72,8 +72,8 @@ def loder(master: LanchLauncher):
     if AppConfig.DATA.proxy_all.get() != "":
         os.environ["ALL_PROXY"] = AppConfig.DATA.proxy_all.get()
     if AppConfig.DATA.dmm_proxy_all.get() != "":
-        DgpSessionV2.PROXY["http"] = AppConfig.DATA.dmm_proxy_all.get()
-        DgpSessionV2.PROXY["https"] = AppConfig.DATA.dmm_proxy_all.get()
+        DgpSession.PROXY["http"] = AppConfig.DATA.dmm_proxy_all.get()
+        DgpSession.PROXY["https"] = AppConfig.DATA.dmm_proxy_all.get()
 
     ctk.set_default_color_theme(str(AssetsPathConfig.THEMES.joinpath(AppConfig.DATA.theme.get()).with_suffix(".json")))
 

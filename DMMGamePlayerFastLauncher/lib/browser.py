@@ -4,7 +4,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Iterable
 
-from lib.DGPSessionBase import DgpSessionBase
+from lib.dgp_session import DgpSession
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options as ChromeOptions
 from selenium.webdriver.edge.options import Options as EdgeOptions
@@ -47,19 +47,21 @@ class Browser(str, Enum):
         return create(options=options)
 
 
-def wait_for_login(driver: Driver, url: str) -> str:
-    """Open the login page, wait for the user to log in, and return the code of the login/success redirect."""
-    driver.get(url)
-    while True:
-        current = urllib.parse.urlparse(driver.current_url)
-        if current.netloc == "webdgp-gameplayer.games.dmm.com" and current.path == "/login/success":
-            return urllib.parse.parse_qs(current.query)["code"][0]
-        time.sleep(0.2)
+class BrowserLogin:
+    @staticmethod
+    def login(session: DgpSession, driver: Driver) -> None:
+        """Log the session in by letting the user log in to DMM in the browser. The browser is closed afterwards."""
+        try:
+            session.login(BrowserLogin.wait_for_code(driver, session.get_login_url()))
+        finally:
+            driver.quit()
 
-
-def browser_login(session: DgpSessionBase, driver: Driver) -> None:
-    """Log the session in by letting the user log in to DMM in the browser. The browser is closed afterwards."""
-    try:
-        session.login(wait_for_login(driver, session.get_login_url()))
-    finally:
-        driver.quit()
+    @staticmethod
+    def wait_for_code(driver: Driver, url: str) -> str:
+        """Open the login page, wait for the user to log in, and return the code of the login/success redirect."""
+        driver.get(url)
+        while True:
+            current = urllib.parse.urlparse(driver.current_url)
+            if current.netloc == "webdgp-gameplayer.games.dmm.com" and current.path == "/login/success":
+                return urllib.parse.parse_qs(current.query)["code"][0]
+            time.sleep(0.2)

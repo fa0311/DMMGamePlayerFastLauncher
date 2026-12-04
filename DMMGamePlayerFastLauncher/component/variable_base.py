@@ -4,9 +4,6 @@ from tkinter import Variable
 
 
 class VariableBase:
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
     def to_dict(self) -> dict[str, str]:
         return {k: v.get() if isinstance(v, Variable) else v for k, v in self.__dict__.items()}
 

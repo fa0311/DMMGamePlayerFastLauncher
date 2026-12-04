@@ -9,7 +9,8 @@ from functools import singledispatch
 import i18n
 from lib.account import AccountNotFoundError, DmmLoginRequiredError
 from lib.browser import BrowserNotSelectedError
-from lib.DGPSessionBase import DgpConfigNotFoundError, DgpDeviceCheckError, DgpGameNotInstalledError, DgpLoginRequiredError, DMMAlreadyRunningException
+from lib.dgp_player import DgpConfigNotFoundError, DgpGameNotInstalledError, DMMAlreadyRunningException
+from lib.dgp_session import DgpDeviceCheckError, DgpLoginRequiredError
 from lib.process_manager import AdminRunError
 
 

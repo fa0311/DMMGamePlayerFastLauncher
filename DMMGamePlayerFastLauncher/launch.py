@@ -12,9 +12,9 @@ import i18n
 import psutil
 from component.component import CTkProgressWindow
 from customtkinter import CTk
-from lib.account import Account, FileAccount, launch_game
-from lib.DGPSessionBase import DMMAlreadyRunningException
-from lib.DGPSessionWrap import DgpSessionWrap
+from lib.account import Account, FileAccount
+from lib.dgp_player import DgpPlayer, DMMAlreadyRunningException
+from lib.dgp_session import DgpSession
 from lib.discord import start_rich_presence
 from lib.error_message import error_message
 from lib.process_manager import ProcessIdManager, ProcessManager
@@ -45,8 +45,8 @@ class GameLauncher(CTk):
     @threading_wrapper
     def thread(self, id: str, kill: bool = False, force_non_uac: bool = False):
         try:
-            if force_non_uac:
-                GameLauncherUac.wait([id, "--type", "kill-game"])
+            if force_non_uac and not ProcessManager.admin_check():
+                ProcessManager.admin_run_wait([sys.executable, id, "--type", "kill-game"])
             self.launch(id, kill, force_non_uac)
             self.quit()
         except Exception as e:
@@ -61,10 +61,11 @@ class GameLauncher(CTk):
         path = DataPathConfig.SHORTCUT.joinpath(id).with_suffix(".json")
         data = ShortcutData.from_path(path)
 
-        dgp_config = DgpSessionWrap().get_config()
-        game = DgpSessionWrap.find_game(dgp_config, data.product_id.get())
+        dgp_player = AppConfig.DATA.dgp_player()
+        dgp_config = dgp_player.config()
+        game = DgpPlayer.find_game(dgp_config, data.product_id.get())
         account = Account.from_name(data.account_path.get())
-        session, response = launch_game(account, data.product_id.get(), game["gameType"])
+        session, response = account.launch_game(data.product_id.get(), game["gameType"])
 
         if response["data"].get("drm_auth_token") is not None:
             filename = b64encode(data.product_id.get().encode("utf-8")).decode("utf-8")
@@ -84,12 +85,11 @@ class GameLauncher(CTk):
                     box.set(progress)
                 box.destroy()
                 game["detail"]["version"] = response["data"]["latest_version"]
-                session.set_config(dgp_config)
+                dgp_player.write_config(dgp_config)
 
         dmm_args = response["data"]["execute_args"].split() + data.game_args.get().split()
         game_path = str(game_path.relative_to(game_file))
         game_full_path = str(game_file.joinpath(game_path))
-        is_admin = ProcessManager.admin_check()
         if kill:
             process = ProcessManager.run([game_path] + dmm_args, cwd=str(game_file))
             try:
@@ -100,7 +100,7 @@ class GameLauncher(CTk):
         else:
             pid_manager = ProcessIdManager()
             timer = time.time()
-            if response["data"]["is_administrator"] and (not is_admin) and (not force_non_uac):
+            if response["data"]["is_administrator"] and (not ProcessManager.admin_check()) and (not force_non_uac):
                 process = ProcessManager.admin_run([game_path] + dmm_args, cwd=str(game_file))
                 game_pid = pid_manager.new_process().search(game_full_path)
                 if data.external_tool_path.get() != "":
@@ -163,7 +163,8 @@ class LanchLauncher(CTk):
             raise
 
     def launch(self, id: str):
-        if DgpSessionWrap.is_running_dmm():
+        dgp_player = AppConfig.DATA.dgp_player()
+        if dgp_player.is_running():
             raise DMMAlreadyRunningException()
 
         path = DataPathConfig.ACCOUNT_SHORTCUT.joinpath(id).with_suffix(".json")
@@ -171,39 +172,25 @@ class LanchLauncher(CTk):
 
         account = FileAccount(data.account_path.get())
 
-        before_session = DgpSessionWrap.read_dgp()
+        before_token = dgp_player.token()
 
         session = account.session()
         if session.get_access_token() is None:
             raise Exception(i18n.t("app.launch.export_error"))
-        session.write()
-
-        dgp = AppConfig.DATA.dmm_game_player_program_folder.get_path()
+        dgp_player.write_token(session.actauth)
 
         dmm_args = data.dgp_args.get().split()
-        process = ProcessManager.run(["DMMGamePlayer.exe"] + dmm_args, cwd=str(dgp.absolute()))
+        process = ProcessManager.run(["DMMGamePlayer.exe"] + dmm_args, cwd=str(dgp_player.program_path.absolute()))
 
         assert process.stdout is not None
         for line in process.stdout:
             logging.debug(decode(line))
 
-        session = DgpSessionWrap.read_dgp()
+        session = DgpSession(dgp_player.token())
         if session.get_access_token() is None:
             raise Exception(i18n.t("app.launch.import_error"))
         account.save(session)
-        before_session.write()
-
-
-class GameLauncherUac(CTk):
-    @staticmethod
-    def wait(args: list[str]):
-        if not ProcessManager.admin_check():
-            pid_manager = ProcessIdManager()
-            ProcessManager.admin_run([sys.executable, *args])
-            print(sys.executable)
-            game_pid = pid_manager.new_process().search(sys.executable)
-            while psutil.pid_exists(game_pid):
-                time.sleep(1)
+        dgp_player.write_token(before_token)
 
 
 def decode(s: bytes) -> str:

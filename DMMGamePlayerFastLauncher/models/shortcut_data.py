@@ -1,11 +1,11 @@
-import uuid
 from dataclasses import dataclass, field
 from tkinter import BooleanVar, StringVar
 
 from component.var import PathVar
 from component.variable_base import VariableBase
-from lib.browser import Browser, Driver
-from static.config import DataPathConfig
+from lib.account import Account
+from lib.dgp_player import DgpPlayer
+from models.game_info import GameInfo
 
 
 @dataclass
@@ -19,20 +19,15 @@ class ShortcutData(VariableBase):
     rich_presence_image: BooleanVar = field(default_factory=lambda: BooleanVar(value=True))
     external_tool_path: PathVar = field(default_factory=lambda: PathVar())
 
+    def game_info(self, dgp_config: dict) -> GameInfo:
+        """Ask DMM about the game of the shortcut. The account logs in again if its access token has expired."""
+        game = DgpPlayer.find_game(dgp_config, self.product_id.get())
+        account = Account.from_name(self.account_path.get())
+        _, response = account.launch_game(self.product_id.get(), game["gameType"])
+        return GameInfo.from_response(game, response)
+
 
 @dataclass
 class LauncherShortcutData(VariableBase):
     account_path: PathVar = field(default_factory=PathVar)
     dgp_args: StringVar = field(default_factory=StringVar)
-
-
-@dataclass
-class BrowserConfigData(VariableBase):
-    browser: StringVar = field(default_factory=StringVar)
-    profile_name: StringVar = field(default_factory=lambda: StringVar(value=uuid.uuid4().hex))
-
-    def driver(self) -> Driver:
-        """Start the browser with the profile of this config, so that DMM remembers the login."""
-        browser = Browser(self.browser.get())
-        profile = DataPathConfig.BROWSER_PROFILE.joinpath(self.profile_name.get())
-        return browser.driver(browser.profile_arguments(profile))

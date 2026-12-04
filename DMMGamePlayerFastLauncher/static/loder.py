@@ -31,16 +31,15 @@ def config_loder():
         with open(DataPathConfig.DEVICE, "w+", encoding="utf-8") as f:
             json.dump(AppConfig.DEVICE.to_dict(), f)
 
-    AppConfig.DATA.update()
     AppConfig.DEVICE.update()
 
 
 def config_migrate():
     if AppConfig.DATA.last_version.get() != Env.VERSION:
-        version = Version(AppConfig.DATA.last_version.get())
+        version = Version.parse(AppConfig.DATA.last_version.get())
         logging.info(f"Migration from {version} to {Env.VERSION}")
 
-        if version < Version("v5.5.2"):
+        if version < Version(5, 5, 2):
             logging.info("Migration from v5.5.0 to v5.5.1")
             Path(AssetsPathConfig.I18N).joinpath("app.ja.yml").unlink(missing_ok=True)
             Path(AssetsPathConfig.I18N).joinpath("app.en.yml").unlink(missing_ok=True)

@@ -4,9 +4,8 @@ import os
 import customtkinter as ctk
 import i18n
 from component.component import CheckBoxComponent, ConfirmWindow, DirectoryPathComponent, EntryComponent, OptionMenuComponent, OptionMenuTupleComponent, PaddingComponent
-from component.slider import CTkFloatSlider
 from component.tab_menu import TabMenuComponent
-from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkScrollableFrame
+from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkScrollableFrame, CTkSlider
 from lib.toast import ToastController, error_toast
 from models.setting_data import AppConfig, DeviceData, SettingData
 from static.config import AssetsPathConfig, DataPathConfig
@@ -68,7 +67,7 @@ class SettingEditTab(CTkScrollableFrame):
 
         PaddingComponent(self, height=5).create()
         CTkLabel(self, text=i18n.t("app.setting.window_scaling")).pack(anchor=ctk.W)
-        CTkFloatSlider(self, from_=0.75, to=1.25, variable=self.data.window_scaling).pack(fill=ctk.X)
+        CTkSlider(self, from_=0.75, to=1.25, variable=self.data.window_scaling).pack(fill=ctk.X)
 
         PaddingComponent(self, height=5).create()
         CheckBoxComponent(self, text=i18n.t("app.setting.debug_window"), variable=self.data.debug_window).create()
