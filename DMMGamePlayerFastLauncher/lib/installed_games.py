@@ -40,7 +40,7 @@ class InstalledGames:
 
     def games(self) -> list[dict]:
         """The entries of the installed games."""
-        return self.config()["contents"]
+        return [game for game in self.config()["contents"] if game["detail"]["installed"]]
 
     def game(self, product_id: str) -> dict:
         """The entry of an installed game."""
@@ -50,11 +50,13 @@ class InstalledGames:
         return any(game["productId"] == product_id for game in self.games())
 
     def add_game(self, game: dict) -> None:
-        """Add the entry of a game that has been installed."""
+        """Add the entry of a game that has been installed, in place of the one DMM GAMES PLAYER keeps of a game it has uninstalled."""
         config = self.config()
         if self.is_installed(game["productId"]):
             raise DgpGameAlreadyInstalledError(game["productId"])
-        config["contents"].append(game)
+        config["contents"] = [x for x in config["contents"] if x["productId"] != game["productId"]] + [game]
+        # DMM GAMES PLAYER offers this folder for the next install
+        config.setdefault("defaultInstallDir", str(Path(game["detail"]["path"]).parent))
         self.write_config(config)
 
     def set_version(self, product_id: str, version: str) -> None:
@@ -66,6 +68,6 @@ class InstalledGames:
     @staticmethod
     def find_game(config: dict, product_id: str) -> dict:
         for game in config["contents"]:
-            if game["productId"] == product_id:
+            if game["productId"] == product_id and game["detail"]["installed"]:
                 return game
         raise DgpGameNotInstalledError(product_id)
