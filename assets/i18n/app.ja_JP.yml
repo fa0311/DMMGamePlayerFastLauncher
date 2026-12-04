@@ -85,6 +85,13 @@ ja_JP:
     file_not_selected: ファイルが選択されていません。
     save_success: 保存しました。
     delete: 削除をする
+    verify_files: ゲームファイルの整合性を確認する
+    verify_files_tooltip: |-
+      ゲームのファイルをすべて読み、欠けているファイルや壊れているファイルをダウンロードし直します。
+      ゲームが最新版でなければ、最新版に更新します。
+      ゲームの容量によっては時間がかかります。
+
+    verify_files_success: "ゲームファイルの確認が終わりました。ダウンロードし直したファイル: %{count} 個"
 
     account_edit_detail: DMMGamePlayer を高速起動するショートカットの設定を編集します。
     dgp_args: DMMGamePlayer の引数

@@ -89,6 +89,13 @@ zh_TW:
     file_not_selected: 未選擇檔案。
     save_success: 已成功保存。
     delete: 刪除
+    verify_files: 驗證遊戲檔案的完整性
+    verify_files_tooltip: |-
+      讀取遊戲的所有檔案，並重新下載缺少或損壞的檔案。
+      如果遊戲不是最新版本，則會更新到最新版本。
+      依遊戲的大小，可能需要一些時間。
+
+    verify_files_success: "遊戲檔案驗證完成。重新下載的檔案數: %{count}"
 
     account_edit_detail: 編輯快速啟動 DMMGamePlayer 的設置。
     dgp_args: DMMGamePlayer 引數

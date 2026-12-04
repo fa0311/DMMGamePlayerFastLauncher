@@ -88,6 +88,13 @@ zh_CN:
     file_not_selected: 未选择文件。
     save_success: 已成功保存。
     delete: 删除
+    verify_files: 验证游戏文件的完整性
+    verify_files_tooltip: |-
+      读取游戏的所有文件，并重新下载缺失或损坏的文件。
+      如果游戏不是最新版本，则会更新到最新版本。
+      根据游戏的大小，可能需要一些时间。
+
+    verify_files_success: "游戏文件验证完成。重新下载的文件数: %{count}"
 
     account_edit_detail: 编辑快速启动 DMMGamePlayer 的设置。
     dgp_args: DMMGamePlayer 参数
