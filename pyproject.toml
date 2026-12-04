@@ -1,3 +1,11 @@
 [tool.ruff]
+# cli.py runs on Python 3.10 (dmm-game-docker, Ubuntu 22.04). The launcher itself is built with 3.12.
 target-version = "py310"
 line-length = 180
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# typer declares options as argument defaults
+"DMMGamePlayerFastLauncher/cli.py" = ["B008"]

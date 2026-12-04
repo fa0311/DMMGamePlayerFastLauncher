@@ -1,7 +1,7 @@
 import locale
 from pathlib import Path
 from tkinter import Misc
-from typing import Optional, Tuple, TypeVar
+from typing import TypeVar
 
 import i18n
 from static.config import AssetsPathConfig
@@ -13,7 +13,7 @@ def isinstance_filter(obj, cls: type[T]) -> list[T]:
     return list(filter(lambda x: isinstance(x, cls), obj))
 
 
-def get_isinstance(obj, cls: type[T]) -> Optional[T]:
+def get_isinstance(obj, cls: type[T]) -> T | None:
     ins = isinstance_filter(obj, cls)
     if len(ins) > 0:
         return ins[0]
@@ -36,7 +36,7 @@ def get_supported_lang() -> list[tuple[str, str]]:
     return [(y, i18n.t("app.language", locale=y)) for y in [x.suffixes[0][1:] for x in AssetsPathConfig.I18N.iterdir()]]
 
 
-def get_default_locale() -> Tuple[str, str]:
+def get_default_locale() -> tuple[str, str]:
     lang, encoding = locale.getdefaultlocale()
     if lang not in [x[0] for x in get_supported_lang()]:
         lang = "en"

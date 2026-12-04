@@ -1,57 +1,36 @@
-import glob
+"""Check that the translations and the keys used in the code agree. Exits with 1 when they do not."""
+
 import re
+import sys
+from pathlib import Path
 from typing import Any
 
 import yaml
 
-yaml_load = {}
-for lang in glob.glob("assets/i18n/*.yml"):
-    with open(lang, "r", encoding="utf-8") as f:
-        yaml_load.update(yaml.safe_load(f.read()))
+
+def flatten(data: dict[str, Any], parent: str) -> set[str]:
+    keys = set()
+    for key, value in data.items():
+        if isinstance(value, dict):
+            keys |= flatten(value, f"{parent}.{key}")
+        else:
+            keys.add(f"{parent}.{key}")
+    return keys
 
 
-def in_py(key):
-    for file in glob.glob("**/*.py", root_dir="DMMGamePlayerFastLauncher", recursive=True):
-        with open(f"DMMGamePlayerFastLauncher/{file}", "r", encoding="utf-8") as f:
-            if f'i18n.t("{key}"' in f.read():
-                return False
-    return True
+translations: dict[str, set[str]] = {}
+for path in Path("assets/i18n").glob("*.yml"):
+    for lang, data in yaml.safe_load(path.read_text(encoding="utf-8")).items():
+        translations[lang] = flatten(data, "app")
 
+used: set[str] = set()
+for path in Path("DMMGamePlayerFastLauncher").rglob("*.py"):
+    used |= set(re.findall(r'i18n\.t\(\s*"([a-z0-9_.]+)"', path.read_text(encoding="utf-8")))
 
-def i18n_flatten(data: dict[str, Any], parent: str) -> list[str]:
-    res = []
-    for k, v in data.items():
-        if isinstance(v, dict):
-            res.extend(i18n_flatten(v, f"{parent}.{k}"))
-        elif isinstance(v, str):
-            res.append(f"{parent}.{k}")
-    return res
+problems = []
+for lang, keys in translations.items():
+    problems += [f"{lang}: {key} is used in the code but not translated" for key in sorted(used - keys)]
+    problems += [f"{lang}: {key} is translated but not used in the code" for key in sorted(keys - used)]
 
-
-def get_py():
-    res = []
-    for file in glob.glob("**/*.py", root_dir="DMMGamePlayerFastLauncher", recursive=True):
-        with open(f"DMMGamePlayerFastLauncher/{file}", "r", encoding="utf-8") as f:
-            match = re.findall(r'i18n.t\("([a-z\.\_]*?)"', f.read())
-            res.extend(match)
-    return res
-
-
-i18n = i18n_flatten(yaml_load["ja_JP"], "app")
-
-for lang in yaml_load.keys():
-    target = i18n_flatten(yaml_load[lang], "app")
-    for key in i18n:
-        if key not in target:
-            print(f"not found in {lang}: {key}")
-
-
-print("===")
-for key in i18n:
-    if in_py(key):
-        print(f"not found: {key}")
-
-print("===")
-for key in get_py():
-    if key not in i18n:
-        print(f"not used: {key}")
+print("\n".join(problems))
+sys.exit(1 if problems else 0)

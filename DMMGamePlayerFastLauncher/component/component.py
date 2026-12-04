@@ -1,7 +1,8 @@
 import tkinter as tk
+from collections.abc import Callable
 from pathlib import Path
 from tkinter import Frame, Misc, StringVar, filedialog
-from typing import Any, Callable, Optional
+from typing import Any
 
 import customtkinter as ctk
 import i18n
@@ -13,10 +14,10 @@ from customtkinter import ThemeManager as CTkm
 class LabelComponent(CTkFrame):
     text: str
     frame: CTkFrame
-    tooltip: Optional[str]
+    tooltip: str | None
     required: bool
 
-    def __init__(self, master: Misc, text: str, tooltip: Optional[str] = None, required: bool = False) -> None:
+    def __init__(self, master: Misc, text: str, tooltip: str | None = None, required: bool = False) -> None:
         super().__init__(master, fg_color="transparent")
         self.pack(fill=ctk.X, expand=True)
         self.text = text
@@ -82,7 +83,7 @@ class EntryComponent(CTkFrame):
     variable: Variable
     text: str
     required: bool
-    tooltip: Optional[str]
+    tooltip: str | None
     required: bool
     command: list[tuple[str, Callable[[Variable], None]]]
     state: str
@@ -93,10 +94,10 @@ class EntryComponent(CTkFrame):
         master: Frame,
         text: str,
         variable: Variable,
-        tooltip: Optional[str] = None,
+        tooltip: str | None = None,
         required: bool = False,
-        command: Optional[list[tuple[str, Callable[[Variable], None]]]] = None,
-        state: Optional[str] = None,
+        command: list[tuple[str, Callable[[Variable], None]]] | None = None,
+        state: str | None = None,
         alnum_only: bool = False,
     ) -> None:
         super().__init__(master, fg_color="transparent")
@@ -136,7 +137,7 @@ class EntryComponent(CTkFrame):
 class ButtonComponent(CTkFrame):
     frame: CTkFrame
     text: str
-    tooltip: Optional[str]
+    tooltip: str | None
     command: Callable[[], None]
     state: str
 
@@ -145,7 +146,7 @@ class ButtonComponent(CTkFrame):
         master: Frame,
         text: str,
         command: Callable[[], None],
-        tooltip: Optional[str] = None,
+        tooltip: str | None = None,
     ) -> None:
         super().__init__(master, fg_color="transparent")
         self.frame = CTkFrame(self.winfo_toplevel(), fg_color=CTkm.theme["LabelComponent"]["fg_color"])
@@ -207,10 +208,10 @@ class OptionMenuComponent(CTkFrame):
     variable: StringVar
     text: str
     values: list[str]
-    command: Optional[Callable[[str], None]]
-    tooltip: Optional[str]
+    command: Callable[[str], None] | None
+    tooltip: str | None
 
-    def __init__(self, master: Frame, text: str, variable: StringVar, values: list[str], command: Optional[Callable[[str], None]] = None, tooltip: Optional[str] = None):
+    def __init__(self, master: Frame, text: str, variable: StringVar, values: list[str], command: Callable[[str], None] | None = None, tooltip: str | None = None):
         super().__init__(master, fg_color="transparent")
         self.pack(fill=ctk.X, expand=True)
         self.text = text
@@ -231,12 +232,10 @@ class OptionMenuTupleComponent(CTkFrame):
     shadow_variable: StringVar
     text: str
     values: list[tuple[Any, str]]
-    command: Optional[Callable[[str], None]]
-    tooltip: Optional[str]
+    command: Callable[[str], None] | None
+    tooltip: str | None
 
-    def __init__(
-        self, master: Frame, text: str, variable: StringVar, values: list[tuple[Any, str]], command: Optional[Callable[[str], None]] = None, tooltip: Optional[str] = None
-    ):
+    def __init__(self, master: Frame, text: str, variable: StringVar, values: list[tuple[Any, str]], command: Callable[[str], None] | None = None, tooltip: str | None = None):
         super().__init__(master, fg_color="transparent")
         self.pack(fill=ctk.X, expand=True)
         self.text = text
