@@ -88,7 +88,7 @@ class DgpSession:
 
     API_DGP = "https://apidgp-gameplayer.games.dmm.com{0}"
     LAUNCH_CL = API_DGP.format("/v5/r2/launch/cl")
-    LAUNCH_PKG = API_DGP.format("/v5/launch/pkg")
+    LAUNCH_PKG = API_DGP.format("/v5/r2/launch/pkg")
     HARDWARE_CODE = API_DGP.format("/v5/hardwarecode")
     HARDWARE_CONF = API_DGP.format("/v5/hardwareconf")
     HARDWARE_LIST = API_DGP.format("/v5/hardwarelist")
