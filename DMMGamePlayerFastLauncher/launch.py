@@ -15,6 +15,7 @@ from customtkinter import CTk
 from lib.DGPSessionBase import DMMAlreadyRunningException, check_response
 from lib.DGPSessionWrap import DgpSessionWrap
 from lib.discord import start_rich_presence
+from lib.error_message import error_message
 from lib.process_manager import ProcessIdManager, ProcessManager
 from lib.thread import threading_wrapper
 from lib.toast import ErrorWindow
@@ -55,7 +56,7 @@ class GameLauncher(CTk):
                 raise
             else:
                 self.iconify()
-                ErrorWindow(self, str(e), traceback.format_exc(), quit=True).create()
+                ErrorWindow(self, error_message(e), traceback.format_exc(), quit=True).create()
 
     def launch(self, id: str, kill: bool = False, force_non_uac: bool = False):
         path = DataPathConfig.SHORTCUT.joinpath(id).with_suffix(".json")
@@ -182,7 +183,7 @@ class LanchLauncher(CTk):
         except Exception as e:
             if not Env.DEVELOP:
                 self.iconify()
-                ErrorWindow(self, str(e), traceback.format_exc(), quit=True).create()
+                ErrorWindow(self, error_message(e), traceback.format_exc(), quit=True).create()
             raise
 
     def launch(self, id: str):
