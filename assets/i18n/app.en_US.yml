@@ -215,7 +215,6 @@ en_US:
     export_error: Export failed.
     import_error: Import failed.
 
-    admin_error: Administrator privileges required.
 
   component:
     required: This field is required.

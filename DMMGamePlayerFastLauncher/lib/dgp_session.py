@@ -3,7 +3,6 @@ import hashlib
 import logging
 import random
 from pathlib import Path
-from typing import Optional
 from urllib.parse import parse_qsl
 
 import requests
@@ -102,7 +101,7 @@ class DgpSession:
     actauth: dict[str, str]
     session: requests.Session
 
-    def __init__(self, actauth: Optional[dict[str, str]] = None):
+    def __init__(self, actauth: dict[str, str] | None = None):
         self.actauth = actauth or {}
         self.session = requests.Session()
         self.session.cookies = requests.cookies.RequestsCookieJar()

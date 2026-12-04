@@ -210,7 +210,6 @@ ja_JP:
     export_error: エクスポートに失敗しました。
     import_error: インポートに失敗しました。
 
-    admin_error: 管理者権限が必要です。
 
   component:
     required: 入力必須項目です。
