@@ -71,7 +71,10 @@ class GameLauncher(CTk):
         except DgpLoginRequiredError as e:
             match account:
                 case FileAccount():
-                    session = account.login()
+                    browser_config = account.browser_config()
+                    if browser_config is None:
+                        raise
+                    session = account.login(browser_config)
                 case DmmAccount():
                     raise DmmLoginRequiredError() from e
             response = check_response(session.lunch(data.product_id.get(), game["gameType"]).json())

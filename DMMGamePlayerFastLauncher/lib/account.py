@@ -1,10 +1,9 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
-from tkinter import StringVar
 from typing import Optional
 
-from lib.browser import Browser, browser_login
+from lib.browser import browser_login
 from lib.DGPSessionWrap import DgpSessionWrap
 from lib.transaction import Transaction
 from models.shortcut_data import BrowserConfigData
@@ -48,10 +47,7 @@ class DmmAccount(Account):
 
 @dataclass(frozen=True)
 class FileAccount(Account):
-    """An account imported into the launcher. It logs in with a browser profile of its own."""
-
-    # Used for accounts imported without a browser. Edge is installed on every supported Windows.
-    DEFAULT_BROWSER = Browser.EDGE
+    """An account imported into the launcher."""
 
     name: str
 
@@ -68,21 +64,20 @@ class FileAccount(Account):
             raise AccountNotFoundError(self.name)
         return DgpSessionWrap.read_cookies(self.token_path)
 
-    def browser_config(self) -> BrowserConfigData:
-        if self.browser_config_path.exists():
-            return BrowserConfigData.from_path(self.browser_config_path)
-        return BrowserConfigData(browser=StringVar(value=self.DEFAULT_BROWSER.value))
+    def browser_config(self) -> Optional[BrowserConfigData]:
+        """The browser profile the account logs in with. Accounts imported without "auto refresh" have none."""
+        if not self.browser_config_path.exists():
+            return None
+        return BrowserConfigData.from_path(self.browser_config_path)
 
-    def login(self) -> DgpSessionWrap:
+    def login(self, browser_config: BrowserConfigData) -> DgpSessionWrap:
         """Let the user log in with the browser, and store the new access token."""
-        browser_config = self.browser_config()
         session = DgpSessionWrap()
         browser_login(session, browser_config.driver())
         self.save(session, browser_config)
         return session
 
     def save(self, session: DgpSessionWrap, browser_config: Optional[BrowserConfigData] = None) -> None:
-        """Store the token, and the browser profile to log in with next time."""
         with Transaction() as tx:
             tx.track(self.token_path, self.browser_config_path)
             session.write_bytes(str(self.token_path))
