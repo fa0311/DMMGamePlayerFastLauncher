@@ -6,6 +6,7 @@ import random
 from pathlib import Path
 from urllib.parse import parse_qsl
 
+import i18n
 import requests
 import requests.cookies
 from static.dgp_version import DGP5_ELECTRON_VERSION, DGP5_VERSION
@@ -35,9 +36,17 @@ class DgpSessionUtils:
 
 
 class DgpApiError(Exception):
+    # result_code values the user can resolve (names from API_ERROR_CODE of the official client)
+    HINTS = {
+        203: "app.lib.login_required",  # LOGIN_REQUIRED
+        307: "app.lib.device_auth_required",  # DEVICE_CHECK_FAILURE
+    }
+
     def __init__(self, response: dict):
         self.result_code = response["result_code"]
-        super().__init__(f"{response.get('error')} (result_code: {self.result_code})")
+        message = f"{response.get('error')} (result_code: {self.result_code})"
+        hint = self.HINTS.get(self.result_code)
+        super().__init__(f"{i18n.t(hint)}\n{message}" if hint else message)
 
 
 def check_response(response: dict) -> dict:

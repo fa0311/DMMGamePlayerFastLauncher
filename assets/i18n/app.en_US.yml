@@ -219,7 +219,6 @@ en_US:
 
     admin_error: Administrator privileges required.
     game_not_installed: "%{product_id} is not installed in DMMGamePlayer."
-    login_required: Your login has expired. Log in again with DMMGamePlayer, or import the account again. %{error}
 
   component:
     required: This field is required.
@@ -239,6 +238,8 @@ en_US:
   lib:
     dmm_already_running: DMMGamePlayer is already running, so it could not be launched.
     admin_run_error: Failed to run as administrator. Please select "Yes" in the User Account Control dialog. (code %{code})
+    login_required: Your login has expired. Log in again with DMMGamePlayer, or import the account again.
+    device_auth_required: This device is not authenticated. Authenticate it in "Register Device" under "Account".
 
   utils:
     file_exists: That file already exists.

@@ -90,9 +90,6 @@ class GameLauncher(CTk):
 
         response = session.lunch(data.product_id.get(), game["gameType"]).json()
 
-        # 203: the access token is no longer valid
-        if response["result_code"] == 203:
-            raise Exception(i18n.t("app.launch.login_required", error=response["error"] or ""))
         check_response(response)
 
         if response["data"].get("drm_auth_token") is not None:

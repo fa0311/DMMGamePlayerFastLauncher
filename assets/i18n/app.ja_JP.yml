@@ -214,7 +214,6 @@ ja_JP:
 
     admin_error: 管理者権限が必要です。
     game_not_installed: "%{product_id} が DMMGamePlayer にインストールされていません。"
-    login_required: ログインの有効期限が切れています。DMMGamePlayer でログインし直すか、アカウントをインポートし直してください。%{error}
 
   component:
     required: 入力必須項目です。
@@ -234,6 +233,8 @@ ja_JP:
   lib:
     dmm_already_running: DMMGamePlayer が実行中のため、起動できませんでした。
     admin_run_error: 管理者権限での起動に失敗しました。ユーザーアカウント制御で「はい」を選択してください。(コード %{code})
+    login_required: ログインの有効期限が切れています。DMMGamePlayer でログインし直すか、アカウントをインポートし直してください。
+    device_auth_required: このデバイスは認証されていません。「アカウント」の「デバイスの登録」で認証してください。
 
   utils:
     file_exists: そのファイルは既に存在します。

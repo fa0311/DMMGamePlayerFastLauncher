@@ -1,6 +1,6 @@
 import unittest
 
-from lib.DGPSessionBase import DgpSessionBase
+from lib.DGPSessionBase import DgpApiError, DgpSessionBase, check_response
 from static.dgp_version import DGP5_ELECTRON_VERSION, DGP5_VERSION
 
 
@@ -9,6 +9,18 @@ class TestHeaders(unittest.TestCase):
         headers = DgpSessionBase().get_headers()
         self.assertEqual(headers["Client-Version"], DGP5_VERSION)
         self.assertEqual(headers["User-Agent"], f"DMMGamePlayer5-Win/{DGP5_VERSION} Electron/{DGP5_ELECTRON_VERSION}")
+
+
+class TestCheckResponse(unittest.TestCase):
+    def test_success(self):
+        response = {"result_code": 100, "data": {}, "error": None}
+        self.assertIs(check_response(response), response)
+
+    def test_error_without_message(self):
+        with self.assertRaises(DgpApiError) as e:
+            check_response({"result_code": 203, "data": None, "error": None})
+        self.assertEqual(e.exception.result_code, 203)
+        self.assertIn("(result_code: 203)", str(e.exception))
 
 
 if __name__ == "__main__":

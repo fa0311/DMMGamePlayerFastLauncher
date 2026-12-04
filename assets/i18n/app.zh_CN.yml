@@ -217,7 +217,6 @@ zh_CN:
 
     admin_error: 需要管理员权限。
     game_not_installed: "%{product_id} 未安装在 DMMGamePlayer 中。"
-    login_required: 登录已过期。请在 DMMGamePlayer 中重新登录，或重新导入账户。%{error}
 
   component:
     required: 此字段为必填项目。
@@ -237,6 +236,8 @@ zh_CN:
   lib:
     dmm_already_running: DMMGamePlayer 已经在运行，因此无法启动。
     admin_run_error: 以管理员身份启动失败。请在用户账户控制对话框中选择“是”。(代码 %{code})
+    login_required: 登录已过期。请在 DMMGamePlayer 中重新登录，或重新导入账户。
+    device_auth_required: 此设备尚未认证。请在“账户”的“注册设备”中进行认证。
 
   utils:
     file_exists: 该文件已经存在。
