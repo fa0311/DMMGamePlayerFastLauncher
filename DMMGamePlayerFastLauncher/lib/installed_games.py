@@ -38,8 +38,16 @@ class InstalledGames:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(json.dumps(config, indent=4), encoding="utf-8")
 
+    def games(self) -> list[dict]:
+        """The entries of the installed games."""
+        return self.config()["contents"]
+
+    def game(self, product_id: str) -> dict:
+        """The entry of an installed game."""
+        return self.find_game(self.config(), product_id)
+
     def is_installed(self, product_id: str) -> bool:
-        return any(game["productId"] == product_id for game in self.config()["contents"])
+        return any(game["productId"] == product_id for game in self.games())
 
     def add_game(self, game: dict) -> None:
         """Add the entry of a game that has been installed."""
@@ -49,9 +57,14 @@ class InstalledGames:
         config["contents"].append(game)
         self.write_config(config)
 
+    def set_version(self, product_id: str, version: str) -> None:
+        """Record the version an installed game has been updated to."""
+        config = self.config()
+        self.find_game(config, product_id)["detail"]["version"] = version
+        self.write_config(config)
+
     @staticmethod
     def find_game(config: dict, product_id: str) -> dict:
-        """The entry of an installed game in the content of the file."""
         for game in config["contents"]:
             if game["productId"] == product_id:
                 return game

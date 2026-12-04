@@ -179,16 +179,14 @@ def install(
 def update(context: typer.Context, product_id: str = PRODUCT_ID):
     """Update an installed game to the latest version."""
     launcher: Launcher = context.obj
-    config = launcher.installed.config()
-    game = InstalledGames.find_game(config, product_id)
+    game = launcher.installed.game(product_id)
     latest = GameInstall.fetch(launcher.session(game["gameType"] in ADULT_GAME_TYPES), product_id, game["gameType"])
     if game["detail"]["version"] == latest.version:
         return
     progress = UpdateProgress()
     with ProgressBar(progress):
         latest.files().update(Path(game["detail"]["path"]), progress=progress)
-    game["detail"]["version"] = latest.version
-    launcher.installed.write_config(config)
+    launcher.installed.set_version(product_id, latest.version)
 
 
 @app.command()
@@ -199,8 +197,7 @@ def launch(
 ):
     """Launch an installed game with Wine."""
     launcher: Launcher = context.obj
-    config = launcher.installed.config()
-    game = InstalledGames.find_game(config, product_id)
+    game = launcher.installed.game(product_id)
     session = launcher.session(game["gameType"] in ADULT_GAME_TYPES)
     response = check_response(session.launch(product_id, game["gameType"]).json())["data"]
     directory = Path(game["detail"]["path"])
@@ -209,8 +206,7 @@ def launch(
         progress = UpdateProgress()
         with ProgressBar(progress):
             GameFiles.fetch(session, response["sign"], response["file_list_url"]).update(directory, progress=progress)
-        game["detail"]["version"] = response["latest_version"]
-        launcher.installed.write_config(config)
+        launcher.installed.set_version(product_id, response["latest_version"])
 
     os.chdir(directory)
     os.execvp("wine", ["wine", response["exec_file_name"], *shlex.split(response["execute_args"])])
@@ -220,7 +216,7 @@ def launch(
 def list_games(context: typer.Context):
     """Print the product IDs of the installed games."""
     launcher: Launcher = context.obj
-    for game in launcher.installed.config()["contents"]:
+    for game in launcher.installed.games():
         typer.echo(game["productId"])
 
 

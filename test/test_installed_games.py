@@ -23,15 +23,25 @@ class TestInstalledGames(unittest.TestCase):
         self.games.write_config(config)
         self.assertEqual(self.games.config(), config)
 
-    def test_find_game(self):
+    def test_game(self):
         game = {"productId": "a", "gameType": "GCL"}
-        config = {"contents": [{"productId": "b", "gameType": "GCL"}, game]}
-        self.assertIs(InstalledGames.find_game(config, "a"), game)
+        self.games.write_config({"contents": [{"productId": "b", "gameType": "GCL"}, game]})
+        self.assertEqual(self.games.game("a"), game)
+        self.assertEqual([x["productId"] for x in self.games.games()], ["b", "a"])
 
     def test_game_not_installed(self):
         with self.assertRaises(DgpGameNotInstalledError) as e:
-            InstalledGames.find_game({"contents": []}, "a")
+            self.games.game("a")
         self.assertEqual(e.exception.product_id, "a")
+
+    def test_set_version_keeps_the_rest(self):
+        self.games.write_config({"contents": [{"productId": "a", "detail": {"version": "1"}}, {"productId": "b", "detail": {"version": "1"}}], "other": 1})
+        self.games.set_version("a", "2")
+        self.assertEqual(self.games.config(), {"contents": [{"productId": "a", "detail": {"version": "2"}}, {"productId": "b", "detail": {"version": "1"}}], "other": 1})
+
+    def test_set_version_not_installed(self):
+        with self.assertRaises(DgpGameNotInstalledError):
+            self.games.set_version("a", "2")
 
     def test_add_game_creates_the_config(self):
         self.games.add_game({"productId": "a", "gameType": "GCL"})

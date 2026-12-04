@@ -19,9 +19,9 @@ class ShortcutData(VariableBase):
     rich_presence_image: BooleanVar = field(default_factory=lambda: BooleanVar(value=True))
     external_tool_path: PathVar = field(default_factory=lambda: PathVar())
 
-    def game_info(self, dgp_config: dict) -> GameInfo:
+    def game_info(self, games: InstalledGames) -> GameInfo:
         """Ask DMM about the game of the shortcut. The account logs in again if its access token has expired."""
-        game = InstalledGames.find_game(dgp_config, self.product_id.get())
+        game = games.game(self.product_id.get())
         account = Account.from_name(self.account_path.get())
         _, response = account.launch_game(self.product_id.get(), game["gameType"])
         return GameInfo.from_response(game, response)

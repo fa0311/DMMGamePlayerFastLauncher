@@ -21,7 +21,6 @@ from component.tab_menu import TabMenuComponent
 from component.var import PathVar
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkScrollableFrame, CTkTextbox, CTkToplevel
 from lib.account import Account
-from lib.dgp_player import DgpPlayer
 from lib.dgp_session import DgpAgreementRequiredError, DgpSession, check_response
 from lib.game_files import GameFile, GameFiles, UpdateProgress
 from lib.game_install import GameInstall
@@ -40,8 +39,7 @@ from utils.utils import children_destroy
 class InstalledGame:
     """A game DMM GAMES PLAYER has installed, along with what the launch API says about its latest version."""
 
-    dgp_player: DgpPlayer
-    dgp_config: dict
+    games: InstalledGames
     game: dict
     session: DgpSession
     launch: dict
@@ -50,11 +48,10 @@ class InstalledGame:
     def fetch(cls, product_id: str, account_name: str) -> InstalledGame:
         if product_id == "":
             raise InputError(i18n.t("app.shortcut.product_id_not_entered"))
-        dgp_player = AppConfig.DATA.dgp_player()
-        dgp_config = dgp_player.games.config()
-        game = InstalledGames.find_game(dgp_config, product_id)
+        games = AppConfig.DATA.dgp_player().games
+        game = games.game(product_id)
         session, response = Account.from_name(account_name).launch_game(product_id, game["gameType"])
-        return cls(dgp_player, dgp_config, game, session, response["data"])
+        return cls(games, game, session, response["data"])
 
     def is_latest(self) -> bool:
         return self.game["detail"]["version"] == self.launch["latest_version"]
@@ -68,8 +65,7 @@ class InstalledGame:
             downloaded = files.update(Path(self.game["detail"]["path"]), verify=verify, progress=progress)
         finally:
             box.destroy()
-        self.game["detail"]["version"] = self.launch["latest_version"]
-        self.dgp_player.games.write_config(self.dgp_config)
+        self.games.set_version(self.game["productId"], self.launch["latest_version"])
         return downloaded
 
 
@@ -111,7 +107,7 @@ class GameUpdateTab(CTkScrollableFrame):
         self.account_path = StringVar(value=Constant.ALWAYS_EXTRACT_FROM_DMM)
 
     def create(self):
-        product_ids = [x["productId"] for x in AppConfig.DATA.dgp_player().games.config()["contents"]]
+        product_ids = [x["productId"] for x in AppConfig.DATA.dgp_player().games.games()]
         accounts = [(x.stem, x.stem) for x in DataPathConfig.ACCOUNT.iterdir() if x.suffix == ".bytes"]
         accounts.insert(0, (Constant.ALWAYS_EXTRACT_FROM_DMM, i18n.t("app.shortcut.always_extract_from_dmm")))
 

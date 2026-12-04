@@ -94,7 +94,7 @@ python tools\dgp_version.py
 | `lib/game_files.py` | `GameFiles`：ゲームの最新版のファイル一覧と、その検査・ダウンロード。検査済みのファイルは更新日時を一覧の値に揃えておき、次回はサイズと更新日時が同じなら中身を読まない。`verify=True` は全ファイルを読む |
 | `lib/game_install.py` | `GameInstall`：マイゲームのゲームを、install API の応答をもとに DMM GAMES PLAYER と同じ順（外部モジュール→専用インストーラー→ファイル）・同じ場所・同じ記録（`dmmgame.cnf`）でインストールする |
 | `lib/game_store.py` | `StoreGame`：ストアの無料ゲームの検索とマイゲームへの追加。`GameAgreement`：ゲームの利用規約の取得と同意 |
-| `lib/installed_games.py` | `InstalledGames`：インストール済みのゲームの一覧 `dmmgame.cnf` の読み書き。DMM GAMES PLAYER と同じ形式で、`cli.py` も同じ形式で持つ |
+| `lib/installed_games.py` | `InstalledGames`：インストール済みのゲームの一覧 `dmmgame.cnf` の読み書き（`game`・`add_game`・`set_version`）。DMM GAMES PLAYER と同じ形式で、`cli.py` も同じ形式で持つ |
 | `lib/dgp_player.py` | `DgpPlayer`：この PC にインストールされている DMM GAMES PLAYER（`dmmgame.cnf` の場所、トークンの保存、起動中かどうか） |
 | `lib/account.py` | `Account`：アクセストークンの置き場所。`DmmAccount`（DMM GAMES PLAYER のログインを使う）と `FileAccount`（ランチャーに取り込んだもの） |
 | `lib/browser.py` | `Browser` と `BrowserLogin`：ブラウザでログインしてトークンを得る |

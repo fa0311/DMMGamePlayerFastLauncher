@@ -14,7 +14,6 @@ from lib.dgp_session import DgpSession
 from lib.error_message import error_message
 from lib.game_files import GameFiles, UpdateProgress
 from lib.game_run import GameRun
-from lib.installed_games import InstalledGames
 from lib.process_manager import ProcessManager
 from lib.thread import threading_wrapper
 from lib.toast import ErrorWindow
@@ -60,8 +59,7 @@ class GameLauncher(CTk):
         data = ShortcutData.from_path(path)
 
         dgp_player = AppConfig.DATA.dgp_player()
-        dgp_config = dgp_player.games.config()
-        game = InstalledGames.find_game(dgp_config, data.product_id.get())
+        game = dgp_player.games.game(data.product_id.get())
         account = Account.from_name(data.account_path.get())
         session, response = account.launch_game(data.product_id.get(), game["gameType"])
         launch = response["data"]
@@ -72,8 +70,7 @@ class GameLauncher(CTk):
         directory = Path(game["detail"]["path"])
         if data.auto_update.get() and launch["latest_version"] != game["detail"]["version"]:
             self.update_game(session, launch, directory)
-            game["detail"]["version"] = launch["latest_version"]
-            dgp_player.games.write_config(dgp_config)
+            dgp_player.games.set_version(data.product_id.get(), launch["latest_version"])
 
         run = GameRun(
             data=data,
