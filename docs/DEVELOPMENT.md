@@ -23,7 +23,16 @@ $env:PYTHONPATH = "DMMGamePlayerFastLauncher"
 python -m unittest discover -s test -v
 ```
 
-Pull Request では GitHub Actions が同じテストを `windows-latest` で実行します。`test_schtasks.py` はタスクスケジューラにタスクを登録するため、管理者権限が必要です。
+Pull Request では GitHub Actions が同じテストを `windows-latest` で実行します。`test_schtasks.py` はタスクスケジューラにタスクを登録するため、管理者権限が必要です。Windows でしか動かないテストは、ほかの OS では skip されます。
+
+lint と翻訳キーのチェックも Pull Request で実行されます。手元では次のとおりです。
+
+```ps1
+pip install -r requirements.dev.txt
+ruff check .
+ruff format --check .
+python tools\i18n.py
+```
 
 ## ビルド
 
@@ -85,6 +94,7 @@ python tools\dgp_version.py
 | `lib/dgp_player.py` | `DgpPlayer`：この PC にインストールされている DMM GAMES PLAYER（`dmmgame.cnf`、トークンの保存、起動中かどうか） |
 | `lib/account.py` | `Account`：アクセストークンの置き場所。`DmmAccount`（DMM GAMES PLAYER のログインを使う）と `FileAccount`（ランチャーに取り込んだもの） |
 | `lib/browser.py` | `Browser` と `BrowserLogin`：ブラウザでログインしてトークンを得る |
+| `lib/game_run.py` | `GameRun`：ゲーム 1 回分の実行。通常の起動、管理者としての起動、起動してすぐ止める、の 3 通り |
 | `lib/transaction.py` | `Transaction`：途中で失敗したら、それまでのファイルの変更を元に戻す |
 | `lib/error_message.py` | 例外から、利用者に見せる文言を選ぶ |
 | `lib/process_manager.py` | プロセスの起動、UAC での昇格、タスクスケジューラ、ショートカットファイルの作成 |
@@ -102,6 +112,8 @@ python tools\dgp_version.py
   def _(error: DgpLoginRequiredError) -> str:
       return i18n.t("app.lib.login_required") + "\n" + str(error)
   ```
+
+  タブでの入力や選択が使えないときは `InputError`（`lib/toast.py`）に翻訳済みの文言を渡します。こちらはトーストに出るだけで、ログにトレースバックは残りません。
 
   API の `result_code` に対応する例外は、`DgpApiError` のサブクラスに `RESULT_CODE` を書けば `DgpApiError.from_response` が選びます。
 - **ファイルを書き換える保存処理は `Transaction` で囲む。** 書き換える前に `tx.track(path)` を呼んでおくと、ブロックの途中で例外が出たときに元の内容へ戻ります。

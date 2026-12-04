@@ -6,11 +6,10 @@ from collections.abc import Callable
 from pathlib import Path
 
 import customtkinter as ctk
-import i18n
 from component.component import CTkProgressWindow
 from customtkinter import CTk
-from lib.account import Account, FileAccount
-from lib.dgp_player import DgpPlayer, DMMAlreadyRunningException
+from lib.account import Account, AccountTokenEmptyError, FileAccount
+from lib.dgp_player import DgpPlayer, DgpTokenNotFoundError, DMMAlreadyRunningException
 from lib.dgp_session import DgpSession
 from lib.error_message import error_message
 from lib.game_run import GameRun
@@ -143,7 +142,7 @@ class LanchLauncher(CTk):
 
         session = account.session()
         if session.get_access_token() is None:
-            raise Exception(i18n.t("app.launch.export_error"))
+            raise AccountTokenEmptyError(account.name)
         dgp_player.write_token(session.actauth)
 
         dmm_args = data.dgp_args.get().split()
@@ -155,6 +154,6 @@ class LanchLauncher(CTk):
 
         session = DgpSession(dgp_player.token())
         if session.get_access_token() is None:
-            raise Exception(i18n.t("app.launch.import_error"))
+            raise DgpTokenNotFoundError()
         account.save(session)
         dgp_player.write_token(before_token)

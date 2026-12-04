@@ -17,6 +17,11 @@ class DMMAlreadyRunningException(Exception):
         super().__init__("DMM GAMES PLAYER is running")
 
 
+class DgpTokenNotFoundError(Exception):
+    def __init__(self):
+        super().__init__("DMM GAMES PLAYER holds no access token")
+
+
 class DgpConfigNotFoundError(FileNotFoundError):
     """dmmgame.cnf, which DMM GAMES PLAYER creates once a game is installed, does not exist."""
 
