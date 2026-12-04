@@ -10,6 +10,7 @@ import i18n
 from component.component import (
     ButtonComponent,
     CheckBoxComponent,
+    ConfirmWindow,
     CTkProgressWindow,
     DirectoryPathComponent,
     EntryComponent,
@@ -21,10 +22,10 @@ from component.tab_menu import TabMenuComponent
 from component.var import PathVar
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkScrollableFrame, CTkTextbox, CTkToplevel
 from lib.account import Account
-from lib.dgp_session import DgpAgreementRequiredError, DgpSession, check_response
+from lib.dgp_session import DgpAgreementRequiredError, DgpSession
 from lib.game_files import GameFile, GameFiles, UpdateProgress
-from lib.game_install import GameInstall
-from lib.game_store import GameAgreement, StoreGame
+from lib.game_install import GameInstall, GameUninstall
+from lib.game_store import GameAgreement, MyGame, StoreGame
 from lib.installed_games import DgpGameAlreadyInstalledError, InstalledGames
 from lib.process_manager import WindowsProgramRunner
 from lib.thread import threading_wrapper
@@ -81,6 +82,8 @@ class GameTab(CTkFrame):
         self.tab.add(text=i18n.t("app.tab.game_add"), callback=self.add_callback)
         self.tab.add(text=i18n.t("app.tab.game_install"), callback=self.install_callback)
         self.tab.add(text=i18n.t("app.tab.game_update"), callback=self.update_callback)
+        self.tab.add(text=i18n.t("app.tab.game_uninstall"), callback=self.uninstall_callback)
+        self.tab.add(text=i18n.t("app.tab.game_remove"), callback=self.remove_callback)
         return self
 
     def update_callback(self, master: CTkBaseClass):
@@ -91,6 +94,12 @@ class GameTab(CTkFrame):
 
     def add_callback(self, master: CTkBaseClass):
         GameAddTab(master).create().pack(expand=True, fill=ctk.BOTH)
+
+    def uninstall_callback(self, master: CTkBaseClass):
+        GameUninstallTab(master).create().pack(expand=True, fill=ctk.BOTH)
+
+    def remove_callback(self, master: CTkBaseClass):
+        GameRemoveTab(master).create().pack(expand=True, fill=ctk.BOTH)
 
 
 class GameUpdateTab(CTkScrollableFrame):
@@ -148,7 +157,7 @@ class GameInstallTab(CTkScrollableFrame):
 
     toast: ToastController
     account_path: StringVar
-    games: list[dict]
+    games: list[MyGame]
     product_id: StringVar
     directory: PathVar
 
@@ -162,7 +171,7 @@ class GameInstallTab(CTkScrollableFrame):
 
     def create(self):
         accounts = Account.names()
-        games = [(x["product_id"], x["title"]) for x in self.games]
+        games = [(x.product_id, x.title) for x in self.games]
 
         CTkLabel(self, text=i18n.t("app.game.install_detail"), justify=ctk.LEFT).pack(anchor=ctk.W)
         text = i18n.t("app.shortcut.account_path")
@@ -180,9 +189,7 @@ class GameInstallTab(CTkScrollableFrame):
     @error_toast
     def select_callback(self, value: str):
         """List the games of the account that are installed on a PC, as opposed to the ones played in a browser."""
-        session = Account(self.account_path.get()).valid_session()
-        games = check_response(session.my_games().json())["data"]
-        self.games = [x for x in games if x["is_game_requires_install"]]
+        self.games = MyGame.fetch(Account(self.account_path.get()).valid_session())
         self.product_id.set("")
         children_destroy(self)
         self.create()
@@ -194,24 +201,24 @@ class GameInstallTab(CTkScrollableFrame):
             raise InputError(i18n.t("app.game.install_game_not_selected"))
         if self.directory.get() == "":
             raise InputError(i18n.t("app.game.install_directory_not_entered"))
-        game = next(x for x in self.games if x["product_id"] == self.product_id.get())
+        game = next(x for x in self.games if x.product_id == self.product_id.get())
         base = self.directory.get_path()
 
         dgp_player = AppConfig.DATA.dgp_player()
         if dgp_player.is_running():
             # It keeps dmmgame.cnf in memory and would write it back without the game
             raise InputError(i18n.t("app.game.install_dmm_running"))
-        if dgp_player.games.is_installed(game["product_id"]):
-            raise DgpGameAlreadyInstalledError(game["product_id"])
+        if dgp_player.games.is_installed(game.product_id):
+            raise DgpGameAlreadyInstalledError(game.product_id)
 
         session = Account(self.account_path.get()).valid_session()
         try:
-            install = GameInstall.fetch(session, game["product_id"], game["type"])
+            install = GameInstall.fetch(session, game.product_id, game.game_type)
         except DgpAgreementRequiredError:
-            if not AgreementWindow(self, GameAgreement.fetch(session, game["product_id"])).create().ask():
+            if not AgreementWindow(self, GameAgreement.fetch(session, game.product_id)).create().ask():
                 raise InputError(i18n.t("app.game.install_agreement_declined")) from None
-            GameAgreement.confirm(session, game["product_id"], game["type"])
-            install = GameInstall.fetch(session, game["product_id"], game["type"])
+            GameAgreement.confirm(session, game.product_id, game.game_type)
+            install = GameInstall.fetch(session, game.product_id, game.game_type)
         progress = UpdateProgress()
         box = CTkProgressWindow(self, progress).create()
         try:
@@ -318,3 +325,110 @@ class GameAddTab(CTkScrollableFrame):
         game = next(x for x in self.games if x.product_id == self.product_id.get())
         game.add_to_my_games(Account(self.account_path.get()).valid_session())
         self.toast.info(i18n.t("app.game.add_success"))
+
+
+class GameUninstallTab(CTkScrollableFrame):
+    """Uninstalls a game the way DMM GAMES PLAYER does."""
+
+    toast: ToastController
+    product_id: StringVar
+    account_path: StringVar
+
+    def __init__(self, master: CTkBaseClass):
+        super().__init__(master, fg_color="transparent")
+        self.toast = ToastController(self)
+        self.product_id = StringVar()
+        self.account_path = StringVar()
+
+    def create(self):
+        product_ids = [x["productId"] for x in AppConfig.DATA.dgp_player().games.games()]
+
+        CTkLabel(self, text=i18n.t("app.game.uninstall_detail"), justify=ctk.LEFT).pack(anchor=ctk.W)
+        text = i18n.t("app.shortcut.product_id")
+        OptionMenuComponent(self, text=text, tooltip=i18n.t("app.shortcut.product_id_tooltip"), values=product_ids, variable=self.product_id).create()
+        text = i18n.t("app.shortcut.account_path")
+        OptionMenuComponent(self, text=text, tooltip=i18n.t("app.game.uninstall_account_path_tooltip"), values=Account.names(), variable=self.account_path).create()
+
+        PaddingComponent(self, height=5).create()
+        ButtonComponent(self, text=i18n.t("app.game.uninstall"), command=self.confirm_callback).create()
+        return self
+
+    @error_toast
+    def confirm_callback(self):
+        if self.product_id.get() == "":
+            raise InputError(i18n.t("app.shortcut.product_id_not_entered"))
+        if self.account_path.get() == "":
+            raise InputError(i18n.t("app.shortcut.account_path_not_entered"))
+        ConfirmWindow(self, command=self.uninstall_callback, text=i18n.t("app.game.uninstall_confirm")).create()
+
+    @threading_wrapper
+    @error_toast
+    def uninstall_callback(self):
+        dgp_player = AppConfig.DATA.dgp_player()
+        if dgp_player.is_running():
+            # It keeps dmmgame.cnf in memory and would write it back with the game
+            raise InputError(i18n.t("app.game.uninstall_dmm_running"))
+        game = dgp_player.games.game(self.product_id.get())
+        session = Account(self.account_path.get()).valid_session()
+        GameUninstall.fetch(session, game["productId"], game["gameType"]).run(Path(game["detail"]["path"]), WindowsProgramRunner())
+        dgp_player.games.remove_game(game["productId"])
+        # The widgets are rebuilt by the thread of the window, not by this one
+        self.after(0, self.uninstalled_callback)
+
+    def uninstalled_callback(self):
+        """Show the games that are left."""
+        self.product_id.set("")
+        children_destroy(self)
+        self.create()
+        self.toast.info(i18n.t("app.game.uninstall_success"))
+
+
+class GameRemoveTab(CTkScrollableFrame):
+    """Removes a game from My Games."""
+
+    toast: ToastController
+    account_path: StringVar
+    games: list[MyGame]
+    product_id: StringVar
+
+    def __init__(self, master: CTkBaseClass):
+        super().__init__(master, fg_color="transparent")
+        self.toast = ToastController(self)
+        self.account_path = StringVar()
+        self.games = []
+        self.product_id = StringVar()
+
+    def create(self):
+        games = [(x.product_id, x.title) for x in self.games]
+
+        CTkLabel(self, text=i18n.t("app.game.remove_detail"), justify=ctk.LEFT).pack(anchor=ctk.W)
+        text = i18n.t("app.shortcut.account_path")
+        tooltip = i18n.t("app.game.install_account_path_tooltip")
+        OptionMenuComponent(self, text=text, tooltip=tooltip, values=Account.names(), variable=self.account_path, command=self.select_callback).create()
+
+        if games:
+            OptionMenuTupleComponent(self, text=i18n.t("app.game.install_game"), values=games, variable=self.product_id).create()
+            PaddingComponent(self, height=5).create()
+            ButtonComponent(self, text=i18n.t("app.game.remove"), command=self.remove_callback).create()
+        return self
+
+    @error_toast
+    def select_callback(self, value: str):
+        self.games = MyGame.fetch(Account(self.account_path.get()).valid_session())
+        self.product_id.set("")
+        children_destroy(self)
+        self.create()
+
+    @error_toast
+    def remove_callback(self):
+        if self.product_id.get() == "":
+            raise InputError(i18n.t("app.game.install_game_not_selected"))
+        game = next(x for x in self.games if x.product_id == self.product_id.get())
+        if AppConfig.DATA.dgp_player().games.is_installed(game.product_id):
+            raise InputError(i18n.t("app.game.remove_installed"))
+        game.remove(Account(self.account_path.get()).valid_session())
+        self.games.remove(game)
+        self.product_id.set("")
+        children_destroy(self)
+        self.create()
+        self.toast.info(i18n.t("app.game.remove_success"))

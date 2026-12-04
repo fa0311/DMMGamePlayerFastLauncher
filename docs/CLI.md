@@ -15,6 +15,8 @@ python DMMGamePlayerFastLauncher/cli.py --help
 | `add <product_id>` | ゲームをマイゲームに追加する |
 | `install <product_id>` | マイゲームのゲームをインストールする。`--directory`（既定は `~/games`）の中にゲームのフォルダーが作られる |
 | `update <product_id>` | インストール済みのゲームを最新版にする |
+| `uninstall <product_id>` | インストール済みのゲームをアンインストールする。ゲームのフォルダーを削除する。専用のアンインストーラーがあるゲームでは、それを Wine で実行する |
+| `remove <product_id>` | ゲームをマイゲームから削除する。`add` でもう一度追加できる |
 | `launch <product_id>` | 最新版でなければ更新してから、Wine で起動する。`--no-update` で更新しない |
 | `list` | インストール済みのゲームの product_id を表示する |
 
@@ -25,7 +27,7 @@ python DMMGamePlayerFastLauncher/cli.py install mementomori
 python DMMGamePlayerFastLauncher/cli.py launch mementomori
 ```
 
-- 成人向けのゲームは、`add` と `install` に `--game-type ACL` を付けます（既定は `GCL`）。
+- 成人向けのゲームは、`add`・`install`・`remove` に `--game-type ACL` を付けます（既定は `GCL`）。
 - 利用規約に未同意のゲームを `install` すると、規約を表示して同意するか尋ねます。`--agree` を付けると尋ねずに同意します。
 - ゲームが外部モジュールや専用インストーラー（多くは VC++ のランタイム）を持っていれば、`install` がそれを Wine で実行します。
 

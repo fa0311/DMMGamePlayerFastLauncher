@@ -13,7 +13,7 @@ import typer
 from lib.browser import Browser, BrowserLogin
 from lib.dgp_session import DgpAgreementRequiredError, DgpLoginRequiredError, DgpSession, check_response
 from lib.game_files import GameFiles, UpdatePhase, UpdateProgress
-from lib.game_install import GameInstall, ProgramRunner
+from lib.game_install import GameInstall, GameUninstall, ProgramRunner
 from lib.game_store import GameAgreement, StoreGame
 from lib.installed_games import DgpGameAlreadyInstalledError, InstalledGames
 from tqdm import tqdm
@@ -187,6 +187,23 @@ def update(context: typer.Context, product_id: str = PRODUCT_ID):
     with ProgressBar(progress):
         latest.files().update(Path(game["detail"]["path"]), progress=progress)
     launcher.installed.set_version(product_id, latest.version)
+
+
+@app.command()
+def uninstall(context: typer.Context, product_id: str = PRODUCT_ID):
+    """Uninstall an installed game: run its uninstaller with Wine, or delete its folder."""
+    launcher: Launcher = context.obj
+    game = launcher.installed.game(product_id)
+    session = launcher.session(game["gameType"] in ADULT_GAME_TYPES)
+    GameUninstall.fetch(session, product_id, game["gameType"]).run(Path(game["detail"]["path"]), WineProgramRunner())
+    launcher.installed.remove_game(product_id)
+
+
+@app.command()
+def remove(context: typer.Context, product_id: str = PRODUCT_ID, game_type: str = GAME_TYPE):
+    """Remove a game from My Games."""
+    launcher: Launcher = context.obj
+    check_response(launcher.session(game_type in ADULT_GAME_TYPES).remove_my_game(product_id, game_type).json())
 
 
 @app.command()

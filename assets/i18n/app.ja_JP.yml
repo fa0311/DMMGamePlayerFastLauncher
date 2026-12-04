@@ -23,6 +23,8 @@ ja_JP:
     device: デバイスの登録
     device_list: デバイスの一覧
     game_update: 更新
+    game_uninstall: アンインストール
+    game_remove: マイゲームから削除
     game_install: インストール
     game_add: マイゲームに追加
 
@@ -153,6 +155,22 @@ ja_JP:
     add_not_found: ゲームが見つかりませんでした。
     add: マイゲームに追加する
     add_success: マイゲームに追加しました。
+    uninstall_detail: |-
+      インストール済みのゲームを、DMMGamePlayer を使わずにアンインストールします。
+      ゲームのフォルダーを削除します。専用のアンインストーラーがあるゲームでは、それを実行します。
+
+    uninstall_account_path_tooltip: ゲームのアンインストール方法を取得するのに使うアカウントを選択してください。
+    uninstall: アンインストールする
+    uninstall_confirm: ゲームをアンインストールしますか？
+    uninstall_dmm_running: DMMGamePlayer が実行中のため、アンインストールできません。DMMGamePlayer を終了してからやり直してください。
+    uninstall_success: ゲームをアンインストールしました。
+    remove_detail: |-
+      マイゲームからゲームを削除します。
+      削除したゲームは、「マイゲームに追加」からもう一度追加できます。
+
+    remove: マイゲームから削除する
+    remove_installed: インストールされているゲームは削除できません。先に「アンインストール」からアンインストールしてください。
+    remove_success: マイゲームから削除しました。
 
   account:
     import_detail: |-

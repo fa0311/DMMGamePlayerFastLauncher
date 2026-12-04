@@ -96,6 +96,8 @@ class DgpSession:
     INSTALL_PKG = API_DGP.format("/v5/r2/install/pkg")
     MY_GAMES = API_DGP.format("/v5/mygames")
     MY_GAME_ADD = API_DGP.format("/v5/detail/mygame/add")
+    MY_GAME_REMOVE = API_DGP.format("/v5/mygame/remove")
+    UNINSTALL = API_DGP.format("/v5/uninstall")
     SEARCH = API_DGP.format("/v5/view/search")
     GAME_TYPE = API_DGP.format("/v5/gametype")
     AGREEMENT = API_DGP.format("/v5/agreement")
@@ -224,6 +226,16 @@ class DgpSession:
     def add_my_game(self, product_id: str, game_type: str) -> requests.Response:
         payload = {"product_id": product_id, "game_type": game_type, "game_os": self.LAUNCH_GAME_OS}
         return self.post_dgp(self.MY_GAME_ADD, json=payload)
+
+    def remove_my_game(self, product_id: str, game_type: str) -> requests.Response:
+        """Take the game out of My Games. DMM GAMES PLAYER lists it among the deleted games, from where it can be restored."""
+        game = {"product_id": product_id, "game_type": game_type, "game_os": self.LAUNCH_GAME_OS}
+        return self.post_dgp(self.MY_GAME_REMOVE, json={"my_games": [game]})
+
+    def uninstall(self, product_id: str, game_type: str) -> requests.Response:
+        """How the game is uninstalled: by its own uninstaller, or by deleting its folder."""
+        payload = {"product_id": product_id, "game_type": game_type, "game_os": self.LAUNCH_GAME_OS}
+        return self.post_device_dgp(self.UNINSTALL, json=payload)
 
     def verify_age(self) -> None:
         """Tell the API that the user is an adult, as DMM GAMES PLAYER does once its age check has been answered with yes."""

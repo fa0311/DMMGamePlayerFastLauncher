@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).parent.parent.joinpath("DMMGamePlayerFastLauncher")))
 
 from lib.dgp_session import DgpAgreementRequiredError, DgpApiError
-from lib.game_store import GameAgreement, StoreGame
+from lib.game_store import GameAgreement, MyGame, StoreGame
 
 
 class FakeResponse:
@@ -34,6 +34,13 @@ class FakeSession:
 
     def add_my_game(self, product_id: str, game_type: str) -> FakeResponse:
         self.requested.append(("add_my_game", product_id, game_type))
+        return FakeResponse({"result": True})
+
+    def my_games(self) -> FakeResponse:
+        return FakeResponse(self.games)
+
+    def remove_my_game(self, product_id: str, game_type: str) -> FakeResponse:
+        self.requested.append(("remove_my_game", product_id, game_type))
         return FakeResponse({"result": True})
 
     def agreement(self, product_id: str) -> FakeResponse:
@@ -70,6 +77,20 @@ class TestStoreGame(unittest.TestCase):
         session = FakeSession()
         StoreGame("client", "CLIENT", "free", "app-gameplayer.dmm.com", adult=False).add_to_my_games(session)
         self.assertEqual(session.requested, [("game_type", "client", "free", "app-gameplayer.dmm.com", False), ("add_my_game", "client", "GCL")])
+
+
+class TestMyGame(unittest.TestCase):
+    def test_fetch_leaves_out_browser_games(self):
+        games = [
+            {"product_id": "client", "title": "CLIENT", "type": "GCL", "is_game_requires_install": True},
+            {"product_id": "browser", "title": "BROWSER", "type": "GBROWSER", "is_game_requires_install": False},
+        ]
+        self.assertEqual(MyGame.fetch(FakeSession(games)), [MyGame("client", "CLIENT", "GCL")])
+
+    def test_remove(self):
+        session = FakeSession()
+        MyGame("client", "CLIENT", "GCL").remove(session)
+        self.assertEqual(session.requested, [("remove_my_game", "client", "GCL")])
 
 
 class TestGameAgreement(unittest.TestCase):

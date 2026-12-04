@@ -62,14 +62,28 @@ class TestInstalledGames(unittest.TestCase):
         self.assertTrue(self.games.is_installed("a"))
 
     def test_add_game_keeps_the_other_games(self):
+        game = entry("b")
+        game["detail"]["path"] = str(Path("other", "b"))
         self.games.write_config({"defaultInstallDir": "C:\\Games", "contents": [entry("a")]})
-        self.games.add_game(entry("b"))
-        self.assertEqual(self.games.config(), {"defaultInstallDir": "C:\\Games", "contents": [entry("a"), entry("b")]})
+        self.games.add_game(game)
+        self.assertEqual(self.games.config(), {"defaultInstallDir": "other", "contents": [entry("a"), game]})
+
+    def test_remove_game(self):
+        self.games.write_config({"defaultInstallDir": "C:\\Games", "contents": [entry("a"), entry("b")]})
+        self.games.remove_game("a")
+        self.assertEqual(self.games.config(), {"defaultInstallDir": "C:\\Games", "contents": [entry("b")]})
+
+    def test_remove_game_not_installed(self):
+        self.games.write_config({"contents": [entry("a", installed=False)]})
+        with self.assertRaises(DgpGameNotInstalledError):
+            self.games.remove_game("a")
 
     def test_add_game_replaces_the_entry_of_an_uninstalled_game(self):
         self.games.write_config({"defaultInstallDir": "C:\\Games", "contents": [entry("a", installed=False), entry("b")]})
-        self.games.add_game(entry("a", version="2"))
-        self.assertEqual(self.games.config(), {"defaultInstallDir": "C:\\Games", "contents": [entry("b"), entry("a", version="2")]})
+        game = entry("a", version="2")
+        game["detail"]["path"] = str(Path("games", "a"))
+        self.games.add_game(game)
+        self.assertEqual(self.games.config(), {"defaultInstallDir": "games", "contents": [entry("b"), game]})
 
     def test_add_game_already_installed(self):
         self.games.add_game(entry("a"))
