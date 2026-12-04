@@ -1,5 +1,4 @@
 import webbrowser
-from dataclasses import dataclass
 from pathlib import Path
 from tkinter import Frame, StringVar
 from typing import Optional
@@ -18,8 +17,6 @@ from component.component import (
 )
 from component.tab_menu import TabMenuComponent
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkOptionMenu, CTkScrollableFrame
-from lib.account import Account
-from lib.dgp_player import DgpPlayer
 from lib.process_manager import Schtasks, Shortcut
 from lib.toast import ToastController, error_toast
 from lib.transaction import Transaction
@@ -28,7 +25,7 @@ from models.shortcut_data import LauncherShortcutData, ShortcutData
 from static.config import DataPathConfig
 from static.constant import Constant
 from static.env import Env
-from utils.utils import children_destroy, file_create, get_default_locale
+from utils.utils import children_destroy, file_create
 
 # ===== Shortcut Sub Menu =====
 
@@ -62,31 +59,6 @@ class ShortcutTab(CTkFrame):
 
 
 # ===== Shortcut Body =====
-
-
-@dataclass(frozen=True)
-class GameInfo:
-    title: str
-    exec_path: Path
-    is_administrator: bool
-
-    @classmethod
-    def fetch(cls, data: ShortcutData, dgp_config: dict) -> "GameInfo":
-        game = DgpPlayer.find_game(dgp_config, data.product_id.get())
-        account = Account.from_name(data.account_path.get())
-        response = account.launch_game(data.product_id.get(), game["gameType"])[1]["data"]
-        return cls(
-            title=response["title"],
-            exec_path=Path(game["detail"]["path"]).joinpath(response["exec_file_name"]),
-            is_administrator=response["is_administrator"],
-        )
-
-    def shortcut_name(self, filename: str) -> str:
-        """The file name of the desktop shortcut: the title of the game if the system can display it."""
-        title = self.title.translate(str.maketrans("", "", r'/\:*?"<>|'))
-        if get_default_locale()[1] == "cp932" or title.isascii():
-            return title
-        return filename
 
 
 class ShortcutWriter:
@@ -197,7 +169,7 @@ class ShortcutCreate(CTkScrollableFrame):
         with Transaction() as tx:
             ShortcutWriter.write_settings(tx, filename, self.data)
             task = ShortcutWriter.register_task(tx, filename)
-            game = GameInfo.fetch(self.data, self.dgp_config)
+            game = self.data.game_info(self.dgp_config)
             ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=["/run", "/tn", task.name], target=Env.SCHTASKS)
         self.toast.info(i18n.t("app.shortcut.save_success"))
 
@@ -206,7 +178,7 @@ class ShortcutCreate(CTkScrollableFrame):
         filename = self.filename.get()
         with Transaction() as tx:
             ShortcutWriter.write_settings(tx, filename, self.data)
-            game = GameInfo.fetch(self.data, self.dgp_config)
+            game = self.data.game_info(self.dgp_config)
             ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=[filename])
         self.toast.info(i18n.t("app.shortcut.save_success"))
 
@@ -215,7 +187,7 @@ class ShortcutCreate(CTkScrollableFrame):
         filename = self.filename.get()
         with Transaction() as tx:
             ShortcutWriter.write_settings(tx, filename, self.data)
-            game = GameInfo.fetch(self.data, self.dgp_config)
+            game = self.data.game_info(self.dgp_config)
             if game.is_administrator:
                 raise Exception(i18n.t("app.shortcut.administrator_error"))
             ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=[filename])
@@ -292,7 +264,7 @@ class ShortcutEdit(CTkScrollableFrame):
         with Transaction() as tx:
             self.replace_settings(tx)
             task = ShortcutWriter.register_task(tx, filename)
-            game = GameInfo.fetch(self.data, self.dgp_config)
+            game = self.data.game_info(self.dgp_config)
             ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=["/run", "/tn", task.name], target=Env.SCHTASKS)
         self.select_saved()
         self.toast.info(i18n.t("app.shortcut.save_success"))
@@ -302,7 +274,7 @@ class ShortcutEdit(CTkScrollableFrame):
         filename = self.filename.get()
         with Transaction() as tx:
             self.replace_settings(tx)
-            game = GameInfo.fetch(self.data, self.dgp_config)
+            game = self.data.game_info(self.dgp_config)
             ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=[filename])
         self.select_saved()
         self.toast.info(i18n.t("app.shortcut.save_success"))
@@ -312,7 +284,7 @@ class ShortcutEdit(CTkScrollableFrame):
         filename = self.filename.get()
         with Transaction() as tx:
             self.replace_settings(tx)
-            game = GameInfo.fetch(self.data, self.dgp_config)
+            game = self.data.game_info(self.dgp_config)
             if game.is_administrator:
                 raise Exception(i18n.t("app.shortcut.administrator_error"))
             ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=[filename])

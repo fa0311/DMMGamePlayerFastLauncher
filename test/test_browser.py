@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from lib.browser import Browser, BrowserNotSelectedError, BrowserLogin
+from lib.browser import Browser, BrowserLogin, BrowserNotSelectedError
 
 
 class FakeDriver:

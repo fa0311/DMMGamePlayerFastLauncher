@@ -7,7 +7,7 @@ from unittest import mock
 from lib.account import Account, AccountNotFoundError, DmmAccount, DmmLoginRequiredError, FileAccount
 from lib.browser import Browser, BrowserLogin
 from lib.dgp_session import DgpLoginRequiredError
-from models.shortcut_data import BrowserConfigData
+from models.browser_config_data import BrowserConfigData
 from static.config import DataPathConfig
 
 

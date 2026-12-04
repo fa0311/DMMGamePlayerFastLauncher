@@ -11,8 +11,8 @@ from lib.browser import Browser, BrowserLogin
 from lib.dgp_session import DgpSession, check_response
 from lib.toast import ToastController, error_toast
 from lib.transaction import Transaction
+from models.browser_config_data import BrowserConfigData
 from models.setting_data import AppConfig
-from models.shortcut_data import BrowserConfigData
 from static.config import DataPathConfig
 from static.constant import Constant
 from utils.utils import children_destroy, file_create

@@ -7,8 +7,8 @@ from typing import Optional
 from lib.browser import BrowserLogin
 from lib.dgp_session import DgpLoginRequiredError, DgpSession, check_response
 from lib.transaction import Transaction
+from models.browser_config_data import BrowserConfigData
 from models.setting_data import AppConfig
-from models.shortcut_data import BrowserConfigData
 from static.config import DataPathConfig
 from static.constant import Constant
 from win32 import win32crypt
