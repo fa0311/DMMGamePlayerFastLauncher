@@ -7,42 +7,27 @@ pip install -r requirements.cli.txt
 python DMMGamePlayerFastLauncher/cli.py --help
 ```
 
-## ゲームを宣言する
+## コマンド
 
-インストールしておきたいゲームを YAML に書きます。
-
-```yaml
-directory: ~/games          # この中に、ゲームごとのフォルダーが作られます
-games:
-  - product_id: mementomori
-  - product_id: shinonex
-    agree_to_terms: true    # 利用規約を読み、同意していることの宣言
-  - product_id: some_adult_game
-    game_type: ACL          # 省略すると GCL。成人向けは ACL
-```
-
-`apply` が、この内容どおりの状態にします。何度実行しても同じ結果になります。
+| コマンド | 内容 |
+|---|---|
+| `search <キーワード>` | ストアの無料ゲームを検索し、product_id とタイトルを表示する。`--adult` で成人向けを検索する |
+| `add <product_id>` | ゲームをマイゲームに追加する |
+| `install <product_id>` | マイゲームのゲームをインストールする。`--directory`（既定は `~/games`）の中にゲームのフォルダーが作られる |
+| `update <product_id>` | インストール済みのゲームを最新版にする |
+| `launch <product_id>` | 最新版でなければ更新してから、Wine で起動する。`--no-update` で更新しない |
+| `list` | インストール済みのゲームの product_id を表示する |
 
 ```sh
-python DMMGamePlayerFastLauncher/cli.py apply games.yml
-```
-
-ゲームごとに、次のうち必要なことだけを行います。
-
-1. マイゲームに無ければ追加する。
-2. 利用規約に未同意なら、規約を表示して同意するか尋ねる。`agree_to_terms: true` と書いてあれば尋ねずに同意する。同意しなければそこで止まる。
-3. インストールされていなければインストールする。ゲームが外部モジュールや専用インストーラー（多くは VC++ のランタイム）を持っていれば、Wine で実行する。
-4. インストール済みで最新版でなければ更新する。
-
-YAML から消したゲームのアンインストールは行いません。
-
-## 起動する
-
-```sh
+python DMMGamePlayerFastLauncher/cli.py search メメントモリ
+python DMMGamePlayerFastLauncher/cli.py add mementomori
+python DMMGamePlayerFastLauncher/cli.py install mementomori
 python DMMGamePlayerFastLauncher/cli.py launch mementomori
 ```
 
-最新版でなければ更新してから、Wine で起動します。`list` はインストール済みの product_id を表示します。
+- 成人向けのゲームは、`add` と `install` に `--game-type ACL` を付けます（既定は `GCL`）。
+- 利用規約に未同意のゲームを `install` すると、規約を表示して同意するか尋ねます。`--agree` を付けると尋ねずに同意します。
+- ゲームが外部モジュールや専用インストーラー（多くは VC++ のランタイム）を持っていれば、`install` がそれを Wine で実行します。
 
 ## 保存されるもの
 
