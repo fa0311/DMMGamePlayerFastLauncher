@@ -9,6 +9,7 @@ zh_TW:
     home: 首頁
     shortcut: 快捷方式
     account: 帳戶
+    game: 遊戲
     setting: 設定
     other: 其他
     help: 幫助
@@ -89,13 +90,6 @@ zh_TW:
     file_not_selected: 未選擇檔案。
     save_success: 已成功保存。
     delete: 刪除
-    verify_files: 驗證遊戲檔案的完整性
-    verify_files_tooltip: |-
-      讀取遊戲的所有檔案，並重新下載缺少或損壞的檔案。
-      如果遊戲不是最新版本，則會更新到最新版本。
-      依遊戲的大小，可能需要一些時間。
-
-    verify_files_success: "遊戲檔案驗證完成。重新下載的檔案數: %{count}"
 
     account_edit_detail: 編輯快速啟動 DMMGamePlayer 的設置。
     dgp_args: DMMGamePlayer 引數
@@ -107,6 +101,16 @@ zh_TW:
       開啟有關 Unity 命令列參數的網站。
       如果您啟動的遊戲是使用 Unity 製作的，這可能會有所幫助。
     unity_command_line_args_link: https://docs.unity3d.com/cn/current/Manual/PlayerCommandLineArguments.html
+
+  game:
+    verify_files_detail: |-
+      讀取已安裝遊戲的所有檔案，並重新下載缺少或損壞的檔案。
+      如果遊戲不是最新版本，則會更新到最新版本。
+      依遊戲的大小，可能需要一些時間。
+
+    account_path_tooltip: 請選擇用於取得遊戲檔案的帳戶。
+    verify_files: 驗證遊戲檔案的完整性
+    verify_files_success: "遊戲檔案驗證完成。重新下載的檔案數: %{count}"
 
   account:
     import_detail: |-

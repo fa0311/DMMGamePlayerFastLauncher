@@ -9,6 +9,7 @@ ja_JP:
     home: ホーム
     shortcut: ショートカット
     account: アカウント
+    game: ゲーム
     setting: 設定
     other: その他
     help: ヘルプ
@@ -85,13 +86,6 @@ ja_JP:
     file_not_selected: ファイルが選択されていません。
     save_success: 保存しました。
     delete: 削除をする
-    verify_files: ゲームファイルの整合性を確認する
-    verify_files_tooltip: |-
-      ゲームのファイルをすべて読み、欠けているファイルや壊れているファイルをダウンロードし直します。
-      ゲームが最新版でなければ、最新版に更新します。
-      ゲームの容量によっては時間がかかります。
-
-    verify_files_success: "ゲームファイルの確認が終わりました。ダウンロードし直したファイル: %{count} 個"
 
     account_edit_detail: DMMGamePlayer を高速起動するショートカットの設定を編集します。
     dgp_args: DMMGamePlayer の引数
@@ -105,6 +99,17 @@ ja_JP:
       Unity のコマンドライン引数についてのサイトを開きます。
       起動するゲームが Unity で作成されている場合なら参考になると思います。
     unity_command_line_args_link: https://docs.unity3d.com/ja/current/Manual/PlayerCommandLineArguments.html
+
+  game:
+    verify_files_detail: |-
+      インストール済みのゲームのファイルをすべて読み、
+      欠けているファイルや壊れているファイルをダウンロードし直します。
+      ゲームが最新版でなければ、最新版に更新します。
+      ゲームの容量によっては時間がかかります。
+
+    account_path_tooltip: ゲームのファイルを取得するのに使うアカウントを選択してください。
+    verify_files: ゲームファイルの整合性を確認する
+    verify_files_success: "ゲームファイルの確認が終わりました。ダウンロードし直したファイル: %{count} 個"
 
   account:
     import_detail: |-

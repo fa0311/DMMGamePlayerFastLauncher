@@ -9,6 +9,7 @@ en_US:
     home: Home
     shortcut: Shortcut
     account: Account
+    game: Game
     setting: Setting
     other: Other
     help: Help
@@ -89,13 +90,6 @@ en_US:
     file_not_selected: No file selected.
     save_success: Saved successfully.
     delete: Delete
-    verify_files: Verify Game Files
-    verify_files_tooltip: |-
-      Reads every file of the game and downloads again the ones that are missing or broken.
-      Updates the game if it is not the latest version.
-      This may take a while depending on the size of the game.
-
-    verify_files_success: "Finished verifying the game files. Files downloaded again: %{count}"
 
     account_edit_detail: Edit settings for fast launching DMMGamePlayer.
     dgp_args: DMMGamePlayer Arguments
@@ -108,6 +102,17 @@ en_US:
       Opens a site about Unity command-line arguments.
       This may be helpful if the game you are launching is made with Unity.
     unity_command_line_args_link: https://docs.unity3d.com/Manual/PlayerCommandLineArguments.html
+
+  game:
+    verify_files_detail: |-
+      Reads every file of an installed game and downloads again
+      the ones that are missing or broken.
+      Updates the game if it is not the latest version.
+      This may take a while depending on the size of the game.
+
+    account_path_tooltip: Select the account used to get the files of the game.
+    verify_files: Verify Game Files
+    verify_files_success: "Finished verifying the game files. Files downloaded again: %{count}"
 
   account:
     import_detail: |-
