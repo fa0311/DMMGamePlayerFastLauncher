@@ -1,54 +1,224 @@
 from __future__ import annotations
 
+import json
 import logging
-from enum import Enum
+import os
+import shlex
+import subprocess
+import threading
+from dataclasses import dataclass
 from pathlib import Path
 
 import typer
 from lib.browser import Browser, BrowserLogin
-from lib.dgp_session import DgpSession, check_response
-from lib.game_files import GameFiles
+from lib.dgp_session import DgpAgreementRequiredError, DgpLoginRequiredError, DgpSession, check_response
+from lib.game_files import GameFiles, UpdatePhase, UpdateProgress
+from lib.game_install import GameInstall, ProgramRunner
+from lib.game_store import GameAgreement, StoreGame
+from lib.installed_games import DgpGameAlreadyInstalledError, InstalledGames
+from tqdm import tqdm
+
+app = typer.Typer(help="Install, update and launch the games of DMM GAMES on Linux, with Wine.", no_args_is_help=True)
+
+ADULT_GAME_TYPES = ("ACL", "AMAIN")
+PRODUCT_ID = typer.Argument(..., help="DMM product ID of the game.")
+GAME_TYPE = typer.Option("GCL", "--game-type", help="DMM game type. ACL for an adult game.")
 
 
-class GameType(str, Enum):
-    GCL = "GCL"
-    ACL = "ACL"
-    AMAIN = "AMAIN"
-    GMAIN = "GMAIN"
+class WineProgramRunner(ProgramRunner):
+    def run(self, path: Path, param: str, directory: Path, admin: bool) -> None:
+        subprocess.run(["wine", str(path), *shlex.split(param)], cwd=directory, check=True)
 
 
-def resolve(
-    product_id: str = typer.Argument(..., help="DMM product ID."),
-    game_type: GameType = typer.Option(GameType.GCL, "--game-type", help="DMM game type."),
-    game_dir: Path | None = typer.Option(None, "--game-dir", help="Game install directory."),
+class ProgressBar:
+    """Shows an UpdateProgress in the terminal for as long as the with block lasts."""
+
+    INTERVAL = 0.2
+
+    def __init__(self, progress: UpdateProgress):
+        self.progress = progress
+        self.stopped = threading.Event()
+        self.thread = threading.Thread(target=self.show, daemon=True)
+
+    def __enter__(self) -> ProgressBar:
+        self.thread.start()
+        return self
+
+    def __exit__(self, *args) -> None:
+        self.stopped.set()
+        self.thread.join()
+
+    def show(self) -> None:
+        shown, bar = None, None
+        while not self.stopped.wait(self.INTERVAL):
+            phase, done, total = self.progress.read()
+            if total == 0:
+                continue
+            if (phase, total) != shown:
+                if bar is not None:
+                    bar.close()
+                description = "Checking" if phase is UpdatePhase.CHECK else "Downloading"
+                shown, bar = (phase, total), tqdm(total=total, desc=description, unit="B", unit_scale=True, leave=False)
+            bar.update(done - bar.n)
+        if bar is not None:
+            bar.close()
+
+
+@dataclass(frozen=True)
+class Launcher:
+    """Where the CLI keeps its state, and how it logs in to DMM."""
+
+    data_dir: Path
+    browser: Browser
+    browser_args: list[str]
+
+    @property
+    def token_path(self) -> Path:
+        return self.data_dir.joinpath("token.json")
+
+    @property
+    def installed(self) -> InstalledGames:
+        """The games the CLI has installed, in the file format of DMM GAMES PLAYER."""
+        return InstalledGames(self.data_dir.joinpath("dmmgame.cnf"))
+
+    def session(self, adult: bool = False) -> DgpSession:
+        """A logged in session. The browser is only opened once the stored access token is no longer accepted.
+
+        adult answers the age check of DMM, which the adult games ask for.
+        """
+        session = self.login()
+        if adult:
+            session.verify_age()
+        return session
+
+    def login(self) -> DgpSession:
+        if self.token_path.exists():
+            session = DgpSession(json.loads(self.token_path.read_text(encoding="utf-8")))
+            try:
+                check_response(session.post_dgp(session.USER_INFO).json())
+                return session
+            except DgpLoginRequiredError:
+                pass
+        session = DgpSession()
+        profile = self.browser.profile_arguments(self.data_dir.joinpath("browser"))
+        BrowserLogin.login(session, self.browser.driver(profile + self.browser_args))
+        self.write_token(session.actauth)
+        return session
+
+    def write_token(self, token: dict[str, str]) -> None:
+        self.data_dir.mkdir(parents=True, exist_ok=True)
+        # Only the user may read the access token
+        with open(os.open(self.token_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as f:
+            json.dump(token, f)
+
+
+@app.callback()
+def main(
+    context: typer.Context,
+    data_dir: Path = typer.Option(Path.home().joinpath(".dmmgameplayerfastlauncher"), "--data-dir", help="Where the login and the list of installed games are kept."),
     browser: Browser = typer.Option(Browser.CHROME, "--browser", case_sensitive=False, help="Browser used for login."),
-    browser_arg: list[str] | None = typer.Option(None, "--browser-arg", help="Extra browser argument. Can be repeated."),
+    browser_arg: list[str] = typer.Option([], "--browser-arg", help="Extra browser argument. Can be repeated."),
     proxy: str | None = typer.Option(None, "--proxy", help="Proxy URL for DMM API requests."),
     log_level: str = typer.Option("WARNING", "--log-level", help="Python logging level."),
 ):
-    """Resolve and print only the game executable arguments."""
     logging.basicConfig(level=getattr(logging, log_level.upper(), logging.WARNING), format="[%(levelname)s] %(message)s")
-
     if proxy:
         DgpSession.PROXY["http"] = proxy
         DgpSession.PROXY["https"] = proxy
-
-    session = DgpSession()
-    BrowserLogin.login(session, browser.driver(browser_arg or []))
-
-    response = session.launch(product_id, game_type.value).json()
-    check_response(response)
-
-    if game_dir is not None:
-        game_dir.mkdir(parents=True, exist_ok=True)
-        GameFiles.fetch(session, response["data"]["sign"], response["data"]["file_list_url"]).update(game_dir)
-
-    typer.echo(response["data"].get("execute_args"))
+    context.obj = Launcher(data_dir, browser, browser_arg)
 
 
-def main():
-    typer.run(resolve)
+@app.command()
+def search(
+    context: typer.Context,
+    keyword: str = typer.Argument(..., help="Part of the title of a game."),
+    adult: bool = typer.Option(False, "--adult", help="Search the adult games instead."),
+):
+    """Print the product ID and the title of the free games of the store."""
+    launcher: Launcher = context.obj
+    for game in StoreGame.search(launcher.session(adult), keyword, adult):
+        typer.echo(f"{game.product_id}\t{game.title}")
+
+
+@app.command()
+def add(context: typer.Context, product_id: str = PRODUCT_ID, game_type: str = GAME_TYPE):
+    """Add a free game to My Games."""
+    launcher: Launcher = context.obj
+    check_response(launcher.session(game_type in ADULT_GAME_TYPES).add_my_game(product_id, game_type).json())
+
+
+@app.command()
+def install(
+    context: typer.Context,
+    product_id: str = PRODUCT_ID,
+    game_type: str = GAME_TYPE,
+    directory: Path = typer.Option(Path.home().joinpath("games"), "--directory", help="The game gets a folder of its own in here."),
+    agree: bool = typer.Option(False, "--agree", help="Agree to the terms of use of the game without being asked."),
+):
+    """Install a game of My Games. Its external modules and installer are run with Wine."""
+    launcher: Launcher = context.obj
+    if launcher.installed.is_installed(product_id):
+        raise DgpGameAlreadyInstalledError(product_id)
+    session = launcher.session(game_type in ADULT_GAME_TYPES)
+    try:
+        game = GameInstall.fetch(session, product_id, game_type)
+    except DgpAgreementRequiredError:
+        for agreement in GameAgreement.fetch(session, product_id):
+            typer.echo(f"\n{agreement.title}\n\n{agreement.text}\n")
+        if not agree:
+            typer.confirm(f"Do you agree to the terms of use of {product_id}?", abort=True)
+        GameAgreement.confirm(session, product_id, game_type)
+        game = GameInstall.fetch(session, product_id, game_type)
+    progress = UpdateProgress()
+    with ProgressBar(progress):
+        game.download(directory, WineProgramRunner(), progress)
+    launcher.installed.add_game(game.content(directory))
+
+
+@app.command()
+def update(context: typer.Context, product_id: str = PRODUCT_ID):
+    """Update an installed game to the latest version."""
+    launcher: Launcher = context.obj
+    game = launcher.installed.game(product_id)
+    latest = GameInstall.fetch(launcher.session(game["gameType"] in ADULT_GAME_TYPES), product_id, game["gameType"])
+    if game["detail"]["version"] == latest.version:
+        return
+    progress = UpdateProgress()
+    with ProgressBar(progress):
+        latest.files().update(Path(game["detail"]["path"]), progress=progress)
+    launcher.installed.set_version(product_id, latest.version)
+
+
+@app.command()
+def launch(
+    context: typer.Context,
+    product_id: str = PRODUCT_ID,
+    update: bool = typer.Option(True, help="Update the game before it is launched."),
+):
+    """Launch an installed game with Wine."""
+    launcher: Launcher = context.obj
+    game = launcher.installed.game(product_id)
+    session = launcher.session(game["gameType"] in ADULT_GAME_TYPES)
+    response = check_response(session.launch(product_id, game["gameType"]).json())["data"]
+    directory = Path(game["detail"]["path"])
+
+    if update and game["detail"]["version"] != response["latest_version"]:
+        progress = UpdateProgress()
+        with ProgressBar(progress):
+            GameFiles.fetch(session, response["sign"], response["file_list_url"]).update(directory, progress=progress)
+        launcher.installed.set_version(product_id, response["latest_version"])
+
+    os.chdir(directory)
+    os.execvp("wine", ["wine", response["exec_file_name"], *shlex.split(response["execute_args"])])
+
+
+@app.command("list")
+def list_games(context: typer.Context):
+    """Print the product IDs of the installed games."""
+    launcher: Launcher = context.obj
+    for game in launcher.installed.games():
+        typer.echo(game["productId"])
 
 
 if __name__ == "__main__":
-    main()
+    app()

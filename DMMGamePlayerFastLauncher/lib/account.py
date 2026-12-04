@@ -61,12 +61,10 @@ class Account(ABC):
     def launch_game(self, product_id: str, game_type: str) -> tuple[DgpSession, dict]:
         return self.call(lambda session: session.lunch(product_id, game_type))
 
-    def install_game(self, product_id: str, game_type: str) -> tuple[DgpSession, dict]:
-        return self.call(lambda session: session.install(product_id, game_type))
-
-    def my_games(self) -> list[dict]:
-        _, response = self.call(lambda session: session.my_games())
-        return response["data"]
+    def valid_session(self) -> DgpSession:
+        """A session whose access token has just been accepted."""
+        session, _ = self.call(lambda session: session.post_dgp(session.USER_INFO))
+        return session
 
 
 class DmmAccount(Account):

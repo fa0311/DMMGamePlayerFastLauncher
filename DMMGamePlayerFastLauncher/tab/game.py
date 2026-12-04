@@ -21,11 +21,12 @@ from component.tab_menu import TabMenuComponent
 from component.var import PathVar
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkScrollableFrame, CTkTextbox, CTkToplevel
 from lib.account import Account
-from lib.dgp_player import DgpGameAlreadyInstalledError, DgpPlayer
-from lib.dgp_session import DgpAgreementRequiredError, DgpSession
+from lib.dgp_session import DgpAgreementRequiredError, DgpSession, check_response
 from lib.game_files import GameFile, GameFiles, UpdateProgress
 from lib.game_install import GameInstall
 from lib.game_store import GameAgreement, StoreGame
+from lib.installed_games import DgpGameAlreadyInstalledError, InstalledGames
+from lib.process_manager import WindowsProgramRunner
 from lib.thread import threading_wrapper
 from lib.toast import InputError, ToastController, error_toast
 from models.setting_data import AppConfig
@@ -38,8 +39,7 @@ from utils.utils import children_destroy
 class InstalledGame:
     """A game DMM GAMES PLAYER has installed, along with what the launch API says about its latest version."""
 
-    dgp_player: DgpPlayer
-    dgp_config: dict
+    games: InstalledGames
     game: dict
     session: DgpSession
     launch: dict
@@ -48,11 +48,10 @@ class InstalledGame:
     def fetch(cls, product_id: str, account_name: str) -> InstalledGame:
         if product_id == "":
             raise InputError(i18n.t("app.shortcut.product_id_not_entered"))
-        dgp_player = AppConfig.DATA.dgp_player()
-        dgp_config = dgp_player.config()
-        game = DgpPlayer.find_game(dgp_config, product_id)
+        games = AppConfig.DATA.dgp_player().games
+        game = games.game(product_id)
         session, response = Account.from_name(account_name).launch_game(product_id, game["gameType"])
-        return cls(dgp_player, dgp_config, game, session, response["data"])
+        return cls(games, game, session, response["data"])
 
     def is_latest(self) -> bool:
         return self.game["detail"]["version"] == self.launch["latest_version"]
@@ -66,8 +65,7 @@ class InstalledGame:
             downloaded = files.update(Path(self.game["detail"]["path"]), verify=verify, progress=progress)
         finally:
             box.destroy()
-        self.game["detail"]["version"] = self.launch["latest_version"]
-        self.dgp_player.write_config(self.dgp_config)
+        self.games.set_version(self.game["productId"], self.launch["latest_version"])
         return downloaded
 
 
@@ -109,7 +107,7 @@ class GameUpdateTab(CTkScrollableFrame):
         self.account_path = StringVar(value=Constant.ALWAYS_EXTRACT_FROM_DMM)
 
     def create(self):
-        product_ids = [x["productId"] for x in AppConfig.DATA.dgp_player().config()["contents"]]
+        product_ids = [x["productId"] for x in AppConfig.DATA.dgp_player().games.games()]
         accounts = [(x.stem, x.stem) for x in DataPathConfig.ACCOUNT.iterdir() if x.suffix == ".bytes"]
         accounts.insert(0, (Constant.ALWAYS_EXTRACT_FROM_DMM, i18n.t("app.shortcut.always_extract_from_dmm")))
 
@@ -184,7 +182,8 @@ class GameInstallTab(CTkScrollableFrame):
     @error_toast
     def select_callback(self, value: str):
         """List the games of the account that are installed on a PC, as opposed to the ones played in a browser."""
-        games = Account.from_name(self.account_path.get()).my_games()
+        session = Account.from_name(self.account_path.get()).valid_session()
+        games = check_response(session.my_games().json())["data"]
         self.games = [x for x in games if x["is_game_requires_install"]]
         self.product_id.set("")
         children_destroy(self)
@@ -204,24 +203,24 @@ class GameInstallTab(CTkScrollableFrame):
         if dgp_player.is_running():
             # It keeps dmmgame.cnf in memory and would write it back without the game
             raise InputError(i18n.t("app.game.install_dmm_running"))
-        if dgp_player.is_installed(game["product_id"]):
+        if dgp_player.games.is_installed(game["product_id"]):
             raise DgpGameAlreadyInstalledError(game["product_id"])
 
-        account = Account.from_name(self.account_path.get())
+        session = Account.from_name(self.account_path.get()).valid_session()
         try:
-            install = GameInstall.fetch(account, game["product_id"], game["type"])
+            install = GameInstall.fetch(session, game["product_id"], game["type"])
         except DgpAgreementRequiredError:
-            if not AgreementWindow(self, GameAgreement.fetch(account, game["product_id"])).create().ask():
+            if not AgreementWindow(self, GameAgreement.fetch(session, game["product_id"])).create().ask():
                 raise InputError(i18n.t("app.game.install_agreement_declined")) from None
-            GameAgreement.confirm(account, game["product_id"], game["type"])
-            install = GameInstall.fetch(account, game["product_id"], game["type"])
+            GameAgreement.confirm(session, game["product_id"], game["type"])
+            install = GameInstall.fetch(session, game["product_id"], game["type"])
         progress = UpdateProgress()
         box = CTkProgressWindow(self, progress).create()
         try:
-            install.download(base, progress)
+            install.download(base, WindowsProgramRunner(), progress)
         finally:
             box.destroy()
-        dgp_player.add_game(install.content(base))
+        dgp_player.games.add_game(install.content(base))
         self.toast.info(i18n.t("app.game.install_success"))
 
 
@@ -305,7 +304,8 @@ class GameAddTab(CTkScrollableFrame):
     def search_callback(self, variable: StringVar):
         if self.keyword.get() == "":
             raise InputError(i18n.t("app.game.add_keyword_not_entered"))
-        self.games = StoreGame.search(Account.from_name(self.account_path.get()), self.keyword.get(), self.adult.get())
+        session = Account.from_name(self.account_path.get()).valid_session()
+        self.games = StoreGame.search(session, self.keyword.get(), self.adult.get())
         self.product_id.set("")
         children_destroy(self)
         self.create()
@@ -317,5 +317,5 @@ class GameAddTab(CTkScrollableFrame):
         if self.product_id.get() == "":
             raise InputError(i18n.t("app.game.install_game_not_selected"))
         game = next(x for x in self.games if x.product_id == self.product_id.get())
-        game.add_to_my_games(Account.from_name(self.account_path.get()))
+        game.add_to_my_games(Account.from_name(self.account_path.get()).valid_session())
         self.toast.info(i18n.t("app.game.add_success"))

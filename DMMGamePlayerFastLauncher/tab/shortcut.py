@@ -16,6 +16,7 @@ from component.component import (
 )
 from component.tab_menu import TabMenuComponent
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkOptionMenu, CTkScrollableFrame
+from lib.installed_games import InstalledGames
 from lib.process_manager import Schtasks, Shortcut
 from lib.toast import InputError, ToastController, error_toast
 from lib.transaction import Transaction
@@ -96,8 +97,8 @@ class ShortcutFields:
     """The input fields the create and edit tabs of a game shortcut have in common."""
 
     @staticmethod
-    def create(master: Frame, filename: StringVar, data: ShortcutData, dgp_config: dict):
-        product_ids = [x["productId"] for x in dgp_config["contents"]]
+    def create(master: Frame, filename: StringVar, data: ShortcutData, games: InstalledGames):
+        product_ids = [x["productId"] for x in games.games()]
         accounts = [(x.stem, x.stem) for x in DataPathConfig.ACCOUNT.iterdir() if x.suffix == ".bytes"]
         accounts.insert(0, (Constant.ALWAYS_EXTRACT_FROM_DMM, i18n.t("app.shortcut.always_extract_from_dmm")))
 
@@ -134,19 +135,19 @@ class ShortcutCreate(CTkScrollableFrame):
     toast: ToastController
     data: ShortcutData
     filename: StringVar
-    dgp_config: dict
+    games: InstalledGames
 
     def __init__(self, master: Frame):
         super().__init__(master, fg_color="transparent")
         self.toast = ToastController(self)
         self.data = ShortcutData()
         self.filename = StringVar()
-        self.dgp_config = AppConfig.DATA.dgp_player().config()
+        self.games = AppConfig.DATA.dgp_player().games
 
     def create(self):
         if not self.winfo_children():
             CTkLabel(self, text=i18n.t("app.shortcut.add_detail"), justify=ctk.LEFT).pack(anchor=ctk.W)
-        ShortcutFields.create(self, self.filename, self.data, self.dgp_config)
+        ShortcutFields.create(self, self.filename, self.data, self.games)
 
         PaddingComponent(self, height=5).create()
         text = i18n.t("app.shortcut.create_bypass_shortcut_and_save")
@@ -168,7 +169,7 @@ class ShortcutCreate(CTkScrollableFrame):
         with Transaction() as tx:
             ShortcutWriter.write_settings(tx, filename, self.data)
             task = ShortcutWriter.register_task(tx, filename)
-            game = self.data.game_info(self.dgp_config)
+            game = self.data.game_info(self.games)
             ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=["/run", "/tn", task.name], target=Env.SCHTASKS)
         self.toast.info(i18n.t("app.shortcut.save_success"))
 
@@ -177,7 +178,7 @@ class ShortcutCreate(CTkScrollableFrame):
         filename = self.filename.get()
         with Transaction() as tx:
             ShortcutWriter.write_settings(tx, filename, self.data)
-            game = self.data.game_info(self.dgp_config)
+            game = self.data.game_info(self.games)
             ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=[filename])
         self.toast.info(i18n.t("app.shortcut.save_success"))
 
@@ -186,7 +187,7 @@ class ShortcutCreate(CTkScrollableFrame):
         filename = self.filename.get()
         with Transaction() as tx:
             ShortcutWriter.write_settings(tx, filename, self.data)
-            game = self.data.game_info(self.dgp_config)
+            game = self.data.game_info(self.games)
             if game.is_administrator:
                 raise InputError(i18n.t("app.shortcut.administrator_error"))
             ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=[filename])
@@ -203,7 +204,7 @@ class ShortcutEdit(CTkScrollableFrame):
     toast: ToastController
     data: ShortcutData
     filename: StringVar
-    dgp_config: dict
+    games: InstalledGames
     selected: StringVar
     values: list[str]
 
@@ -212,7 +213,7 @@ class ShortcutEdit(CTkScrollableFrame):
         self.toast = ToastController(self)
         self.data = ShortcutData()
         self.filename = StringVar()
-        self.dgp_config = AppConfig.DATA.dgp_player().config()
+        self.games = AppConfig.DATA.dgp_player().games
         self.values = [x.stem for x in DataPathConfig.SHORTCUT.iterdir() if x.suffix == ".json"]
         self.selected = StringVar()
 
@@ -225,7 +226,7 @@ class ShortcutEdit(CTkScrollableFrame):
         if self.selected.get() in self.values:
             self.data = ShortcutData.from_path(self.selected_path())
             self.filename.set(self.selected.get())
-            ShortcutFields.create(self, self.filename, self.data, self.dgp_config)
+            ShortcutFields.create(self, self.filename, self.data, self.games)
 
             PaddingComponent(self, height=5).create()
             text = i18n.t("app.shortcut.create_bypass_shortcut_and_save")
@@ -263,7 +264,7 @@ class ShortcutEdit(CTkScrollableFrame):
         with Transaction() as tx:
             self.replace_settings(tx)
             task = ShortcutWriter.register_task(tx, filename)
-            game = self.data.game_info(self.dgp_config)
+            game = self.data.game_info(self.games)
             ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=["/run", "/tn", task.name], target=Env.SCHTASKS)
         self.select_saved()
         self.toast.info(i18n.t("app.shortcut.save_success"))
@@ -273,7 +274,7 @@ class ShortcutEdit(CTkScrollableFrame):
         filename = self.filename.get()
         with Transaction() as tx:
             self.replace_settings(tx)
-            game = self.data.game_info(self.dgp_config)
+            game = self.data.game_info(self.games)
             ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=[filename])
         self.select_saved()
         self.toast.info(i18n.t("app.shortcut.save_success"))
@@ -283,7 +284,7 @@ class ShortcutEdit(CTkScrollableFrame):
         filename = self.filename.get()
         with Transaction() as tx:
             self.replace_settings(tx)
-            game = self.data.game_info(self.dgp_config)
+            game = self.data.game_info(self.games)
             if game.is_administrator:
                 raise InputError(i18n.t("app.shortcut.administrator_error"))
             ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=[filename])

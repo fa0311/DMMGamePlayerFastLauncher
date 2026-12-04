@@ -9,7 +9,7 @@ import customtkinter as ctk
 from component.component import CTkProgressWindow
 from customtkinter import CTk
 from lib.account import Account, AccountTokenEmptyError, FileAccount
-from lib.dgp_player import DgpPlayer, DgpTokenNotFoundError, DMMAlreadyRunningException
+from lib.dgp_player import DgpTokenNotFoundError, DMMAlreadyRunningException
 from lib.dgp_session import DgpSession
 from lib.error_message import error_message
 from lib.game_files import GameFiles, UpdateProgress
@@ -59,8 +59,7 @@ class GameLauncher(CTk):
         data = ShortcutData.from_path(path)
 
         dgp_player = AppConfig.DATA.dgp_player()
-        dgp_config = dgp_player.config()
-        game = DgpPlayer.find_game(dgp_config, data.product_id.get())
+        game = dgp_player.games.game(data.product_id.get())
         account = Account.from_name(data.account_path.get())
         session, response = account.launch_game(data.product_id.get(), game["gameType"])
         launch = response["data"]
@@ -71,8 +70,7 @@ class GameLauncher(CTk):
         directory = Path(game["detail"]["path"])
         if data.auto_update.get() and launch["latest_version"] != game["detail"]["version"]:
             self.update_game(session, launch, directory)
-            game["detail"]["version"] = launch["latest_version"]
-            dgp_player.write_config(dgp_config)
+            dgp_player.games.set_version(data.product_id.get(), launch["latest_version"])
 
         run = GameRun(
             data=data,

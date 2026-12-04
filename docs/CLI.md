@@ -1,0 +1,42 @@
+# CLI（Linux 向け）
+
+`DMMGamePlayerFastLauncher/cli.py` は、Linux で DMM GAMES のゲームをインストール・更新し、Wine で起動するための CLI です。DMM GAMES PLAYER は要りません。[dmm-game-docker](https://github.com/fa0311/dmm-game-docker) がこれを使っています。
+
+```sh
+pip install -r requirements.cli.txt
+python DMMGamePlayerFastLauncher/cli.py --help
+```
+
+## コマンド
+
+| コマンド | 内容 |
+|---|---|
+| `search <キーワード>` | ストアの無料ゲームを検索し、product_id とタイトルを表示する。`--adult` で成人向けを検索する |
+| `add <product_id>` | ゲームをマイゲームに追加する |
+| `install <product_id>` | マイゲームのゲームをインストールする。`--directory`（既定は `~/games`）の中にゲームのフォルダーが作られる |
+| `update <product_id>` | インストール済みのゲームを最新版にする |
+| `launch <product_id>` | 最新版でなければ更新してから、Wine で起動する。`--no-update` で更新しない |
+| `list` | インストール済みのゲームの product_id を表示する |
+
+```sh
+python DMMGamePlayerFastLauncher/cli.py search メメントモリ
+python DMMGamePlayerFastLauncher/cli.py add mementomori
+python DMMGamePlayerFastLauncher/cli.py install mementomori
+python DMMGamePlayerFastLauncher/cli.py launch mementomori
+```
+
+- 成人向けのゲームは、`add` と `install` に `--game-type ACL` を付けます（既定は `GCL`）。
+- 利用規約に未同意のゲームを `install` すると、規約を表示して同意するか尋ねます。`--agree` を付けると尋ねずに同意します。
+- ゲームが外部モジュールや専用インストーラー（多くは VC++ のランタイム）を持っていれば、`install` がそれを Wine で実行します。
+
+## 保存されるもの
+
+`--data-dir`（既定は `~/.dmmgameplayerfastlauncher`）に次のものを置きます。
+
+| ファイル | 内容 |
+|---|---|
+| `token.json` | DMM のアクセストークン。本人だけが読める権限で保存します。有効なうちはブラウザーを開きません |
+| `browser/` | ログインに使うブラウザーのプロファイル |
+| `dmmgame.cnf` | インストール済みのゲームの一覧。DMM GAMES PLAYER と同じ形式です |
+
+最初の実行と、トークンの期限が切れたときは、ブラウザーが開くので DMM にログインしてください。

@@ -4,8 +4,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from lib.game_install import GameInstall
-from lib.process_manager import ProcessManager
+from lib.game_install import GameInstall, ProgramRunner
 from test_game_files import FakeResponse, FakeSession
 
 CONTENTS = {"/game.exe": b"exe", "/data/a.bin": b"alpha" * 100}
@@ -20,6 +19,12 @@ class InstallSession(FakeSession):
     def __init__(self):
         super().__init__({f"https://cdn/product{path}": content for path, content in CONTENTS.items()})
         self.lists = {"/list": CONTENTS}
+        self.install_data: dict = {}
+
+    def install(self, product_id: str, game_type: str):
+        response = FakeResponse(b"")
+        response.json = lambda: {"result_code": 100, "data": self.install_data}
+        return response
 
     def get_dgp(self, url: str):
         flags = {"timestamp": 1700000000000, "check_hash_flg": True, "force_delete_flg": False}
@@ -31,20 +36,21 @@ class InstallSession(FakeSession):
         return response
 
 
-class FakeAccount:
-    def __init__(self, **install):
-        self.session = InstallSession()
-        self.install = {
-            "has_installer": False,
-            "has_modules": False,
-            "install_dir": "Game",
-            "file_list_url": "/list",
-            "latest_version": "1.2.3",
-            "sign": SIGN,
-        } | install
+class FakeRunner(ProgramRunner):
+    """Remembers the programs it was asked to run, with their content and whether the game was there by then."""
 
-    def install_game(self, product_id: str, game_type: str):
-        return self.session, {"result_code": 100, "data": self.install}
+    def __init__(self, game: Path):
+        self.game = game
+        self.runs: list[tuple[Path, bytes, str, Path, bool, bool]] = []
+
+    def run(self, path: Path, param: str, directory: Path, admin: bool) -> None:
+        self.runs.append((path, path.read_bytes(), param, directory, admin, self.game.exists()))
+
+
+def install_session(**install) -> InstallSession:
+    session = InstallSession()
+    session.install_data = {"has_installer": False, "has_modules": False, "install_dir": "Game", "file_list_url": "/list", "latest_version": "1.2.3", "sign": SIGN} | install
+    return session
 
 
 class TestGameInstall(unittest.TestCase):
@@ -54,55 +60,47 @@ class TestGameInstall(unittest.TestCase):
         self.base = Path(temp.name)
 
     def test_download(self):
-        GameInstall.fetch(FakeAccount(), "game", "GCL").download(self.base)
+        GameInstall.fetch(install_session(), "game", "GCL").download(self.base, FakeRunner(self.base))
         for path, content in CONTENTS.items():
             self.assertEqual(self.base.joinpath("Game", path[1:]).read_bytes(), content)
 
     def test_content(self):
-        content = GameInstall.fetch(FakeAccount(), "game", "GCL").content(self.base)
+        content = GameInstall.fetch(install_session(), "game", "GCL").content(self.base)
         detail = {"installed": True, "path": str(self.base.joinpath("Game")), "version": "1.2.3", "shortcut": "", "keyBindSettingVer": ""}
         self.assertEqual(content, {"productId": "game", "gameType": "GCL", "detail": detail})
 
     def test_modules_run_before_the_download(self):
         module = {"domain": "https://cdn", "dir_name": "vc", "exec_file_name": "vc.exe", "module_file_url": "/product/module/vc.exe", "sign": SIGN}
-        account = FakeAccount(has_modules=True, modules=[module])
-        account.session.contents["https://cdn/product/module/vc.exe"] = b"module"
+        session = install_session(has_modules=True, modules=[module])
+        session.contents["https://cdn/product/module/vc.exe"] = b"module"
         temp = self.base.joinpath("temp")
-
-        def run(args: list[str]):
-            self.assertEqual(Path(args[0]).read_bytes(), b"module")
-            self.assertFalse(self.base.joinpath("Game").exists())
-
-        with mock.patch.object(ProcessManager, "admin_run_wait", side_effect=run) as admin_run_wait, mock.patch("tempfile.gettempdir", return_value=str(temp)):
-            GameInstall.fetch(account, "game", "GCL").download(self.base)
-        admin_run_wait.assert_called_once_with([str(temp.joinpath("dmmgp", "vc", "vc.exe"))])
+        runner = FakeRunner(self.base.joinpath("Game", "game.exe"))
+        with mock.patch("tempfile.gettempdir", return_value=str(temp)):
+            GameInstall.fetch(session, "game", "GCL").download(self.base, runner)
+        path = temp.joinpath("dmmgp", "vc", "vc.exe")
+        self.assertEqual(runner.runs, [(path, b"module", "", path.parent, True, False)])
         self.assertTrue(self.base.joinpath("Game", "game.exe").exists())
 
     def test_installer_runs_in_the_folder_of_the_game(self):
         installer = {"installer_file_list_url": "/installer", "exec_file_name": "setup/setup.exe", "exec_file_param": None, "is_administrator": True, "sign": SIGN}
-        account = FakeAccount(has_installer=True, installer=installer)
-        account.session.lists["/installer"] = {"/setup/setup.exe": b"setup"}
-        account.session.contents["https://cdn/product/setup/setup.exe"] = b"setup"
+        session = install_session(has_installer=True, installer=installer)
+        session.lists["/installer"] = {"/setup/setup.exe": b"setup"}
+        session.contents["https://cdn/product/setup/setup.exe"] = b"setup"
         directory = self.base.joinpath("Game")
-
-        def run(args: list[str], cwd: str):
-            self.assertEqual(Path(args[0]).read_bytes(), b"setup")
-
-        with mock.patch.object(ProcessManager, "admin_run_wait", side_effect=run) as admin_run_wait:
-            GameInstall.fetch(account, "game", "GCL").download(self.base)
-        admin_run_wait.assert_called_once_with([str(directory.joinpath("setup/setup.exe")), ""], cwd=str(directory))
+        runner = FakeRunner(directory.joinpath("game.exe"))
+        GameInstall.fetch(session, "game", "GCL").download(self.base, runner)
+        self.assertEqual(runner.runs, [(directory.joinpath("setup/setup.exe"), b"setup", "", directory, True, False)])
         self.assertTrue(directory.joinpath("game.exe").exists())
 
     def test_installer_without_elevation(self):
         installer = {"installer_file_list_url": "/installer", "exec_file_name": "setup.exe", "exec_file_param": "/S", "is_administrator": False, "sign": SIGN}
-        account = FakeAccount(has_installer=True, installer=installer)
-        account.session.lists["/installer"] = {"/setup.exe": b"setup"}
-        account.session.contents["https://cdn/product/setup.exe"] = b"setup"
+        session = install_session(has_installer=True, installer=installer)
+        session.lists["/installer"] = {"/setup.exe": b"setup"}
+        session.contents["https://cdn/product/setup.exe"] = b"setup"
         directory = self.base.joinpath("Game")
-        with mock.patch.object(ProcessManager, "run") as run:
-            GameInstall.fetch(account, "game", "GCL").download(self.base)
-        run.assert_called_once_with(f'"{directory.joinpath("setup.exe")}" /S', cwd=str(directory))
-        run.return_value.wait.assert_called_once_with()
+        runner = FakeRunner(directory.joinpath("game.exe"))
+        GameInstall.fetch(session, "game", "GCL").download(self.base, runner)
+        self.assertEqual(runner.runs, [(directory.joinpath("setup.exe"), b"setup", "/S", directory, False, False)])
 
 
 if __name__ == "__main__":

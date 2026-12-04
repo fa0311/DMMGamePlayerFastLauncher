@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from html.parser import HTMLParser
 
-from lib.account import Account
+from lib.dgp_session import DgpSession, check_response
 
 
 @dataclass(frozen=True)
@@ -17,12 +17,12 @@ class StoreGame:
     adult: bool
 
     @classmethod
-    def search(cls, account: Account, keyword: str, adult: bool) -> list[StoreGame]:
+    def search(cls, session: DgpSession, keyword: str, adult: bool) -> list[StoreGame]:
         """The games whose title matches keyword: the adult ones, or the others.
 
         Games played in a browser have no page in the store and are left out.
         """
-        _, response = account.call(lambda session: session.search(keyword, adult))
+        response = check_response(session.search(keyword, adult).json())
         games = response["data"]["list"] or []
         return [cls.from_response(x, adult) for x in games if x["link"]["page_link_type"] == "store"]
 
@@ -32,10 +32,9 @@ class StoreGame:
         _, _, domain, floor, _ = game["link"]["url"].split("/")
         return cls(game["product_id"], game["title"], floor, domain, adult)
 
-    def add_to_my_games(self, account: Account) -> None:
-        _, response = account.call(lambda session: session.game_type(self.product_id, self.floor, self.domain, self.adult))
-        game_type = response["data"]["game_type"]
-        account.call(lambda session: session.add_my_game(self.product_id, game_type))
+    def add_to_my_games(self, session: DgpSession) -> None:
+        response = check_response(session.game_type(self.product_id, self.floor, self.domain, self.adult).json())
+        check_response(session.add_my_game(self.product_id, response["data"]["game_type"]).json())
 
 
 class AgreementText(HTMLParser):
@@ -58,8 +57,8 @@ class GameAgreement:
     text: str
 
     @classmethod
-    def fetch(cls, account: Account, product_id: str) -> list[GameAgreement]:
-        _, response = account.call(lambda session: session.agreement(product_id))
+    def fetch(cls, session: DgpSession, product_id: str) -> list[GameAgreement]:
+        response = check_response(session.agreement(product_id).json())
         agreements = sorted(response["data"]["agreement_list"], key=lambda x: x["sort"])
         return [cls.from_response(x) for x in agreements]
 
@@ -70,6 +69,6 @@ class GameAgreement:
         return cls(agreement["title"], "\n".join(parser.lines))
 
     @staticmethod
-    def confirm(account: Account, product_id: str, game_type: str) -> None:
+    def confirm(session: DgpSession, product_id: str, game_type: str) -> None:
         """Agree to the terms of use of the game."""
-        account.call(lambda session: session.confirm_agreement(product_id, game_type))
+        check_response(session.confirm_agreement(product_id, game_type).json())
