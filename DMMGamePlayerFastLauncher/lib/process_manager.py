@@ -10,6 +10,7 @@ from xml.sax.saxutils import escape
 
 import psutil
 import win32security
+from lib.game_install import ProgramRunner
 from static.config import AssetsPathConfig, DataPathConfig, SchtasksConfig
 from static.env import Env
 
@@ -106,6 +107,14 @@ class ProcessManager:
         args = args.replace('"', '\\"').replace("\n", "").replace("\r", "")
         text = f'powershell -Command "{args}"'
         return subprocess.call(text, shell=True)
+
+
+class WindowsProgramRunner(ProgramRunner):
+    def run(self, path: Path, param: str, directory: Path, admin: bool) -> None:
+        if admin:
+            ProcessManager.admin_run_wait([str(path), param], cwd=str(directory))
+        else:
+            ProcessManager.run(f'"{path}" {param}', cwd=str(directory)).wait()
 
 
 @functools.lru_cache(maxsize=1)

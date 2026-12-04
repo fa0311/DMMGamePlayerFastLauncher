@@ -4,7 +4,7 @@ from tkinter import BooleanVar, StringVar
 from component.var import PathVar
 from component.variable_base import VariableBase
 from lib.account import Account
-from lib.dgp_player import DgpPlayer
+from lib.installed_games import InstalledGames
 from models.game_info import GameInfo
 
 
@@ -21,7 +21,7 @@ class ShortcutData(VariableBase):
 
     def game_info(self, dgp_config: dict) -> GameInfo:
         """Ask DMM about the game of the shortcut. The account logs in again if its access token has expired."""
-        game = DgpPlayer.find_game(dgp_config, self.product_id.get())
+        game = InstalledGames.find_game(dgp_config, self.product_id.get())
         account = Account.from_name(self.account_path.get())
         _, response = account.launch_game(self.product_id.get(), game["gameType"])
         return GameInfo.from_response(game, response)

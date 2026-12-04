@@ -141,7 +141,7 @@ class ShortcutCreate(CTkScrollableFrame):
         self.toast = ToastController(self)
         self.data = ShortcutData()
         self.filename = StringVar()
-        self.dgp_config = AppConfig.DATA.dgp_player().config()
+        self.dgp_config = AppConfig.DATA.dgp_player().games.config()
 
     def create(self):
         if not self.winfo_children():
@@ -212,7 +212,7 @@ class ShortcutEdit(CTkScrollableFrame):
         self.toast = ToastController(self)
         self.data = ShortcutData()
         self.filename = StringVar()
-        self.dgp_config = AppConfig.DATA.dgp_player().config()
+        self.dgp_config = AppConfig.DATA.dgp_player().games.config()
         self.values = [x.stem for x in DataPathConfig.SHORTCUT.iterdir() if x.suffix == ".json"]
         self.selected = StringVar()
 

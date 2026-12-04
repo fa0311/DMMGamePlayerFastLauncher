@@ -45,6 +45,6 @@ jobs:
           cache-dependency-path: requirements.cli.txt
       - run: pip install -r requirements.cli.txt
       - run: python DMMGamePlayerFastLauncher/cli.py --help
-      - run: python -m unittest -v test_session test_browser test_game_files
+      - run: python -m unittest -v test_session test_browser test_game_files test_installed_games test_game_install test_game_store test_game_manifest
         env:
           PYTHONPATH: DMMGamePlayerFastLauncher:test
