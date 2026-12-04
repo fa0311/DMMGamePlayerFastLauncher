@@ -7,7 +7,7 @@ so that the modules raising them do not depend on the UI (cli.py runs without it
 from functools import singledispatch
 
 import i18n
-from lib.account import AccountNotFoundError, AccountTokenEmptyError, DmmLoginRequiredError
+from lib.account import AccountNotFoundError, AccountTokenEmptyError
 from lib.browser import BrowserNotSelectedError
 from lib.dgp_player import DgpTokenNotFoundError, DMMAlreadyRunningException
 from lib.dgp_session import DgpDeviceCheckError, DgpLoginRequiredError
@@ -63,11 +63,6 @@ def _(error: AccountTokenEmptyError) -> str:
 @error_message.register
 def _(error: DgpTokenNotFoundError) -> str:
     return i18n.t("app.launch.import_error")
-
-
-@error_message.register
-def _(error: DmmLoginRequiredError) -> str:
-    return i18n.t("app.lib.dmm_login_required")
 
 
 @error_message.register

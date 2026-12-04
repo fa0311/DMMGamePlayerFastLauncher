@@ -27,6 +27,16 @@ class TestCheckResponse(unittest.TestCase):
         self.assertIn("(result_code: 203)", str(e.exception))
 
 
+class TestLogText(unittest.TestCase):
+    def test_short_response(self):
+        text = "a" * DgpSession.LOG_LIMIT
+        self.assertEqual(DgpSession.log_text(text), text)
+
+    def test_long_response(self):
+        text = "a" * DgpSession.LOG_LIMIT + "b" * 5
+        self.assertEqual(DgpSession.log_text(text), "a" * DgpSession.LOG_LIMIT + f"... ({DgpSession.LOG_LIMIT + 5} characters)")
+
+
 class TestLaunchUrl(unittest.TestCase):
     def test_known_game_type(self):
         self.assertEqual(DgpSession().get_launch_url("GCL"), DgpSession.LAUNCH_CL)

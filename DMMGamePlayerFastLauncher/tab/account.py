@@ -3,10 +3,10 @@ from typing import TypeVar
 
 import customtkinter as ctk
 import i18n
-from component.component import CheckBoxComponent, EntryComponent, OptionMenuComponent, OptionMenuTupleComponent, PaddingComponent
+from component.component import CheckBoxComponent, EntryComponent, OptionMenuComponent, PaddingComponent
 from component.tab_menu import TabMenuComponent
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkScrollableFrame
-from lib.account import Account, FileAccount
+from lib.account import Account
 from lib.browser import Browser, BrowserLogin
 from lib.dgp_session import DgpSession, check_response
 from lib.toast import InputError, ToastController, error_toast
@@ -14,7 +14,6 @@ from lib.transaction import Transaction
 from models.browser_config_data import BrowserConfigData
 from models.setting_data import AppConfig
 from static.config import DataPathConfig
-from static.constant import Constant
 from utils.utils import children_destroy, file_create
 
 T = TypeVar("T")
@@ -82,13 +81,11 @@ class AccountImport(CTkScrollableFrame):
             raise InputError(i18n.t("app.account.filename_not_entered"))
         if path.exists():
             raise InputError(i18n.t("app.account.filename_already_exists"))
-        if self.name.get() == Constant.ALWAYS_EXTRACT_FROM_DMM:
-            raise InputError(i18n.t("app.account.filename_reserved"))
 
         token = AppConfig.DATA.dgp_player().token()
         if token.get("accessToken") is None:
             raise InputError(i18n.t("app.account.import_error"))
-        FileAccount(self.name.get()).write_token(token)
+        Account(self.name.get()).write_token(token)
         self.toast.info(i18n.t("app.account.import_success"))
 
 
@@ -123,12 +120,10 @@ class AccountBrowserImport(CTkScrollableFrame):
             raise InputError(i18n.t("app.account.filename_not_entered"))
         if path.exists():
             raise InputError(i18n.t("app.account.filename_already_exists"))
-        if self.name.get() == Constant.ALWAYS_EXTRACT_FROM_DMM:
-            raise InputError(i18n.t("app.account.filename_reserved"))
 
         session = DgpSession()
         BrowserLogin.login(session, self.data.driver())
-        FileAccount(self.name.get()).save(session, self.data if self.auto_refresh.get() else None)
+        Account(self.name.get()).save(session, self.data if self.auto_refresh.get() else None)
         self.toast.info(i18n.t("app.account.import_browser_success"))
 
 
@@ -144,7 +139,7 @@ class AccountEdit(CTkScrollableFrame):
     def __init__(self, master: CTkBaseClass):
         super().__init__(master, fg_color="transparent")
         self.toast = ToastController(self)
-        self.values = [x.stem for x in DataPathConfig.ACCOUNT.iterdir() if x.suffix == ".bytes"]
+        self.values = Account.names()
         self.filename = StringVar()
         self.body_var = {}
         self.browser_config = None
@@ -166,7 +161,7 @@ class AccountEdit(CTkScrollableFrame):
         tooltip = i18n.t("app.account.filename_tooltip")
         EntryComponent(self.body, text=text, tooltip=tooltip, required=True, variable=self.body_filename, alnum_only=True).create()
 
-        for key, value in FileAccount(self.filename.get()).token().items():
+        for key, value in Account(self.filename.get()).token().items():
             self.body_var[key] = StringVar(value=value or "")
             EntryComponent(self.body, text=key, variable=self.body_var[key]).create()
         config_path = DataPathConfig.BROWSER_CONFIG.joinpath(self.filename.get()).with_suffix(".json")
@@ -183,8 +178,6 @@ class AccountEdit(CTkScrollableFrame):
     def save_callback(self):
         if self.body_filename.get() == "":
             raise InputError(i18n.t("app.account.filename_not_entered"))
-        if self.body_filename.get() == Constant.ALWAYS_EXTRACT_FROM_DMM:
-            raise InputError(i18n.t("app.account.filename_reserved"))
 
         path = DataPathConfig.ACCOUNT.joinpath(self.filename.get()).with_suffix(".bytes")
         body_path = DataPathConfig.ACCOUNT.joinpath(self.body_filename.get()).with_suffix(".bytes")
@@ -192,7 +185,7 @@ class AccountEdit(CTkScrollableFrame):
         config_body_path = DataPathConfig.BROWSER_CONFIG.joinpath(self.body_filename.get()).with_suffix(".json")
 
         renamed = path != body_path
-        token = {key: self.body_var[key].get() for key in FileAccount(self.filename.get()).token()}
+        token = {key: self.body_var[key].get() for key in Account(self.filename.get()).token()}
 
         with Transaction() as tx:
             tx.track(path, config_path, body_path, config_body_path)
@@ -200,7 +193,7 @@ class AccountEdit(CTkScrollableFrame):
                 file_create(body_path, name=i18n.t("app.account.filename"))
                 path.unlink()
                 config_path.unlink(missing_ok=True)
-            FileAccount(self.body_filename.get()).write_token(token)
+            Account(self.body_filename.get()).write_token(token)
             if self.browser_config:
                 self.browser_config.write_path(config_body_path)
 
@@ -240,8 +233,7 @@ class DeviceAuthTab(CTkScrollableFrame):
         self.mode = False
         self.hardware_name = StringVar(value="DMMGamePlayerFastLauncher")
         self.auth_code = StringVar()
-        self.account_name_list = [(x.stem, x.stem) for x in DataPathConfig.ACCOUNT.iterdir() if x.suffix == ".bytes"]
-        self.account_name_list.insert(0, (Constant.ALWAYS_EXTRACT_FROM_DMM, i18n.t("app.shortcut.always_extract_from_dmm")))
+        self.account_name_list = Account.names()
         self.filename = StringVar()
 
     def create(self):
@@ -252,7 +244,7 @@ class DeviceAuthTab(CTkScrollableFrame):
             CTkButton(self, text=i18n.t("app.account.auth"), command=self.auth_callback).pack(fill=ctk.X, pady=10)
 
         else:
-            OptionMenuTupleComponent(self, text=i18n.t("app.account.file_select"), values=self.account_name_list, variable=self.filename).create()
+            OptionMenuComponent(self, text=i18n.t("app.account.file_select"), values=self.account_name_list, variable=self.filename).create()
             CTkButton(self, text=i18n.t("app.account.send_auth_code"), command=self.send_auth_code_callback).pack(fill=ctk.X, pady=10)
 
         return self
@@ -262,7 +254,7 @@ class DeviceAuthTab(CTkScrollableFrame):
         if self.filename.get() == "":
             raise InputError(i18n.t("app.account.filename_not_entered"))
 
-        session = Account.from_name(self.filename.get()).session()
+        session = Account(self.filename.get()).session()
         res = session.post_device_dgp(DgpSession.HARDWARE_CODE).json()
         check_response(res)
 
@@ -276,7 +268,7 @@ class DeviceAuthTab(CTkScrollableFrame):
         if self.filename.get() == "":
             raise InputError(i18n.t("app.account.filename_not_entered"))
 
-        session = Account.from_name(self.filename.get()).session()
+        session = Account(self.filename.get()).session()
         json = {
             "hardware_name": self.hardware_name.get(),
             "auth_code": self.auth_code.get(),
@@ -297,13 +289,12 @@ class DeviceListTab(CTkScrollableFrame):
     def __init__(self, master: CTkBaseClass):
         super().__init__(master, fg_color="transparent")
         self.toast = ToastController(self)
-        self.account_name_list = [(x.stem, x.stem) for x in DataPathConfig.ACCOUNT.iterdir() if x.suffix == ".bytes"]
-        self.account_name_list.insert(0, (Constant.ALWAYS_EXTRACT_FROM_DMM, i18n.t("app.shortcut.always_extract_from_dmm")))
+        self.account_name_list = Account.names()
         self.filename = StringVar()
         self.data = None
 
     def create(self):
-        OptionMenuTupleComponent(self, text=i18n.t("app.account.file_select"), values=self.account_name_list, variable=self.filename, command=self.select_callback).create()
+        OptionMenuComponent(self, text=i18n.t("app.account.file_select"), values=self.account_name_list, variable=self.filename, command=self.select_callback).create()
         if self.data:
             count = len(self.data["hardwares"] or [])
             limit = self.data["device_auth_limit_num"]
@@ -323,7 +314,7 @@ class DeviceListTab(CTkScrollableFrame):
 
     @error_toast
     def select_callback(self, value: str):
-        session = Account.from_name(self.filename.get()).session()
+        session = Account(self.filename.get()).session()
         res = session.post_device_dgp(DgpSession.HARDWARE_LIST, json={}).json()
         check_response(res)
         self.data = res["data"]
@@ -334,7 +325,7 @@ class DeviceListTab(CTkScrollableFrame):
 
     @error_toast
     def delete_callback(self, id: str):
-        session = Account.from_name(self.filename.get()).session()
+        session = Account(self.filename.get()).session()
         json = {"hardware_manage_id": [id]}
         res = session.post_device_dgp(DgpSession.HARDWARE_REJECT, json=json).json()
         check_response(res)

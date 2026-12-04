@@ -45,7 +45,6 @@ zh_CN:
     account_path: 选择账户
     account_path_tooltip: |-
       请选择在“账户”选项卡中创建的账户。
-    always_extract_from_dmm: 始终从 DMM 提取（不推荐）
     game_args: 游戏参数
     game_args_tooltip: |-
       指定传递给游戏的参数。
@@ -170,7 +169,6 @@ zh_CN:
     filename: 文件名
     filename_not_entered: 未输入文件名。
     filename_already_exists: 该文件名已存在。
-    filename_reserved: 该文件名是保留名称。
     import_error: 导入失败。
     import_success: 导入成功。
 
@@ -296,7 +294,6 @@ zh_CN:
     game_already_installed: "%{product_id} 已安装。如需更新，请使用“游戏”中的“更新”。"
     admin_run_error: 以管理员身份启动失败。请在用户账户控制对话框中选择“是”。(代码 %{code})
     login_required: 登录已过期。请在 DMMGamePlayer 中重新登录，或重新导入账户。
-    dmm_login_required: DMMGamePlayer 已退出登录。请启动 DMMGamePlayer 并重新登录。
     account_not_found: 找不到账户“%{name}”。请在快捷方式设置中重新选择账户。
     device_auth_required: 此设备尚未认证。请在“账户”的“注册设备”中进行认证。
 

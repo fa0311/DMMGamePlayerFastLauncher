@@ -46,7 +46,6 @@ zh_TW:
     account_path: 選擇帳戶
     account_path_tooltip: |-
       請選擇在「帳戶」分頁建立的帳戶。
-    always_extract_from_dmm: 一律從 DMM 擷取（不建議）
     game_args: 遊戲的引數
     game_args_tooltip: |-
       指定要傳給遊戲的引數。
@@ -171,7 +170,6 @@ zh_TW:
     filename: 檔案名稱
     filename_not_entered: 尚未輸入檔案名稱。
     filename_already_exists: 這個檔案名稱已經存在。
-    filename_reserved: 這個檔案名稱是保留名稱。
     import_error: 匯入失敗。
     import_success: 匯入成功。
 
@@ -297,7 +295,6 @@ zh_TW:
     game_already_installed: "%{product_id} 已安裝。如需更新，請使用「遊戲」中的「更新」。"
     admin_run_error: 無法以系統管理員身分啟動。請在使用者帳戶控制中選擇「是」。(代碼 %{code})
     login_required: 登入已過期。請在 DMMGamePlayer 重新登入，或重新匯入帳戶。
-    dmm_login_required: DMMGamePlayer 已登出。請啟動 DMMGamePlayer 並重新登入。
     account_not_found: 找不到帳戶「%{name}」。請在捷徑的設定中重新選擇帳戶。
     device_auth_required: 這個裝置尚未驗證。請在「帳戶」的「註冊裝置」進行驗證。
 

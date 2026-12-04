@@ -8,7 +8,7 @@ from pathlib import Path
 import customtkinter as ctk
 from component.component import CTkProgressWindow
 from customtkinter import CTk
-from lib.account import Account, AccountTokenEmptyError, FileAccount
+from lib.account import Account, AccountTokenEmptyError
 from lib.dgp_player import DgpTokenNotFoundError, DMMAlreadyRunningException
 from lib.dgp_session import DgpSession
 from lib.error_message import error_message
@@ -60,7 +60,7 @@ class GameLauncher(CTk):
 
         dgp_player = AppConfig.DATA.dgp_player()
         game = dgp_player.games.game(data.product_id.get())
-        account = Account.from_name(data.account_path.get())
+        account = Account(data.account_path.get())
         session, response = account.launch_game(data.product_id.get(), game["gameType"])
         launch = response["data"]
 
@@ -135,7 +135,7 @@ class LanchLauncher(CTk):
         path = DataPathConfig.ACCOUNT_SHORTCUT.joinpath(id).with_suffix(".json")
         data = LauncherShortcutData.from_path(path)
 
-        account = FileAccount(data.account_path.get())
+        account = Account(data.account_path.get())
 
         before_token = dgp_player.token()
 
