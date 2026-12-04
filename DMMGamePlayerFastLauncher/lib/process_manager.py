@@ -22,33 +22,36 @@ class AdminRunError(OSError):
         super().__init__(f"ShellExecuteW failed with code {code}")
 
 
-def is_admin() -> bool:
-    try:
-        return ctypes.windll.shell32.IsUserAnAdmin()
-    except Exception:
-        return False
+class ProcessManager:
+    @staticmethod
+    def admin_run(args: list[str], cwd: Optional[str] = None) -> int:
+        """Start a process elevated. Windows shows the UAC prompt, and nothing is known about the process afterwards."""
+        file, *args = args
+        logging.info({"cwd": cwd, "args": args, "file": file})
+        code = ctypes.windll.shell32.ShellExecuteW(None, "runas", str(file), " ".join([f"{arg}" for arg in args]), cwd, 1)
+        # ShellExecuteW returns a value greater than 32 on success
+        if code <= 32:
+            raise AdminRunError(code)
+        return code
 
+    @staticmethod
+    def admin_check() -> bool:
+        try:
+            return ctypes.windll.shell32.IsUserAnAdmin()
+        except Exception:
+            return False
 
-def run_as_admin(args: list[str], cwd: Optional[str] = None) -> int:
-    """Start a process elevated. Windows shows the UAC prompt, and nothing is known about the process afterwards."""
-    file, *args = args
-    logging.info({"cwd": cwd, "args": args, "file": file})
-    code = ctypes.windll.shell32.ShellExecuteW(None, "runas", str(file), " ".join([f"{arg}" for arg in args]), cwd, 1)
-    # ShellExecuteW returns a value greater than 32 on success
-    if code <= 32:
-        raise AdminRunError(code)
-    return code
+    @staticmethod
+    def run(args: list[str], cwd: Optional[str] = None) -> subprocess.Popen:
+        logging.info({"cwd": cwd, "args": args})
+        return subprocess.Popen(args, cwd=cwd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
-
-def run(args: list[str], cwd: Optional[str] = None) -> subprocess.Popen:
-    logging.info({"cwd": cwd, "args": args})
-    return subprocess.Popen(args, cwd=cwd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-
-
-def run_powershell(script: str) -> int:
-    logging.info(script)
-    script = script.replace('"', '\\"').replace("\n", "").replace("\r", "")
-    return subprocess.call(f'powershell -Command "{script}"', shell=True)
+    @staticmethod
+    def run_ps(args: str) -> int:
+        logging.info(args)
+        args = args.replace('"', '\\"').replace("\n", "").replace("\r", "")
+        text = f'powershell -Command "{args}"'
+        return subprocess.call(text, shell=True)
 
 
 class ProcessIdManager:
@@ -140,36 +143,38 @@ class Schtasks:
         create_args = [Env.SCHTASKS, "/create", "/f", "/xml", str(self.xml_path.absolute()), "/tn", self.name]
 
         try:
-            run_as_admin(create_args)
+            ProcessManager.admin_run(create_args)
         except AdminRunError:
             self.xml_path.unlink()
             raise
 
     def delete(self) -> None:
         delete_args = [Env.SCHTASKS, "/delete", "/tn", self.name, "/f"]
-        run_as_admin(delete_args)
+        ProcessManager.admin_run(delete_args)
 
 
-def create_lnk(source: Path, target: Optional[Path] = None, args: Optional[list[str]] = None, icon: Optional[Path] = None) -> None:
-    """Create the shortcut file `source`. Without `target`, it starts this launcher with `args`."""
-    with open(AssetsPathConfig.SHORTCUT, "r", encoding="utf-8") as f:
-        template = f.read()
-    if icon is None:
-        icon = Path(sys.argv[0])
-    if args is None:
-        args = []
+class Shortcut:
+    @staticmethod
+    def create(source: Path, target: Optional[Path] = None, args: Optional[list[str]] = None, icon: Optional[Path] = None) -> None:
+        """Create the shortcut file `source`. Without `target`, it starts this launcher with `args`."""
+        with open(AssetsPathConfig.SHORTCUT, "r", encoding="utf-8") as f:
+            template = f.read()
+        if icon is None:
+            icon = Path(sys.argv[0])
+        if args is None:
+            args = []
 
-    if target is None:
-        if Env.DEVELOP:
-            target = Path(sys.executable)
-            args.insert(0, str(Path(sys.argv[0]).absolute()))
-        else:
-            target = Path(sys.argv[0])
+        if target is None:
+            if Env.DEVELOP:
+                target = Path(sys.executable)
+                args.insert(0, str(Path(sys.argv[0]).absolute()))
+            else:
+                target = Path(sys.argv[0])
 
-    template = template.replace(r"{{SOURCE}}", str(source.absolute()))
-    template = template.replace(r"{{TARGET}}", str(target))
-    template = template.replace(r"{{WORKING_DIRECTORY}}", os.getcwd())
-    template = template.replace(r"{{ICON_LOCATION}}", str(icon.absolute()))
-    template = template.replace(r"{{ARGUMENTS}}", " ".join(f"{x}" for x in args))
+        template = template.replace(r"{{SOURCE}}", str(source.absolute()))
+        template = template.replace(r"{{TARGET}}", str(target))
+        template = template.replace(r"{{WORKING_DIRECTORY}}", os.getcwd())
+        template = template.replace(r"{{ICON_LOCATION}}", str(icon.absolute()))
+        template = template.replace(r"{{ARGUMENTS}}", " ".join(f"{x}" for x in args))
 
-    run_powershell(template)
+        ProcessManager.run_ps(template)

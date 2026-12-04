@@ -6,7 +6,7 @@ import i18n
 from component.component import CheckBoxComponent, EntryComponent, OptionMenuComponent, OptionMenuTupleComponent, PaddingComponent
 from component.tab_menu import TabMenuComponent
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkScrollableFrame
-from lib.account import Account, FileAccount, read_token, write_token
+from lib.account import Account, FileAccount
 from lib.browser import Browser, browser_login
 from lib.dgp_session import DgpSession, check_response
 from lib.toast import ToastController, error_toast
@@ -88,7 +88,7 @@ class AccountImport(CTkScrollableFrame):
         token = AppConfig.DATA.dgp_player().token()
         if token.get("accessToken") is None:
             raise Exception(i18n.t("app.account.import_error"))
-        write_token(path, token)
+        FileAccount(self.name.get()).write_token(token)
         self.toast.info(i18n.t("app.account.import_success"))
 
 
@@ -161,13 +161,12 @@ class AccountEdit(CTkScrollableFrame):
     @error_toast
     def select_callback(self, value: str):
         children_destroy(self.body)
-        path = DataPathConfig.ACCOUNT.joinpath(self.filename.get()).with_suffix(".bytes")
         self.body_filename.set(self.filename.get())
         text = i18n.t("app.account.filename")
         tooltip = i18n.t("app.account.filename_tooltip")
         EntryComponent(self.body, text=text, tooltip=tooltip, required=True, variable=self.body_filename, alnum_only=True).create()
 
-        for key, value in read_token(path).items():
+        for key, value in FileAccount(self.filename.get()).token().items():
             self.body_var[key] = StringVar(value=value or "")
             EntryComponent(self.body, text=key, variable=self.body_var[key]).create()
         config_path = DataPathConfig.BROWSER_CONFIG.joinpath(self.filename.get()).with_suffix(".json")
@@ -193,7 +192,7 @@ class AccountEdit(CTkScrollableFrame):
         config_body_path = DataPathConfig.BROWSER_CONFIG.joinpath(self.body_filename.get()).with_suffix(".json")
 
         renamed = path != body_path
-        token = {key: self.body_var[key].get() for key in read_token(path)}
+        token = {key: self.body_var[key].get() for key in FileAccount(self.filename.get()).token()}
 
         with Transaction() as tx:
             tx.track(path, config_path, body_path, config_body_path)
@@ -201,7 +200,7 @@ class AccountEdit(CTkScrollableFrame):
                 file_create(body_path, name=i18n.t("app.account.filename"))
                 path.unlink()
                 config_path.unlink(missing_ok=True)
-            write_token(body_path, token)
+            FileAccount(self.body_filename.get()).write_token(token)
             if self.browser_config:
                 self.browser_config.write_path(config_body_path)
 

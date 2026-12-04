@@ -16,16 +16,6 @@ from win32 import win32crypt
 TOKEN_DESCRIPTION = "DMMGamePlayerFastLauncher"
 
 
-def read_token(path: Path) -> dict[str, str]:
-    """Read an access token stored with write_token. Only the Windows user who stored it can."""
-    _, token = win32crypt.CryptUnprotectData(path.read_bytes())
-    return json.loads(token.decode())
-
-
-def write_token(path: Path, token: dict[str, str]) -> None:
-    path.write_bytes(win32crypt.CryptProtectData(json.dumps(token).encode(), TOKEN_DESCRIPTION))
-
-
 class AccountNotFoundError(FileNotFoundError):
     def __init__(self, name: str):
         self.name = name
@@ -74,10 +64,18 @@ class FileAccount(Account):
     def browser_config_path(self) -> Path:
         return DataPathConfig.BROWSER_CONFIG.joinpath(self.name).with_suffix(".json")
 
-    def session(self) -> DgpSession:
+    def token(self) -> dict[str, str]:
+        """The stored access token. Only the Windows user who stored it can read it."""
         if not self.token_path.exists():
             raise AccountNotFoundError(self.name)
-        return DgpSession(read_token(self.token_path))
+        _, token = win32crypt.CryptUnprotectData(self.token_path.read_bytes())
+        return json.loads(token.decode())
+
+    def write_token(self, token: dict[str, str]) -> None:
+        self.token_path.write_bytes(win32crypt.CryptProtectData(json.dumps(token).encode(), TOKEN_DESCRIPTION))
+
+    def session(self) -> DgpSession:
+        return DgpSession(self.token())
 
     def browser_config(self) -> Optional[BrowserConfigData]:
         """The browser profile the account logs in with. Accounts imported without "auto refresh" have none."""
@@ -95,7 +93,7 @@ class FileAccount(Account):
     def save(self, session: DgpSession, browser_config: Optional[BrowserConfigData] = None) -> None:
         with Transaction() as tx:
             tx.track(self.token_path, self.browser_config_path)
-            write_token(self.token_path, session.actauth)
+            self.write_token(session.actauth)
             if browser_config is not None:
                 browser_config.write_path(self.browser_config_path)
 

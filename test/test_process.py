@@ -1,11 +1,11 @@
 import unittest
 
-from lib.process_manager import run
+from lib.process_manager import ProcessManager
 
 
-class TestRun(unittest.TestCase):
+class TestProcessManager(unittest.TestCase):
     def test_run(self):
-        value = run(["echo", "test"])
+        value = ProcessManager.run(["echo", "test"])
         data = value.communicate()
         self.assertEqual(data, (b"test\r\n", b""))
 

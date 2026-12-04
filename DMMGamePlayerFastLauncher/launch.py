@@ -17,7 +17,7 @@ from lib.dgp_player import DMMAlreadyRunningException, find_game
 from lib.dgp_session import DgpSession
 from lib.discord import start_rich_presence
 from lib.error_message import error_message
-from lib.process_manager import ProcessIdManager, is_admin, run, run_as_admin
+from lib.process_manager import ProcessIdManager, ProcessManager
 from lib.thread import threading_wrapper
 from lib.toast import ErrorWindow
 from models.setting_data import AppConfig
@@ -91,7 +91,7 @@ class GameLauncher(CTk):
         game_path = str(game_path.relative_to(game_file))
         game_full_path = str(game_file.joinpath(game_path))
         if kill:
-            process = run([game_path] + dmm_args, cwd=str(game_file))
+            process = ProcessManager.run([game_path] + dmm_args, cwd=str(game_file))
             try:
                 process.wait(2)
             except subprocess.TimeoutExpired:
@@ -100,21 +100,21 @@ class GameLauncher(CTk):
         else:
             pid_manager = ProcessIdManager()
             timer = time.time()
-            if response["data"]["is_administrator"] and (not is_admin()) and (not force_non_uac):
-                process = run_as_admin([game_path] + dmm_args, cwd=str(game_file))
+            if response["data"]["is_administrator"] and (not ProcessManager.admin_check()) and (not force_non_uac):
+                process = ProcessManager.admin_run([game_path] + dmm_args, cwd=str(game_file))
                 game_pid = pid_manager.new_process().search(game_full_path)
                 if data.external_tool_path.get() != "":
                     external_tool_pid_manager = ProcessIdManager()
-                    run_as_admin([data.external_tool_path.get()], cwd=str(game_file))
+                    ProcessManager.admin_run([data.external_tool_path.get()], cwd=str(game_file))
                     external_tool_pid = external_tool_pid_manager.new_process().search_or_none(data.external_tool_path.get())
                 if data.rich_presence.get():
                     start_rich_presence(game_pid, data.product_id.get(), response["data"]["title"], data.rich_presence_image.get())
                 while psutil.pid_exists(game_pid):
                     time.sleep(1)
             else:
-                process = run([game_path] + dmm_args, cwd=str(game_file))
+                process = ProcessManager.run([game_path] + dmm_args, cwd=str(game_file))
                 if data.external_tool_path.get() != "":
-                    external_tool_process = run([data.external_tool_path.get()], cwd=str(game_file))
+                    external_tool_process = ProcessManager.run([data.external_tool_path.get()], cwd=str(game_file))
                     external_tool_pid = external_tool_process.pid
                 if data.rich_presence.get():
                     start_rich_presence(process.pid, data.product_id.get(), response["data"]["title"], data.rich_presence_image.get())
@@ -180,7 +180,7 @@ class LanchLauncher(CTk):
         dgp_player.write_token(session.actauth)
 
         dmm_args = data.dgp_args.get().split()
-        process = run(["DMMGamePlayer.exe"] + dmm_args, cwd=str(dgp_player.program_path.absolute()))
+        process = ProcessManager.run(["DMMGamePlayer.exe"] + dmm_args, cwd=str(dgp_player.program_path.absolute()))
 
         assert process.stdout is not None
         for line in process.stdout:
@@ -195,10 +195,10 @@ class LanchLauncher(CTk):
 
 def run_elevated_and_wait(args: list[str]) -> None:
     """Run this launcher with `args` as an administrator and wait until it exits. Does nothing when already elevated."""
-    if is_admin():
+    if ProcessManager.admin_check():
         return
     pid_manager = ProcessIdManager()
-    run_as_admin([sys.executable, *args])
+    ProcessManager.admin_run([sys.executable, *args])
     pid = pid_manager.new_process().search(sys.executable)
     while psutil.pid_exists(pid):
         time.sleep(1)

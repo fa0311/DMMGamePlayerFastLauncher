@@ -11,13 +11,15 @@ import requests.cookies
 from static.dgp_version import DGP5_ELECTRON_VERSION, DGP5_VERSION
 
 
-def gen_rand_hex() -> str:
-    return hashlib.sha256(str(random.random()).encode()).hexdigest()
+class DgpSessionUtils:
+    @staticmethod
+    def gen_rand_hex() -> str:
+        return hashlib.sha256(str(random.random()).encode()).hexdigest()
 
-
-def gen_rand_address() -> str:
-    hex = gen_rand_hex()
-    return ":".join(hex[x : x + 2] for x in range(0, 12, 2))
+    @staticmethod
+    def gen_rand_address() -> str:
+        hex = DgpSessionUtils.gen_rand_hex()
+        return ":".join(hex[x : x + 2] for x in range(0, 12, 2))
 
 
 class DgpApiError(Exception):
@@ -72,9 +74,9 @@ class DgpSession:
         "Priority": "u=1, i",
     }
     DGP5_DEVICE_PARAMS: dict[str, str] = {
-        "mac_address": gen_rand_address(),
-        "hdd_serial": gen_rand_hex(),
-        "motherboard": gen_rand_hex(),
+        "mac_address": DgpSessionUtils.gen_rand_address(),
+        "hdd_serial": DgpSessionUtils.gen_rand_hex(),
+        "motherboard": DgpSessionUtils.gen_rand_hex(),
         "user_os": "win",
     }
     LOGGER = logging.getLogger("DgpSession")
