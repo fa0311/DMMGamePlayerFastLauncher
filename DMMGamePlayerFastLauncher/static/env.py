@@ -16,7 +16,7 @@ def get_release_version(default: str) -> str:
 
 
 class Env(Dump):
-    VERSION = "v6.4.0"
+    VERSION = "v6.5.0"
     RELEASE_VERSION = get_release_version(VERSION)
 
     DEVELOP: bool = os.environ.get("ENV") == "DEVELOP"
