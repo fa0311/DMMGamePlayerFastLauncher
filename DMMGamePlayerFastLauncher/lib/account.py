@@ -2,7 +2,6 @@ import json
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
 
 from lib.browser import BrowserLogin
 from lib.dgp_session import DgpLoginRequiredError, DgpSession, check_response
@@ -91,7 +90,7 @@ class FileAccount(Account):
     def session(self) -> DgpSession:
         return DgpSession(self.token())
 
-    def browser_config(self) -> Optional[BrowserConfigData]:
+    def browser_config(self) -> BrowserConfigData | None:
         """The browser profile the account logs in with. Accounts imported without "auto refresh" have none."""
         if not self.browser_config_path.exists():
             return None
@@ -104,7 +103,7 @@ class FileAccount(Account):
         self.save(session, browser_config)
         return session
 
-    def save(self, session: DgpSession, browser_config: Optional[BrowserConfigData] = None) -> None:
+    def save(self, session: DgpSession, browser_config: BrowserConfigData | None = None) -> None:
         with Transaction() as tx:
             tx.track(self.token_path, self.browser_config_path)
             self.write_token(session.actauth)

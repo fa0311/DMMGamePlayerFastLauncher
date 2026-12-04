@@ -1,8 +1,8 @@
 import logging
 import traceback
 import webbrowser
+from collections.abc import Callable
 from tkinter import Misc, Tk, Toplevel
-from typing import Callable, Union
 
 import customtkinter as ctk
 import i18n
@@ -26,7 +26,7 @@ def error_toast(func):
 
 
 class ToastController(CTkFrame):
-    master: Union[Tk, Toplevel]
+    master: Tk | Toplevel
     instance: "ToastController"
     toast_list: list["CTkBaseClass"]
 
@@ -71,7 +71,7 @@ class ToastController(CTkFrame):
 class InfoLabel(CTkFrame):
     text: str
 
-    def __init__(self, master: Union[Tk, Toplevel], text: str) -> None:
+    def __init__(self, master: Tk | Toplevel, text: str) -> None:
         super().__init__(master, corner_radius=10)
         self.text = text
 
@@ -84,7 +84,7 @@ class CommandInfoLabel(CTkFrame):
     text: str
     command: Callable
 
-    def __init__(self, master: Union[Tk, Toplevel], text: str, command: Callable) -> None:
+    def __init__(self, master: Tk | Toplevel, text: str, command: Callable) -> None:
         super().__init__(master, corner_radius=10)
         self.text = text
         self.command = command
@@ -100,7 +100,7 @@ class ErrorLabel(CTkFrame):
     text: str
     trace: str
 
-    def __init__(self, master: Union[Tk, Toplevel], text: str) -> None:
+    def __init__(self, master: Tk | Toplevel, text: str) -> None:
         super().__init__(master, fg_color="red", corner_radius=10)
         self.text = text
         self.trace = traceback.format_exc()
