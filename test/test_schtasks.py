@@ -25,11 +25,12 @@ class TestSchtasks(unittest.TestCase):
             task.delete()
             DataPathConfig.SCHTASKS.joinpath(task.file).with_suffix(".xml").unlink()
 
+    # Run from source, the arguments begin with the script of the launcher
     def test_non_ascii_name(self):
-        self.assertIn("<Arguments>学マス --type game</Arguments>", self.register("学マス"))
+        self.assertIn(" 学マス --type game</Arguments>", self.register("学マス"))
 
     def test_special_characters(self):
-        self.assertIn("<Arguments>b&amp;c --type game</Arguments>", self.register("b&c"))
+        self.assertIn(" b&amp;c --type game</Arguments>", self.register("b&c"))
 
 
 if __name__ == "__main__":
