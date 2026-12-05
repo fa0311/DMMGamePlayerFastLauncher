@@ -10,12 +10,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-      - run: pip install -r requirements.txt
-      - run: python -m unittest discover -s test -v
+      - uses: astral-sh/setup-uv@v10
+      - run: uv sync --locked --python 3.12
+      - run: uv run --no-sync python -m unittest discover -s test -v
         env:
           PYTHONPATH: DMMGamePlayerFastLauncher
 
@@ -24,12 +21,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-      - run: pip install -r requirements.txt
-      - run: xvfb-run -a python -m unittest discover -s test -v
+      - uses: astral-sh/setup-uv@v10
+      - run: uv sync --locked --python 3.12
+      - run: xvfb-run -a uv run --no-sync python -m unittest discover -s test -v
         env:
           PYTHONPATH: DMMGamePlayerFastLauncher
 
@@ -37,28 +31,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: requirements.dev.txt
-      - run: pip install -r requirements.dev.txt
-      - run: ruff check .
-      - run: ruff format --check .
-      - run: python tools/i18n.py
+      - uses: astral-sh/setup-uv@v10
+      - run: uv sync --locked --only-group dev --python 3.12
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync ruff format --check .
+      - run: uv run --no-sync python tools/i18n.py
 
-  # cli.py runs on Linux (dmm-game-docker: Ubuntu 22.04, Python 3.10) with requirements.cli.txt only
+  # cli.py runs on Linux (dmm-game-docker: Ubuntu 22.04, Python 3.10) with the dependencies of the project alone
   cli:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.10"
-          cache: pip
-          cache-dependency-path: requirements.cli.txt
-      - run: pip install -r requirements.cli.txt
-      - run: python DMMGamePlayerFastLauncher/cli.py --help
-      - run: python -m unittest -v test_session test_browser test_game_files test_installed_games test_game_install test_game_store
+      - uses: astral-sh/setup-uv@v10
+      - run: uv sync --locked --no-default-groups --python 3.10
+      - run: uv run --no-sync python DMMGamePlayerFastLauncher/cli.py --help
+      - run: uv run --no-sync python -m unittest -v test_session test_browser test_game_files test_installed_games test_game_install test_game_store
         env:
           PYTHONPATH: DMMGamePlayerFastLauncher:test

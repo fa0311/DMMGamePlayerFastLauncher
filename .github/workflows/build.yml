@@ -13,9 +13,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v10
 
       # A pre-release tag is Env.VERSION followed by a suffix: v6.5.0-rc.1
       - name: Check that the tag matches Env.VERSION
@@ -31,9 +29,7 @@ jobs:
 
       - name: Build
         run: |
-          python -m venv .venv
-          .\.venv\Scripts\Activate.ps1
-          pip install -r requirements.txt
+          uv sync --locked --python 3.12
           .\tools\build.ps1
 
       - name: Smoke test

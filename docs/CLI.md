@@ -3,8 +3,8 @@
 `DMMGamePlayerFastLauncher/cli.py` は、Linux で DMM GAMES のゲームをインストール・更新し、Wine で起動するための CLI です。DMM GAMES PLAYER は要りません。画面で操作したい場合は [Linux デスクトップで使う](LINUX.md) を見てください。[dmm-game-docker](https://github.com/fa0311/dmm-game-docker) がこれを使っています。
 
 ```sh
-pip install -r requirements.cli.txt
-python DMMGamePlayerFastLauncher/cli.py --help
+uv sync --no-default-groups
+uv run --no-sync python DMMGamePlayerFastLauncher/cli.py --help
 ```
 
 ## コマンド
