@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).parent.parent.joinpath("DMMGamePlayerFastLauncher")))
 
 from lib.dgp_session import DgpAgreementRequiredError, DgpApiError
-from lib.game_store import GameAgreement, MyGame, StoreGame
+from lib.game_store import GameAgreement, MyGame, StoreGame, StoreGameDetail, StoreSearch
 
 
 class FakeResponse:
@@ -19,14 +19,24 @@ class FakeResponse:
 class FakeSession:
     """Answers like the store does and remembers what has been asked for."""
 
-    def __init__(self, games: list[dict] | None = None, agreements: list[dict] | None = None):
+    PAGE = 2
+
+    def __init__(self, games: list[dict] | None = None, agreements: list[dict] | None = None, product: dict | None = None):
         self.games = games
+        self.product = product
         self.agreements = agreements or []
         self.requested: list[tuple] = []
 
-    def search(self, keyword: str, adult: bool) -> FakeResponse:
-        self.requested.append(("search", keyword, adult))
-        return FakeResponse({"list": self.games})
+    def search(self, keyword: str, adult: bool, page: int) -> FakeResponse:
+        self.requested.append(("search", keyword, adult, page))
+        games = (self.games or [])[(page - 1) * self.PAGE : page * self.PAGE]
+        return FakeResponse({"list": games or None, "total_hit_count": len(self.games or [])})
+
+    def store_product(self, product_id: str, game_type: str) -> FakeResponse:
+        return FakeResponse(self.product)
+
+    def store_button(self, product_id: str, game_type: str) -> FakeResponse:
+        return FakeResponse([{"download_game_info": {"product_id": "trial", "file_size": 1}}, {"download_game_info": {"product_id": product_id, "file_size": 1234}}])
 
     def game_type(self, product_id: str, floor: str, domain: str, adult: bool) -> FakeResponse:
         self.requested.append(("game_type", product_id, floor, domain, adult))
@@ -51,32 +61,79 @@ class FakeSession:
         return FakeResponse(None)
 
 
+STORE = {"url": "/detail/app-gameplayer.dmm.com/free/client", "page_link_type": "store"}
+BROWSER = {"url": "http://www.dmm.com/netgame_s/browser/", "page_link_type": "external"}
+CLIENT = StoreGame("client", "CLIENT", "free", "app-gameplayer.dmm.com", adult=False, genre="RPG", maker="MAKER")
+
+
 def store_game(product_id: str, link: dict) -> dict:
-    return {"product_id": product_id, "title": product_id.upper(), "link": link, "floor": "free"}
+    return {"product_id": product_id, "title": product_id.upper(), "link": link, "floor": "free", "genre": "RPG", "maker": "MAKER"}
+
+
+class TestStoreSearch(unittest.TestCase):
+    def test_leaves_out_browser_games(self):
+        found = StoreSearch.all(FakeSession([store_game("client", STORE), store_game("browser", BROWSER)]), "c", adult=False)
+        self.assertEqual(found, [CLIENT])
+
+    def test_without_a_hit(self):
+        self.assertEqual(StoreSearch.all(FakeSession(None), "c", adult=False), [])
+
+    def test_adult_games(self):
+        session = FakeSession([store_game("client", {"url": "/detail/app-gameplayer.dmm.co.jp/free/client", "page_link_type": "store"})])
+        found = StoreSearch.all(session, "c", adult=True)
+        self.assertEqual(found, [StoreGame("client", "CLIENT", "free", "app-gameplayer.dmm.co.jp", adult=True, genre="RPG", maker="MAKER")])
+        self.assertEqual(session.requested, [("search", "c", True, 1)])
+
+    def test_reads_one_page_at_a_time(self):
+        search = StoreSearch(FakeSession([store_game(x, STORE) for x in ("a", "b", "c")]), "", adult=False)
+        search.next_page()
+        self.assertEqual([x.product_id for x in search.games], ["a", "b"])
+        self.assertTrue(search.has_more())
+        search.next_page()
+        self.assertEqual([x.product_id for x in search.games], ["a", "b", "c"])
+        self.assertFalse(search.has_more())
+
+    def test_browser_games_count_as_read(self):
+        search = StoreSearch(FakeSession([store_game("a", BROWSER), store_game("b", BROWSER)]), "", adult=False)
+        search.next_page()
+        self.assertEqual(search.games, [])
+        self.assertFalse(search.has_more())
+
+    def test_all_reads_every_page(self):
+        found = StoreSearch.all(FakeSession([store_game(x, STORE) for x in ("a", "b", "c")]), "", adult=False)
+        self.assertEqual([x.product_id for x in found], ["a", "b", "c"])
 
 
 class TestStoreGame(unittest.TestCase):
-    def test_search_leaves_out_browser_games(self):
-        games = [
-            store_game("client", {"url": "/detail/app-gameplayer.dmm.com/free/client", "page_link_type": "store"}),
-            store_game("browser", {"url": "http://www.dmm.com/netgame_s/browser/", "page_link_type": "external"}),
-        ]
-        found = StoreGame.search(FakeSession(games), "c", adult=False)
-        self.assertEqual(found, [StoreGame("client", "CLIENT", "free", "app-gameplayer.dmm.com", adult=False)])
-
-    def test_search_without_a_hit(self):
-        self.assertEqual(StoreGame.search(FakeSession(None), "c", adult=False), [])
-
-    def test_search_adult_games(self):
-        session = FakeSession([store_game("client", {"url": "/detail/app-gameplayer.dmm.co.jp/free/client", "page_link_type": "store"})])
-        found = StoreGame.search(session, "c", adult=True)
-        self.assertEqual(found, [StoreGame("client", "CLIENT", "free", "app-gameplayer.dmm.co.jp", adult=True)])
-        self.assertEqual(session.requested, [("search", "c", True)])
-
     def test_add_to_my_games(self):
         session = FakeSession()
-        StoreGame("client", "CLIENT", "free", "app-gameplayer.dmm.com", adult=False).add_to_my_games(session)
+        CLIENT.add_to_my_games(session)
         self.assertEqual(session.requested, [("game_type", "client", "free", "app-gameplayer.dmm.com", False), ("add_my_game", "client", "GCL")])
+
+
+class TestStoreGameDetail(unittest.TestCase):
+    PRODUCT = {
+        "content_text": "first<br><br>second",
+        "captions": ["needs 3.0GB"],
+        "link_tables": [{"disp_key": "Genre", "disp_items": [{"disp_value": "RPG"}, {"disp_value": "Action"}]}],
+        "specs": [{"target_os": "Windows", "spec_html": "CPU: any<br>Memory: 4GB"}],
+        "gallery_images": [{"thumbnail_url": "https://pics/small.jpg", "image_url": "https://pics/large.jpg"}],
+    }
+
+    def test_fetch(self):
+        detail = StoreGameDetail.fetch(FakeSession(product=self.PRODUCT), CLIENT)
+        self.assertEqual(detail.game_type, "GCL")
+        self.assertEqual(detail.description, "first\nsecond")
+        self.assertEqual(detail.notes, ["needs 3.0GB"])
+        self.assertEqual(detail.facts, [("Genre", "RPG, Action")])
+        self.assertEqual(detail.requirements, [("Windows", "CPU: any\nMemory: 4GB")])
+        self.assertEqual(detail.pictures, ["https://pics/large.jpg"])
+        self.assertEqual(detail.size, 1234)
+
+    def test_fetch_a_page_with_nothing_on_it(self):
+        product = dict.fromkeys(self.PRODUCT)
+        detail = StoreGameDetail.fetch(FakeSession(product=product), CLIENT)
+        self.assertEqual((detail.description, detail.notes, detail.facts, detail.requirements, detail.pictures), ("", [], [], [], []))
 
 
 class TestMyGame(unittest.TestCase):

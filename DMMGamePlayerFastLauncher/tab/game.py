@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import threading
+from collections.abc import Callable
 from dataclasses import dataclass
+from io import BytesIO
 from pathlib import Path
 from tkinter import BooleanVar, Misc, StringVar
 
@@ -20,17 +22,18 @@ from component.component import (
 )
 from component.tab_menu import TabMenuComponent
 from component.var import PathVar
-from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkScrollableFrame, CTkTextbox, CTkToplevel
+from customtkinter import CTkBaseClass, CTkButton, CTkFont, CTkFrame, CTkImage, CTkLabel, CTkScrollableFrame, CTkTextbox, CTkToplevel
 from lib.account import Account
 from lib.dgp_session import DgpAgreementRequiredError, DgpSession
 from lib.game_files import GameFile, GameFiles, UpdateProgress
 from lib.game_install import GameInstall, GameUninstall
-from lib.game_store import GameAgreement, MyGame, StoreGame
+from lib.game_store import GameAgreement, MyGame, StoreGame, StoreGameDetail, StoreSearch
 from lib.installed_games import DgpGameAlreadyInstalledError, InstalledGames
 from lib.operating_system import OperatingSystem
 from lib.thread import threading_wrapper
 from lib.toast import InputError, ToastController, error_toast
 from models.setting_data import AppConfig
+from PIL import Image
 from utils.utils import children_destroy
 
 
@@ -269,14 +272,15 @@ class AgreementWindow(CTkToplevel):
 
 
 class GameAddTab(CTkScrollableFrame):
-    """Adds a free game of the store to My Games, which is what makes it installable."""
+    """Searches the free games of the store and adds them to My Games, which is what makes them installable."""
 
     toast: ToastController
     account_path: StringVar
     keyword: StringVar
     adult: BooleanVar
-    games: list[StoreGame]
-    product_id: StringVar
+    search: StoreSearch | None
+    added: set[str]
+    rows: dict[str, StoreGameRow]
 
     def __init__(self, master: CTkBaseClass):
         super().__init__(master, fg_color="transparent")
@@ -284,47 +288,137 @@ class GameAddTab(CTkScrollableFrame):
         self.account_path = StringVar()
         self.keyword = StringVar()
         self.adult = BooleanVar()
-        self.games = []
-        self.product_id = StringVar()
+        self.search = None
+        self.added = set()
+        self.rows = {}
 
     def create(self):
-        accounts = Account.names()
-        games = [(x.product_id, x.title) for x in self.games]
-
         CTkLabel(self, text=i18n.t("app.game.add_detail"), justify=ctk.LEFT).pack(anchor=ctk.W)
-        OptionMenuComponent(self, text=i18n.t("app.shortcut.account_path"), values=accounts, variable=self.account_path).create()
+        OptionMenuComponent(self, text=i18n.t("app.shortcut.account_path"), values=Account.names(), variable=self.account_path).create()
         text = i18n.t("app.game.add_keyword")
+        tooltip = i18n.t("app.game.add_keyword_tooltip")
         search = [(i18n.t("app.game.add_search"), self.search_callback)]
-        EntryComponent(self, text=text, tooltip=i18n.t("app.game.add_keyword_tooltip"), variable=self.keyword, required=True, command=search).create()
+        EntryComponent(self, text=text, tooltip=tooltip, variable=self.keyword, command=search, submit=self.search_callback).create()
         CheckBoxComponent(self, text=i18n.t("app.game.add_adult"), variable=self.adult).create()
 
-        if games:
-            OptionMenuTupleComponent(self, text=i18n.t("app.game.install_game"), values=games, variable=self.product_id).create()
+        if self.search is not None:
             PaddingComponent(self, height=5).create()
-            ButtonComponent(self, text=i18n.t("app.game.add"), command=self.add_callback).create()
+            CTkLabel(self, text=i18n.t("app.game.add_found", count=len(self.search.games))).pack(anchor=ctk.W)
+            self.rows = {x.product_id: StoreGameRow(self, x, self.detail_callback, self.add_callback).create() for x in self.search.games}
+            for product_id in self.added.intersection(self.rows):
+                self.rows[product_id].added()
+            if self.search.has_more():
+                ButtonComponent(self, text=i18n.t("app.game.add_more"), command=self.more_callback).create()
         return self
+
+    def session(self) -> DgpSession:
+        if self.account_path.get() == "":
+            raise InputError(i18n.t("app.shortcut.account_path_not_entered"))
+        return Account(self.account_path.get()).valid_session()
 
     @error_toast
     def search_callback(self, variable: StringVar):
-        if self.account_path.get() == "":
-            raise InputError(i18n.t("app.shortcut.account_path_not_entered"))
-        if self.keyword.get() == "":
-            raise InputError(i18n.t("app.game.add_keyword_not_entered"))
-        session = Account(self.account_path.get()).valid_session()
-        self.games = StoreGame.search(session, self.keyword.get(), self.adult.get())
-        self.product_id.set("")
-        children_destroy(self)
-        self.create()
-        if not self.games:
-            self.toast.info(i18n.t("app.game.add_not_found"))
+        session = self.session()
+        self.search = StoreSearch(session, self.keyword.get(), self.adult.get())
+        self.added = {x.product_id for x in MyGame.fetch(session)}
+        self.more_callback()
 
     @error_toast
-    def add_callback(self):
-        if self.product_id.get() == "":
-            raise InputError(i18n.t("app.game.install_game_not_selected"))
-        game = next(x for x in self.games if x.product_id == self.product_id.get())
-        game.add_to_my_games(Account(self.account_path.get()).valid_session())
+    def more_callback(self):
+        assert self.search is not None
+        self.search.next_page()
+        children_destroy(self)
+        self.create()
+
+    @error_toast
+    def detail_callback(self, game: StoreGame):
+        session = self.session()
+        StoreGameWindow(self, StoreGameDetail.fetch(session, game), session).create()
+
+    @error_toast
+    def add_callback(self, game: StoreGame):
+        game.add_to_my_games(self.session())
+        self.added.add(game.product_id)
         self.toast.info(i18n.t("app.game.add_success"))
+        self.rows[game.product_id].added()
+
+
+class StoreGameRow(CTkFrame):
+    """A game of the store in the list of the ones that have been found."""
+
+    game: StoreGame
+    detail: Callable[[StoreGame], None]
+    add: Callable[[StoreGame], None]
+    add_button: CTkButton
+
+    def __init__(self, master: Misc, game: StoreGame, detail: Callable[[StoreGame], None], add: Callable[[StoreGame], None]):
+        super().__init__(master)
+        self.pack(fill=ctk.X, pady=3)
+        self.game = game
+        self.detail = detail
+        self.add = add
+
+    def create(self):
+        self.add_button = CTkButton(self, text=i18n.t("app.game.add"), command=lambda: self.add(self.game), width=0)
+        self.add_button.pack(side=ctk.RIGHT, padx=(0, 10))
+        CTkButton(self, text=i18n.t("app.game.add_show"), command=lambda: self.detail(self.game), width=0).pack(side=ctk.RIGHT, padx=5)
+        CTkLabel(self, text=self.game.title, font=CTkFont(weight="bold"), anchor=ctk.W).pack(fill=ctk.X, padx=10, pady=(5, 0))
+        CTkLabel(self, text=f"{self.game.genre}    {self.game.maker}", anchor=ctk.W).pack(fill=ctk.X, padx=10, pady=(0, 5))
+        return self
+
+    def added(self):
+        self.add_button.configure(text=i18n.t("app.game.add_added"), state=ctk.DISABLED)
+
+
+class StoreGameWindow(CTkToplevel):
+    """What the store says about a game."""
+
+    detail: StoreGameDetail
+    session: DgpSession
+    pictures: CTkFrame
+
+    PICTURES = 2
+    PICTURE_WIDTH = 300
+    WRAP = 610
+
+    def __init__(self, master: Misc, detail: StoreGameDetail, session: DgpSession):
+        super().__init__(master)
+        self.title(detail.game.title)
+        self.geometry("680x640")
+        self.detail = detail
+        self.session = session
+
+    def create(self):
+        body = CTkScrollableFrame(self, fg_color="transparent")
+        body.pack(fill=ctk.BOTH, expand=True, padx=10, pady=10)
+        self.text(body, self.detail.game.title, CTkFont(size=20, weight="bold"))
+        self.pictures = CTkFrame(body, fg_color="transparent")
+        self.pictures.pack(anchor=ctk.W, pady=5)
+
+        facts = [*self.detail.facts, (i18n.t("app.game.add_size"), CTkProgressWindow.size_text(self.detail.size))]
+        self.text(body, "\n".join(f"{key}: {value}" for key, value in facts))
+        for text in (self.detail.description, *self.detail.notes):
+            self.text(body, text)
+        for target, requirements in self.detail.requirements:
+            self.text(body, i18n.t("app.game.add_requirements", target=target), CTkFont(weight="bold"))
+            self.text(body, requirements)
+
+        self.load_pictures()
+        return self
+
+    def text(self, master: Misc, text: str, font: CTkFont | None = None):
+        CTkLabel(master, text=text, font=font, justify=ctk.LEFT, anchor=ctk.W, wraplength=self.WRAP).pack(fill=ctk.X, pady=5)
+
+    @threading_wrapper
+    def load_pictures(self):
+        images = [Image.open(BytesIO(self.session.download(x))) for x in self.detail.pictures[: self.PICTURES]]
+        # The widgets are made by the thread of the window, not by this one
+        self.after(0, lambda: self.show_pictures(images))
+
+    def show_pictures(self, images: list[Image.Image]):
+        for image in images:
+            size = (self.PICTURE_WIDTH, self.PICTURE_WIDTH * image.height // image.width)
+            CTkLabel(self.pictures, text="", image=CTkImage(light_image=image, size=size)).pack(side=ctk.LEFT, padx=(0, 10))
 
 
 class GameUninstallTab(CTkScrollableFrame):
