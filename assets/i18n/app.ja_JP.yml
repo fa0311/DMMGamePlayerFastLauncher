@@ -229,6 +229,10 @@ ja_JP:
     save_success: 設定を保存しました。
     dmm_game_player_program_folder: DMMGamePlayer のプログラムフォルダー
     dmm_game_player_data_folder: DMMGamePlayer のデータフォルダー
+    launch_prefix: 起動コマンドの前置き
+    launch_prefix_tooltip: |-
+      ゲームと、ゲームに付属するインストーラーなどを起動するコマンドの先頭に付けます。
+      Linux では wine や gamemoderun wine などを指定します。Windows では通常は空のままにします。
     lang: 言語
     theme: テーマ
     appearance: 外観

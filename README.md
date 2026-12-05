@@ -32,6 +32,8 @@ DMM Game Player のゲームを高速かつセキュアに起動できるラン�
 
 [詳しい使い方](/docs/README-advance.md)
 
+Linux のデスクトップでも動きます。[Linux デスクトップで使う](/docs/LINUX.md)
+
 ## 貢献
 
 ### 開発

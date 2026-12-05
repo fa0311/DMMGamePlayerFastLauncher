@@ -8,7 +8,7 @@
 
 ## セットアップ
 
-Windows と Python 3.12 が必要です。
+Python 3.12 が必要です。Windows のほか、Linux のデスクトップでも動きます（[Linux デスクトップで使う](LINUX.md)）。
 
 ```ps1
 python -m venv .venv
@@ -23,7 +23,7 @@ $env:PYTHONPATH = "DMMGamePlayerFastLauncher"
 python -m unittest discover -s test -v
 ```
 
-Pull Request では GitHub Actions が同じテストを `windows-latest` で実行します。`test_schtasks.py` はタスクスケジューラにタスクを登録するため、管理者権限が必要です。Windows でしか動かないテストは、ほかの OS では skip されます。
+Pull Request では GitHub Actions が同じテストを `windows-latest` と `ubuntu-latest` で実行します。`test_schtasks.py` はタスクスケジューラにタスクを登録するため、管理者権限が必要です。片方の OS でしか動かないテスト（`test_windows.py`・`test_schtasks.py`・`test_linux.py`）は、もう一方では skip されます。
 
 lint と翻訳キーのチェックも Pull Request で実行されます。手元では次のとおりです。
 
@@ -101,7 +101,10 @@ python tools\dgp_version.py
 | `lib/game_run.py` | `GameRun`：ゲーム 1 回分の実行。通常の起動、管理者としての起動、起動してすぐ止める、の 3 通り |
 | `lib/transaction.py` | `Transaction`：途中で失敗したら、それまでのファイルの変更を元に戻す |
 | `lib/error_message.py` | 例外から、利用者に見せる文言を選ぶ |
-| `lib/process_manager.py` | プロセスの起動、UAC での昇格、タスクスケジューラ、ショートカットファイルの作成 |
+| `lib/operating_system.py` | `OperatingSystem`：OS によって違うこと（既定のフォルダー、プロセスの起動と昇格、トークンの保護、ショートカットの作成、起動コマンドの前置きの既定値など）のインターフェース。`OperatingSystem.current()` が実行中の OS の実装を返す |
+| `lib/windows.py` | `Windows`：Win32 API・PowerShell を使う実装。`Schtasks`：UAC を出さずに起動するためのタスクスケジューラのタスク |
+| `lib/linux.py` | `Linux`：Linux デスクトップの実装。ゲームは Wine で動かし、ショートカットは `.desktop` ファイルにする |
+| `lib/process_manager.py` | `ProcessIdManager`：ある時点より後に始まったプロセスを探す |
 | `models/` | 設定ファイル（JSON）と画面の入力欄を結ぶデータクラス |
 | `tab/` | 設定画面の各タブ |
 | `static/` | 定数と設定の読み込み。`dgp_version.py` は自動生成 |
@@ -109,6 +112,7 @@ python tools\dgp_version.py
 ## 実装の約束事
 
 - **`cli.py` から import されるモジュールは UI に依存させない。** `cli.py` は `requirements.cli.txt` だけを入れた Linux の Python 3.10 で動きます。`lib/dgp_session.py`・`lib/game_files.py`・`lib/game_install.py`・`lib/game_store.py`・`lib/installed_games.py`・`lib/browser.py` では `i18n`・`tkinter`・`win32` を import しません。CI の `cli` ジョブがこれを確かめます。
+- **OS によって違う処理は `OperatingSystem` に置く。** `win32`・`ctypes.windll`・`os.startfile` などを呼ぶのは `lib/windows.py` だけです。ほかのモジュールは `OperatingSystem.current()` を通して使い、`sys.platform` で分岐しません。`lib/windows.py` は Linux でも import できるように、pywin32 を使う場所で import します。
 - **例外はデータと英語の素のメッセージだけを持つ。** 利用者に見せる文言は `lib/error_message.py` に登録します。新しい例外に専用の文言を付けるときは、関数を 1 つ足します。
 
   ```python

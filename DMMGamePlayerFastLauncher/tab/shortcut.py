@@ -1,4 +1,5 @@
 import webbrowser
+from collections.abc import Callable
 from pathlib import Path
 from tkinter import Frame, StringVar
 
@@ -17,13 +18,13 @@ from component.tab_menu import TabMenuComponent
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkOptionMenu, CTkScrollableFrame
 from lib.account import Account
 from lib.installed_games import InstalledGames
-from lib.process_manager import Schtasks, Shortcut
+from lib.operating_system import OperatingSystem
 from lib.toast import InputError, ToastController, error_toast
 from lib.transaction import Transaction
+from lib.windows import Schtasks
 from models.setting_data import AppConfig
 from models.shortcut_data import LauncherShortcutData, ShortcutData
 from static.config import DataPathConfig
-from static.env import Env
 from utils.utils import children_destroy, file_create
 
 # ===== Shortcut Sub Menu =====
@@ -86,10 +87,28 @@ class ShortcutWriter:
         return task
 
     @staticmethod
-    def create_shortcut(tx: Transaction, name: str, icon: Path, args: list[str], target: Path | None = None):
-        source = Env.DESKTOP.joinpath(name).with_suffix(".lnk")
-        tx.track(source)
-        Shortcut.create(source=source, target=target, args=args, icon=icon)
+    def create_shortcut(tx: Transaction, name: str, icon: Path, command: list[str]):
+        system = OperatingSystem.current()
+        tx.track(system.shortcut_path(name))
+        system.create_shortcut(name, command, icon)
+
+    @staticmethod
+    def launch_command(filename: str) -> list[str]:
+        """The command that starts the game of the shortcut with this launcher."""
+        return [*OperatingSystem.current().launcher_command(), filename]
+
+    @staticmethod
+    def create_buttons(master: Frame, bypass: Callable, uac: Callable, save: Callable, save_only: Callable):
+        """The buttons that save a shortcut. The ones about administrator rights are only shown where there is UAC."""
+        if OperatingSystem.current().uac:
+            text = i18n.t("app.shortcut.create_bypass_shortcut_and_save")
+            ButtonComponent(master, text=text, tooltip=i18n.t("app.shortcut.create_bypass_shortcut_and_save_tooltip"), command=bypass).create()
+            text = i18n.t("app.shortcut.create_uac_shortcut_and_save")
+            ButtonComponent(master, text=text, tooltip=i18n.t("app.shortcut.create_uac_shortcut_and_save_tooltip"), command=uac).create()
+        text = i18n.t("app.shortcut.create_shortcut_and_save")
+        ButtonComponent(master, text=text, tooltip=i18n.t("app.shortcut.create_shortcut_and_save_tooltip"), command=save).create()
+        text = i18n.t("app.shortcut.save_only")
+        ButtonComponent(master, text=text, tooltip=i18n.t("app.shortcut.save_only_tooltip"), command=save_only).create()
 
 
 class ShortcutFields:
@@ -148,14 +167,7 @@ class ShortcutCreate(CTkScrollableFrame):
         ShortcutFields.create(self, self.filename, self.data, self.games)
 
         PaddingComponent(self, height=5).create()
-        text = i18n.t("app.shortcut.create_bypass_shortcut_and_save")
-        ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.create_bypass_shortcut_and_save_tooltip"), command=self.bypass_callback).create()
-        text = i18n.t("app.shortcut.create_uac_shortcut_and_save")
-        ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.create_uac_shortcut_and_save_tooltip"), command=self.uac_callback).create()
-        text = i18n.t("app.shortcut.create_shortcut_and_save")
-        ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.create_shortcut_and_save_tooltip"), command=self.save_callback).create()
-        text = i18n.t("app.shortcut.save_only")
-        ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.save_only_tooltip"), command=self.save_only_callback).create()
+        ShortcutWriter.create_buttons(self, self.bypass_callback, self.uac_callback, self.save_callback, self.save_only_callback)
 
         PaddingComponent(self, height=15).create()
         ShortcutFields.create_unity_command_line_args_button(self)
@@ -168,7 +180,7 @@ class ShortcutCreate(CTkScrollableFrame):
             ShortcutWriter.write_settings(tx, filename, self.data)
             task = ShortcutWriter.register_task(tx, filename)
             game = self.data.game_info(self.games)
-            ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=["/run", "/tn", task.name], target=Env.SCHTASKS)
+            ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, task.command)
         self.toast.info(i18n.t("app.shortcut.save_success"))
 
     @error_toast
@@ -177,7 +189,7 @@ class ShortcutCreate(CTkScrollableFrame):
         with Transaction() as tx:
             ShortcutWriter.write_settings(tx, filename, self.data)
             game = self.data.game_info(self.games)
-            ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=[filename])
+            ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, ShortcutWriter.launch_command(filename))
         self.toast.info(i18n.t("app.shortcut.save_success"))
 
     @error_toast
@@ -186,9 +198,9 @@ class ShortcutCreate(CTkScrollableFrame):
         with Transaction() as tx:
             ShortcutWriter.write_settings(tx, filename, self.data)
             game = self.data.game_info(self.games)
-            if game.is_administrator:
+            if game.is_administrator and OperatingSystem.current().uac:
                 raise InputError(i18n.t("app.shortcut.administrator_error"))
-            ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=[filename])
+            ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, ShortcutWriter.launch_command(filename))
         self.toast.info(i18n.t("app.shortcut.save_success"))
 
     @error_toast
@@ -227,14 +239,7 @@ class ShortcutEdit(CTkScrollableFrame):
             ShortcutFields.create(self, self.filename, self.data, self.games)
 
             PaddingComponent(self, height=5).create()
-            text = i18n.t("app.shortcut.create_bypass_shortcut_and_save")
-            ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.create_bypass_shortcut_and_save_tooltip"), command=self.bypass_callback).create()
-            text = i18n.t("app.shortcut.create_uac_shortcut_and_save")
-            ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.create_uac_shortcut_and_save_tooltip"), command=self.uac_callback).create()
-            text = i18n.t("app.shortcut.create_shortcut_and_save")
-            ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.create_shortcut_and_save_tooltip"), command=self.save_callback).create()
-            text = i18n.t("app.shortcut.save_only")
-            ButtonComponent(self, text=text, tooltip=i18n.t("app.shortcut.save_only_tooltip"), command=self.save_only_callback).create()
+            ShortcutWriter.create_buttons(self, self.bypass_callback, self.uac_callback, self.save_callback, self.save_only_callback)
             CTkButton(self, text=i18n.t("app.shortcut.delete"), command=self.delete_callback).pack(fill=ctk.X, pady=5)
 
         PaddingComponent(self, height=15).create()
@@ -263,7 +268,7 @@ class ShortcutEdit(CTkScrollableFrame):
             self.replace_settings(tx)
             task = ShortcutWriter.register_task(tx, filename)
             game = self.data.game_info(self.games)
-            ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=["/run", "/tn", task.name], target=Env.SCHTASKS)
+            ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, task.command)
         self.select_saved()
         self.toast.info(i18n.t("app.shortcut.save_success"))
 
@@ -273,7 +278,7 @@ class ShortcutEdit(CTkScrollableFrame):
         with Transaction() as tx:
             self.replace_settings(tx)
             game = self.data.game_info(self.games)
-            ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=[filename])
+            ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, ShortcutWriter.launch_command(filename))
         self.select_saved()
         self.toast.info(i18n.t("app.shortcut.save_success"))
 
@@ -283,9 +288,9 @@ class ShortcutEdit(CTkScrollableFrame):
         with Transaction() as tx:
             self.replace_settings(tx)
             game = self.data.game_info(self.games)
-            if game.is_administrator:
+            if game.is_administrator and OperatingSystem.current().uac:
                 raise InputError(i18n.t("app.shortcut.administrator_error"))
-            ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, args=[filename])
+            ShortcutWriter.create_shortcut(tx, game.shortcut_name(filename), game.exec_path, ShortcutWriter.launch_command(filename))
         self.select_saved()
         self.toast.info(i18n.t("app.shortcut.save_success"))
 
@@ -330,10 +335,10 @@ class LauncherShortcutWriter:
 
     @staticmethod
     def create_shortcut(tx: Transaction, filename: str):
-        source = Env.DESKTOP.joinpath(filename).with_suffix(".lnk")
+        system = OperatingSystem.current()
         icon = AppConfig.DATA.dmm_game_player_program_folder.get_path().joinpath("DMMGamePlayer.exe")
-        tx.track(source)
-        Shortcut.create(source=source, args=[filename, "--type", "launcher"], icon=icon)
+        tx.track(system.shortcut_path(filename))
+        system.create_shortcut(filename, [*system.launcher_command(), filename, "--type", "launcher"], icon)
 
 
 class LauncherShortcutFields:

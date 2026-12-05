@@ -6,7 +6,7 @@ from pathlib import Path
 
 from Crypto.Random import get_random_bytes
 from lib.dgp_player import DgpPlayer
-from win32 import win32crypt
+from lib.operating_system import OperatingSystem
 
 
 class TestToken(unittest.TestCase):
@@ -19,7 +19,7 @@ class TestToken(unittest.TestCase):
         self.assertEqual(self.player.token(), {})
 
     def test_write_token(self):
-        key = b"DPAPI" + win32crypt.CryptProtectData(get_random_bytes(32))
+        key = b"DPAPI" + OperatingSystem.current().protect(get_random_bytes(32))
         local_state = {"os_crypt": {"encrypted_key": base64.b64encode(key).decode()}}
         self.player.data_path.joinpath("Local State").write_text(json.dumps(local_state), encoding="utf-8")
 

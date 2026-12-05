@@ -6,7 +6,8 @@ from pathlib import Path
 
 import psutil
 from lib.discord import start_rich_presence
-from lib.process_manager import ProcessIdManager, ProcessManager
+from lib.operating_system import OperatingSystem
+from lib.process_manager import ProcessIdManager
 from models.shortcut_data import ShortcutData
 
 
@@ -14,19 +15,22 @@ from models.shortcut_data import ShortcutData
 class GameRun:
     """One run of a game: starting its process and waiting until the game has exited."""
 
+    system: OperatingSystem
     data: ShortcutData
     title: str
     directory: Path
     # Relative to `directory`
     exec_path: Path
     args: list[str]
+    # What the game is started through, such as wine
+    prefix: list[str]
 
     # A game that exits sooner than this is taken to have started another process of itself
     RELAUNCH_SECONDS = 10
 
     @property
     def command(self) -> list[str]:
-        return [str(self.exec_path)] + self.args
+        return [*self.prefix, str(self.exec_path), *self.args]
 
     @property
     def exe(self) -> str:
@@ -37,10 +41,10 @@ class GameRun:
         processes = ProcessIdManager()
         started = time.time()
 
-        process = ProcessManager.run(self.command, cwd=str(self.directory))
+        process = self.system.run(self.command, cwd=self.directory)
         tool_pid = None
         if self.data.external_tool_path.get() != "":
-            tool_pid = ProcessManager.run([self.data.external_tool_path.get()], cwd=str(self.directory)).pid
+            tool_pid = self.system.run([self.data.external_tool_path.get()], cwd=self.directory).pid
         self.start_rich_presence(process.pid)
 
         assert process.stdout is not None
@@ -51,16 +55,16 @@ class GameRun:
         self.kill_children(tool_pid)
 
     def run_elevated(self) -> None:
-        """Start the game as an administrator. Windows asks the user (UAC), and the process is found by its path."""
+        """Start the game as an administrator. The user is asked (UAC), and the process is found by its path."""
         processes = ProcessIdManager()
         started = time.time()
 
-        ProcessManager.admin_run(self.command, cwd=str(self.directory))
+        self.system.admin_run(self.command, cwd=self.directory)
         pid = processes.new_process().search(self.exe)
         tool_pid = None
         if self.data.external_tool_path.get() != "":
             tool_processes = ProcessIdManager()
-            ProcessManager.admin_run([self.data.external_tool_path.get()], cwd=str(self.directory))
+            self.system.admin_run([self.data.external_tool_path.get()], cwd=self.directory)
             tool_pid = tool_processes.new_process().search_or_none(self.data.external_tool_path.get())
         self.start_rich_presence(pid)
 
@@ -71,7 +75,7 @@ class GameRun:
 
     def run_and_kill(self) -> None:
         """Start the game and stop it right away."""
-        process = ProcessManager.run(self.command, cwd=str(self.directory))
+        process = self.system.run(self.command, cwd=self.directory)
         try:
             process.wait(2)
         except subprocess.TimeoutExpired:

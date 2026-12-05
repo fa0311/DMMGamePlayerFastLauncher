@@ -236,6 +236,10 @@ en_US:
     save_success: Settings saved.
     dmm_game_player_program_folder: DMMGamePlayer Program Folder
     dmm_game_player_data_folder: DMMGamePlayer Data Folder
+    launch_prefix: Launch prefix
+    launch_prefix_tooltip: |-
+      Put in front of the command that starts a game or a program a game brings along, such as its installer.
+      On Linux, set it to wine, gamemoderun wine and the like. On Windows, it is usually left empty.
     lang: Language
     theme: Theme
     appearance: Appearance

@@ -4,7 +4,6 @@ import json
 import logging
 import os
 import shlex
-import subprocess
 import threading
 from dataclasses import dataclass
 from pathlib import Path
@@ -13,7 +12,7 @@ import typer
 from lib.browser import Browser, BrowserLogin
 from lib.dgp_session import DgpAgreementRequiredError, DgpLoginRequiredError, DgpSession, check_response
 from lib.game_files import GameFiles, UpdatePhase, UpdateProgress
-from lib.game_install import GameInstall, GameUninstall, ProgramRunner
+from lib.game_install import GameInstall, GameUninstall, PrefixProgramRunner
 from lib.game_store import GameAgreement, StoreGame
 from lib.installed_games import DgpGameAlreadyInstalledError, InstalledGames
 from tqdm import tqdm
@@ -23,11 +22,6 @@ app = typer.Typer(help="Install, update and launch the games of DMM GAMES on Lin
 ADULT_GAME_TYPES = ("ACL", "AMAIN")
 PRODUCT_ID = typer.Argument(..., help="DMM product ID of the game.")
 GAME_TYPE = typer.Option("GCL", "--game-type", help="DMM game type. ACL for an adult game.")
-
-
-class WineProgramRunner(ProgramRunner):
-    def run(self, path: Path, param: str, directory: Path, admin: bool) -> None:
-        subprocess.run(["wine", str(path), *shlex.split(param)], cwd=directory, check=True)
 
 
 class ProgressBar:
@@ -71,6 +65,8 @@ class Launcher:
     data_dir: Path
     browser: Browser
     browser_args: list[str]
+    # What every Windows program is started through
+    launch_prefix: list[str]
 
     @property
     def token_path(self) -> Path:
@@ -118,6 +114,7 @@ def main(
     data_dir: Path = typer.Option(Path.home().joinpath(".dmmgameplayerfastlauncher"), "--data-dir", help="Where the login and the list of installed games are kept."),
     browser: Browser = typer.Option(Browser.CHROME, "--browser", case_sensitive=False, help="Browser used for login."),
     browser_arg: list[str] = typer.Option([], "--browser-arg", help="Extra browser argument. Can be repeated."),
+    launch_prefix: str = typer.Option("wine", "--launch-prefix", envvar="DGP_LAUNCH_PREFIX", help="Command every Windows program is started through."),
     proxy: str | None = typer.Option(None, "--proxy", help="Proxy URL for DMM API requests."),
     log_level: str = typer.Option("WARNING", "--log-level", help="Python logging level."),
 ):
@@ -125,7 +122,7 @@ def main(
     if proxy:
         DgpSession.PROXY["http"] = proxy
         DgpSession.PROXY["https"] = proxy
-    context.obj = Launcher(data_dir, browser, browser_arg)
+    context.obj = Launcher(data_dir, browser, browser_arg, shlex.split(launch_prefix))
 
 
 @app.command()
@@ -171,7 +168,7 @@ def install(
         game = GameInstall.fetch(session, product_id, game_type)
     progress = UpdateProgress()
     with ProgressBar(progress):
-        game.download(directory, WineProgramRunner(), progress)
+        game.download(directory, PrefixProgramRunner(launcher.launch_prefix), progress)
     launcher.installed.add_game(game.content(directory))
 
 
@@ -195,7 +192,7 @@ def uninstall(context: typer.Context, product_id: str = PRODUCT_ID):
     launcher: Launcher = context.obj
     game = launcher.installed.game(product_id)
     session = launcher.session(game["gameType"] in ADULT_GAME_TYPES)
-    GameUninstall.fetch(session, product_id, game["gameType"]).run(Path(game["detail"]["path"]), WineProgramRunner())
+    GameUninstall.fetch(session, product_id, game["gameType"]).run(Path(game["detail"]["path"]), PrefixProgramRunner(launcher.launch_prefix))
     launcher.installed.remove_game(product_id)
 
 
@@ -226,7 +223,8 @@ def launch(
         launcher.installed.set_version(product_id, response["latest_version"])
 
     os.chdir(directory)
-    os.execvp("wine", ["wine", response["exec_file_name"], *shlex.split(response["execute_args"])])
+    command = [*launcher.launch_prefix, response["exec_file_name"], *shlex.split(response["execute_args"])]
+    os.execvp(command[0], command)
 
 
 @app.command("list")

@@ -5,15 +5,17 @@ from component.var import PathVar
 from component.variable_base import VariableBase
 from lib.dgp_player import DgpPlayer
 from lib.dgp_session import DgpSession
-from static.env import Env
+from lib.game_install import ProgramRunner
+from lib.operating_system import OperatingSystem
 from utils.utils import get_default_locale
 
 
 @dataclass
 class SettingData(VariableBase):
     last_version: StringVar = field(default_factory=lambda: StringVar(value="v0.0.0"))  # field(default_factory=lambda: StringVar(value=Env.VERSION))
-    dmm_game_player_program_folder: PathVar = field(default_factory=lambda: PathVar(value=Env.DEFAULT_DMM_GAME_PLAYER_PROGURAM_FOLDER))
-    dmm_game_player_data_folder: PathVar = field(default_factory=lambda: PathVar(value=Env.DEFAULT_DMM_GAME_PLAYER_DATA_FOLDER))
+    dmm_game_player_program_folder: PathVar = field(default_factory=lambda: PathVar(value=OperatingSystem.current().dgp_program_folder()))
+    dmm_game_player_data_folder: PathVar = field(default_factory=lambda: PathVar(value=OperatingSystem.current().dgp_data_folder()))
+    launch_prefix: StringVar = field(default_factory=lambda: StringVar(value=OperatingSystem.current().launch_prefix()))
     proxy_all: StringVar = field(default_factory=StringVar)
     dmm_proxy_all: StringVar = field(default_factory=StringVar)
     lang: StringVar = field(default_factory=lambda: StringVar(value=get_default_locale()[0]))
@@ -24,6 +26,14 @@ class SettingData(VariableBase):
     debug_window: BooleanVar = field(default_factory=lambda: BooleanVar(value=False))
     output_logfile: BooleanVar = field(default_factory=lambda: BooleanVar(value=False))
     mask_token: BooleanVar = field(default_factory=lambda: BooleanVar(value=True))
+
+    def launch_prefix_command(self) -> list[str]:
+        """The command every game and every program a game brings along is started through, such as wine."""
+        return self.launch_prefix.get().split()
+
+    def program_runner(self) -> ProgramRunner:
+        """Runs the programs a game brings along, such as its installer."""
+        return OperatingSystem.current().program_runner(self.launch_prefix_command())
 
     def dgp_player(self) -> DgpPlayer:
         return DgpPlayer(self.dmm_game_player_program_folder.get_path(), self.dmm_game_player_data_folder.get_path())

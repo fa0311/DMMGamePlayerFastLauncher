@@ -7,7 +7,7 @@ import psutil
 from Crypto.Cipher import AES
 from Crypto.Random import get_random_bytes
 from lib.installed_games import InstalledGames
-from win32 import win32crypt
+from lib.operating_system import OperatingSystem
 
 
 class DMMAlreadyRunningException(Exception):
@@ -65,4 +65,4 @@ class DgpPlayer:
         local_state = json.loads(self.data_path.joinpath("Local State").read_text(encoding="utf-8"))
         # The key is prefixed with "DPAPI"
         encrypted_key = base64.b64decode(local_state["os_crypt"]["encrypted_key"])[5:]
-        return win32crypt.CryptUnprotectData(encrypted_key, None, None, None, 0)[1]
+        return OperatingSystem.current().unprotect(encrypted_key)

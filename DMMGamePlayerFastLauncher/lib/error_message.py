@@ -12,7 +12,7 @@ from lib.browser import BrowserNotSelectedError
 from lib.dgp_player import DgpTokenNotFoundError, DMMAlreadyRunningException
 from lib.dgp_session import DgpDeviceCheckError, DgpLoginRequiredError
 from lib.installed_games import DgpGameAlreadyInstalledError, DgpGameNotInstalledError
-from lib.process_manager import AdminRunError
+from lib.operating_system import AdminRunError
 
 
 @singledispatch

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import shlex
 import shutil
+import subprocess
 import tempfile
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -16,6 +18,16 @@ class ProgramRunner(ABC):
     @abstractmethod
     def run(self, path: Path, param: str, directory: Path, admin: bool) -> None:
         """Run the program in directory, elevated if admin, and wait until it exits."""
+
+
+@dataclass(frozen=True)
+class PrefixProgramRunner(ProgramRunner):
+    """Runs a Windows program through a launch prefix, such as wine, and waits for it."""
+
+    prefix: list[str]
+
+    def run(self, path: Path, param: str, directory: Path, admin: bool) -> None:
+        subprocess.run([*self.prefix, str(path), *shlex.split(param)], cwd=directory, check=True)
 
 
 @dataclass(frozen=True)

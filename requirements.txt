@@ -2,14 +2,14 @@ i18nice[YAML]
 coloredlogs
 customtkinter
 requests
-windows-pathlib
+windows-pathlib; sys_platform == "win32"
 selenium
 Pillow
 tkinter-colored-logging-handlers
 psutil
 requests
 pycryptodome
-pywin32
+pywin32; sys_platform == "win32"
 pypresence
 pyinstaller
 pyinstaller-hooks-contrib
