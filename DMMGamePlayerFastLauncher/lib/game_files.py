@@ -4,6 +4,7 @@ import concurrent.futures
 import hashlib
 import os
 import threading
+from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
@@ -171,10 +172,26 @@ class GameFiles:
             file.mark(directory)
 
         progress.start(UpdatePhase.DOWNLOAD, sum(x.size for x in files))
-        # The largest first, so that the last ones do not leave most of the connections idle
-        largest_first = sorted(files, key=lambda x: x.size, reverse=True)
-        for _ in self.each(save, largest_first, self.session.MAX_CONNECTIONS):
+        for _ in self.each(save, self.download_order(files), self.session.MAX_CONNECTIONS):
             pass
+
+    @staticmethod
+    def download_order(files: list[GameFile]) -> list[GameFile]:
+        """The largest file first, and the small ones spread between the large ones.
+
+        The bytes and the number of the files advance together, which keeps the speed even: with the
+        large files first and the small ones last, the speed drops at the end and the time left grows.
+        """
+        largest_first = deque(sorted(files, key=lambda x: x.size, reverse=True))
+        total = sum(x.size for x in files)
+        order: list[GameFile] = []
+        size = 0
+        while largest_first:
+            behind = size * len(files) <= len(order) * total
+            file = largest_first.popleft() if behind else largest_first.pop()
+            order.append(file)
+            size += file.size
+        return order
 
     @staticmethod
     def each(task: Callable, files: list[GameFile], workers: int):
