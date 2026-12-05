@@ -1,10 +1,11 @@
 import unittest
+from pathlib import Path
 
 from lib.account import AccountTokenEmptyError
 from lib.dgp_player import DgpTokenNotFoundError
 from lib.dgp_session import DgpApiError, DgpLoginRequiredError
 from lib.error_message import error_message
-from lib.installed_games import DgpGameNotInstalledError
+from lib.installed_games import DgpGameFolderNotFoundError, DgpGameNotInstalledError
 
 
 class TestErrorMessage(unittest.TestCase):
@@ -13,6 +14,11 @@ class TestErrorMessage(unittest.TestCase):
 
     def test_registered_error(self):
         self.assertEqual(error_message(DgpGameNotInstalledError("game")), "app.lib.game_not_installed")
+
+    def test_game_folder_not_found(self):
+        error = DgpGameFolderNotFoundError("game", Path("games").joinpath("game"))
+        self.assertEqual(error_message(error), "app.lib.game_folder_not_found")
+        self.assertIsInstance(error, FileNotFoundError)
 
     def test_launcher_token_errors(self):
         self.assertEqual(error_message(AccountTokenEmptyError("main")), "app.launch.export_error")

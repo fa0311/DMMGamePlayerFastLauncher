@@ -300,6 +300,7 @@ ja_JP:
   lib:
     dmm_already_running: DMMGamePlayer が実行中のため、起動できませんでした。
     game_not_installed: "%{product_id} がインストールされていません。「ゲーム」の「インストール」か DMMGamePlayer でインストールしてください。DMMGamePlayer でインストール済みの場合は、設定の「DMMGamePlayer のデータフォルダー」が正しいか確認してください。"
+    game_folder_not_found: "%{product_id} のフォルダーがありません: %{path}\n「ゲーム」の「アンインストール」で一覧から外してから、インストールし直してください。"
     game_already_installed: "%{product_id} は既にインストールされています。更新は「ゲーム」の「更新」から行ってください。"
     admin_run_error: 管理者権限での起動に失敗しました。ユーザーアカウント制御で「はい」を選択してください。(コード %{code})
     login_required: ログインの有効期限が切れています。DMMGamePlayer でログインし直すか、アカウントをインポートし直してください。

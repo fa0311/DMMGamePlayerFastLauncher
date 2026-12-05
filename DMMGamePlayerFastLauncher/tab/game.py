@@ -27,6 +27,7 @@ from lib.game_files import GameFile, GameFiles, UpdateProgress
 from lib.game_install import GameInstall, GameUninstall
 from lib.game_store import GameAgreement, MyGame, StoreGame
 from lib.installed_games import DgpGameAlreadyInstalledError, InstalledGames
+from lib.operating_system import OperatingSystem
 from lib.thread import threading_wrapper
 from lib.toast import InputError, ToastController, error_toast
 from models.setting_data import AppConfig
@@ -166,7 +167,7 @@ class GameInstallTab(CTkScrollableFrame):
         self.account_path = StringVar()
         self.games = []
         self.product_id = StringVar()
-        self.directory = PathVar(value=Path.home().joinpath("Games"))
+        self.directory = PathVar(value=OperatingSystem.current().games_folder())
 
     def create(self):
         accounts = Account.names()
