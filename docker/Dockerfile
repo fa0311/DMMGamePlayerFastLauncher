@@ -15,25 +15,25 @@ ENV KASM_RX_HOME $STARTUPDIR/kasmrx
 ENV INST_SCRIPTS $STARTUPDIR/install
 
 ### Install scripts of the Kasm workspace images, at a fixed commit
-ADD https://github.com/kasmtech/workspaces-images.git#c60bf19830e1976007e6a471abb6fccc26b07fd4 /tmp/workspaces-images
+ADD https://github.com/kasmtech/workspaces-images.git#c60bf19830e1976007e6a471abb6fccc26b07fd4 /opt/workspaces-images
 RUN mkdir -p $INST_SCRIPTS
 
 ### Install Tools
-RUN cp -r /tmp/workspaces-images/src/ubuntu/install/tools $INST_SCRIPTS/tools && bash $INST_SCRIPTS/tools/install_tools_deluxe.sh  && rm -rf $INST_SCRIPTS/tools/
+RUN cp -r /opt/workspaces-images/src/ubuntu/install/tools $INST_SCRIPTS/tools && bash $INST_SCRIPTS/tools/install_tools_deluxe.sh  && rm -rf $INST_SCRIPTS/tools/
 
 # Install Utilities
-RUN cp -r /tmp/workspaces-images/src/ubuntu/install/misc $INST_SCRIPTS/misc && bash $INST_SCRIPTS/misc/install_tools.sh && rm -rf $INST_SCRIPTS/misc/
+RUN cp -r /opt/workspaces-images/src/ubuntu/install/misc $INST_SCRIPTS/misc && bash $INST_SCRIPTS/misc/install_tools.sh && rm -rf $INST_SCRIPTS/misc/
 
 # Install Google Chrome
-RUN cp -r /tmp/workspaces-images/src/ubuntu/install/chrome $INST_SCRIPTS/chrome && bash $INST_SCRIPTS/chrome/install_chrome.sh  && rm -rf $INST_SCRIPTS/chrome/
+RUN cp -r /opt/workspaces-images/src/ubuntu/install/chrome $INST_SCRIPTS/chrome && bash $INST_SCRIPTS/chrome/install_chrome.sh  && rm -rf $INST_SCRIPTS/chrome/
 
 ### Install Sublime Text
-RUN cp -r /tmp/workspaces-images/src/ubuntu/install/sublime_text $INST_SCRIPTS/sublime_text && bash $INST_SCRIPTS/sublime_text/install_sublime_text.sh  && rm -rf $INST_SCRIPTS/sublime_text/
+RUN cp -r /opt/workspaces-images/src/ubuntu/install/sublime_text $INST_SCRIPTS/sublime_text && bash $INST_SCRIPTS/sublime_text/install_sublime_text.sh  && rm -rf $INST_SCRIPTS/sublime_text/
 
 ### Install WINE
-RUN cp -r /tmp/workspaces-images/src/ubuntu/install/wine $INST_SCRIPTS/wine && bash $INST_SCRIPTS/wine/install_wine.sh  && rm -rf $INST_SCRIPTS/wine/
+RUN cp -r /opt/workspaces-images/src/ubuntu/install/wine $INST_SCRIPTS/wine && bash $INST_SCRIPTS/wine/install_wine.sh  && rm -rf $INST_SCRIPTS/wine/
 
-RUN rm -rf /tmp/workspaces-images
+RUN rm -rf /opt/workspaces-images
 
 ### Install DMMGamePlayerFastLauncher CLI
 RUN apt-get update \
