@@ -2,7 +2,7 @@
 name = "dmmgameplayerfastlauncher"
 # The version of the launcher is Env.VERSION in static/env.py
 version = "0"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 # What cli.py needs. It runs on Linux with these alone: `uv sync --no-default-groups`
 dependencies = [
     "requests",
@@ -41,8 +41,7 @@ package = false
 default-groups = ["gui", "build", "dev"]
 
 [tool.ruff]
-# cli.py runs on Python 3.10 (the Docker image, Ubuntu 22.04). The launcher itself is built with 3.12.
-target-version = "py310"
+target-version = "py312"
 line-length = 180
 
 [tool.ruff.lint]
