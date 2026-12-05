@@ -41,7 +41,7 @@ package = false
 default-groups = ["gui", "build", "dev"]
 
 [tool.ruff]
-# cli.py runs on Python 3.10 (dmm-game-docker, Ubuntu 22.04). The launcher itself is built with 3.12.
+# cli.py runs on Python 3.10 (the Docker image, Ubuntu 22.04). The launcher itself is built with 3.12.
 target-version = "py310"
 line-length = 180
 

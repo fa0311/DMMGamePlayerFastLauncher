@@ -34,6 +34,8 @@ DMM Game Player のゲームを高速かつセキュアに起動できるラン�
 
 Linux のデスクトップでも動きます。[Linux デスクトップで使う](/docs/LINUX.md)
 
+Docker の中の Wine で動かすこともできます。[Docker で使う](/docs/DOCKER.md)
+
 ## 貢献
 
 ### 開発

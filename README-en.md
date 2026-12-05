@@ -36,6 +36,8 @@ Start `%AppData%\DMMGamePlayerFastLauncher\DMMGamePlayerFastLauncher.exe`.
 
 It also runs on a Linux desktop. [Using it on a Linux desktop (Japanese)](/docs/LINUX.md)
 
+It can also run in Docker, with Wine. [Using it with Docker (Japanese)](/docs/DOCKER.md)
+
 ## Contribute
 
 ### Development

@@ -1,0 +1,3 @@
+#!/bin/bash
+# DMMGamePlayerFastLauncher CLI: dgp install <product_id> | dgp launch <product_id> | dgp list | dgp --help
+exec /opt/dgpfl-deps/.venv/bin/python /opt/dgpfl/cli.py "$@"
