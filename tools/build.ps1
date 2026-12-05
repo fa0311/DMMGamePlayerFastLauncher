@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Stop"
 
-uv run --no-sync python .\tools\build.py
+uv run --no-sync python .\tools\licenses.py LICENSE assets\license\LICENSE
 
 Remove-Item -Path "build" -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item -Path "dist" -Recurse -Force -ErrorAction SilentlyContinue

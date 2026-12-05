@@ -23,6 +23,12 @@ uv sync --python 3.12
 | `build` グループ | PyInstaller | 同上 |
 | `dev` グループ | ruff と、翻訳キーのチェックに使う PyYAML | 同上。これだけなら `uv sync --only-group dev` |
 
+ソースから設定画面を動かすときは、ヘルプタブに表示するライセンス一覧を先に作ります（ビルドと Docker イメージでは自動で作られます）。
+
+```ps1
+uv run python tools\licenses.py LICENSE assets\license\LICENSE
+```
+
 ## テスト
 
 ```ps1
