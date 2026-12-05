@@ -1,19 +1,17 @@
 import locale
 from pathlib import Path
 from tkinter import Misc
-from typing import TypeVar
 
 import i18n
 from static.config import AssetsPathConfig
 
-T = TypeVar("T")
 
 
-def isinstance_filter(obj, cls: type[T]) -> list[T]:
+def isinstance_filter[T](obj, cls: type[T]) -> list[T]:
     return list(filter(lambda x: isinstance(x, cls), obj))
 
 
-def get_isinstance(obj, cls: type[T]) -> T | None:
+def get_isinstance[T](obj, cls: type[T]) -> T | None:
     ins = isinstance_filter(obj, cls)
     if len(ins) > 0:
         return ins[0]

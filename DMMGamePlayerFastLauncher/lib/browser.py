@@ -1,7 +1,7 @@
 import time
 import urllib.parse
 from collections.abc import Iterable
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 
 from lib.dgp_session import DgpSession
@@ -19,7 +19,7 @@ class BrowserNotSelectedError(ValueError):
         super().__init__(f"{name!r} is not a supported browser")
 
 
-class Browser(str, Enum):
+class Browser(StrEnum):
     CHROME = "Chrome"
     EDGE = "Edge"
     FIREFOX = "Firefox"

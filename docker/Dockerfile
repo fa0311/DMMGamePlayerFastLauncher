@@ -1,6 +1,6 @@
 # Built from the root of the repository: docker compose -f docker/docker-compose.yml build
 ARG BASE_TAG="develop"
-ARG BASE_IMAGE="core-ubuntu-jammy"
+ARG BASE_IMAGE="core-ubuntu-noble"
 FROM kasmweb/$BASE_IMAGE:$BASE_TAG
 
 USER root

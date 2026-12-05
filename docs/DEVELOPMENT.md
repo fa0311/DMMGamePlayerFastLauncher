@@ -117,7 +117,7 @@ python tools\dgp_version.py
 
 ## 実装の約束事
 
-- **`cli.py` から import されるモジュールは UI に依存させない。** `cli.py` は `pyproject.toml` の `dependencies` だけを入れた Linux の Python 3.10 で動きます。`lib/dgp_session.py`・`lib/game_files.py`・`lib/game_install.py`・`lib/game_store.py`・`lib/installed_games.py`・`lib/browser.py` では `i18n`・`tkinter`・`win32` を import しません。CI の `cli` ジョブがこれを確かめます。
+- **`cli.py` から import されるモジュールは UI に依存させない。** `cli.py` は `pyproject.toml` の `dependencies` だけを入れた Linux で動きます。`lib/dgp_session.py`・`lib/game_files.py`・`lib/game_install.py`・`lib/game_store.py`・`lib/installed_games.py`・`lib/browser.py` では `i18n`・`tkinter`・`win32` を import しません。CI の `cli` ジョブがこれを確かめます。
 - **OS によって違う処理は `OperatingSystem` に置く。** `win32`・`ctypes.windll`・`os.startfile` などを呼ぶのは `lib/windows.py` だけです。ほかのモジュールは `OperatingSystem.current()` を通して使い、`sys.platform` で分岐しません。`lib/windows.py` は Linux でも import できるように、pywin32 を使う場所で import します。
 - **例外はデータと英語の素のメッセージだけを持つ。** 利用者に見せる文言は `lib/error_message.py` に登録します。新しい例外に専用の文言を付けるときは、関数を 1 つ足します。
 
