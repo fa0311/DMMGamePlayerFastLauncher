@@ -5,11 +5,17 @@ DMM GAMES のゲームを、DMM GAMES PLAYER なしで Docker の中の Wine で
 
 ## 使い方
 
+イメージは `ghcr.io/fa0311/dmmgameplayerfastlauncher` で配っています。タグはリリースと同じ名前（`v6.5.0` など）で、`latest` は最新の正式リリースです。[Releases](https://github.com/fa0311/DMMGamePlayerFastLauncher/releases) の各リリースに、そのバージョンの `docker-compose.yml` の例があります。
+
+リポジトリの [`docker/docker-compose.yml`](../docker/docker-compose.yml) を使う場合は次のとおりです。
+
 ```sh
 git clone https://github.com/fa0311/DMMGamePlayerFastLauncher
 cd DMMGamePlayerFastLauncher
-docker compose -f docker/docker-compose.yml up -d --build
+docker compose -f docker/docker-compose.yml up -d
 ```
+
+配っているイメージではなく手元のソースからビルドするときは、`--build` を付けます。
 
 1. `https://localhost:6951` を開き、ユーザー `kasm_user`、パスワード `password`（`docker/docker-compose.yml` の `VNC_PW`）でログインします。
 2. デスクトップの **Install DMM game** を実行し、ゲームの product_id（例：`mementomori`）を入力します。初回はブラウザーが開くので、DMM にログインしてください。

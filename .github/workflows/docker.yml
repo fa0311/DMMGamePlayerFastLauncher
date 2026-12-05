@@ -3,6 +3,7 @@ name: docker
 on:
   push:
     branches: [master]
+    tags: ["v*"]
   pull_request:
     paths:
       - docker/**
@@ -16,9 +17,23 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/fa0311/dmmgameplayerfastlauncher
     steps:
       - uses: actions/checkout@v7
       - run: docker compose -f docker/docker-compose.yml build
       # The CLI and the settings window the desktop launchers call have to start inside the image
       - run: docker compose -f docker/docker-compose.yml run --rm --no-deps --entrypoint dgp dgpfl --help
       - run: docker compose -f docker/docker-compose.yml run --rm --no-deps --entrypoint dgp-gui dgpfl --help
+
+      # A tag publishes the image under its name. A release that is not a pre-release (no suffix) becomes latest as well
+      - name: Publish the image
+        if: github.ref_type == 'tag'
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag "$IMAGE:latest" "$IMAGE:${{ github.ref_name }}"
+          docker push "$IMAGE:${{ github.ref_name }}"
+          if [[ "${{ github.ref_name }}" != *-* ]]; then docker push "$IMAGE:latest"; fi

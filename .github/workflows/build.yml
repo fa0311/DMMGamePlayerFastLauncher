@@ -45,15 +45,20 @@ jobs:
             dist/DMMGamePlayerFastLauncher-Setup.exe
             dist/DMMGamePlayerFastLauncher.zip
 
+      # The notes begin with how to install this version, followed by the changes GitHub lists
+      - name: Write the release notes
+        if: github.ref_type == 'tag'
+        run: (Get-Content ".github\release-notes.md" -Raw).Replace("{{TAG}}", "${{ github.ref_name }}") | Set-Content "dist\release-notes.md"
+
       - name: Create draft release
         if: github.ref_type == 'tag' && !contains(github.ref_name, '-')
-        run: gh release create "${{ github.ref_name }}" --draft --generate-notes dist/DMMGamePlayerFastLauncher-Setup.exe dist/DMMGamePlayerFastLauncher.zip
+        run: gh release create "${{ github.ref_name }}" --draft --generate-notes --notes-file dist/release-notes.md dist/DMMGamePlayerFastLauncher-Setup.exe dist/DMMGamePlayerFastLauncher.zip
         env:
           GH_TOKEN: ${{ github.token }}
 
       # Published right away: it does not become the latest release, so the launcher does not announce it
       - name: Create pre-release
         if: github.ref_type == 'tag' && contains(github.ref_name, '-')
-        run: gh release create "${{ github.ref_name }}" --prerelease --generate-notes dist/DMMGamePlayerFastLauncher-Setup.exe dist/DMMGamePlayerFastLauncher.zip
+        run: gh release create "${{ github.ref_name }}" --prerelease --generate-notes --notes-file dist/release-notes.md dist/DMMGamePlayerFastLauncher-Setup.exe dist/DMMGamePlayerFastLauncher.zip
         env:
           GH_TOKEN: ${{ github.token }}
