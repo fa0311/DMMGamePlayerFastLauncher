@@ -146,6 +146,17 @@ class TestUpdate(GameFilesCase):
         self.assertEqual(self.updated(), [])
         self.assertEqual(file.read_bytes(), b"played")
 
+    def test_downloads_a_missing_file_that_is_not_to_be_checked(self):
+        self.files = self.game_files({"/a.bin": b"alpha"}, check_hash_flg=False)
+        self.assertEqual(self.updated(), ["/a.bin"])
+        self.assertEqual(self.directory.joinpath("a.bin").read_bytes(), b"alpha")
+
+    def test_deletes_a_file_marked_for_deletion_that_is_not_to_be_checked(self):
+        self.files = self.game_files({"/gone.bin": b"x"}, force_delete_flg=True, check_hash_flg=False)
+        file = self.write("/gone.bin", b"x")
+        self.assertEqual(self.updated(), [])
+        self.assertFalse(file.exists())
+
 
 class TestMark(GameFilesCase):
     """Whether a file is read again is decided by its size and modification time."""

@@ -138,11 +138,12 @@ class GameFiles:
 
     def outdated(self, directory: Path, verify: bool, progress: UpdateProgress) -> list[GameFile]:
         def is_outdated(file: GameFile) -> bool:
-            if not file.check_hash:
-                return False
             if file.force_delete:
                 file.path(directory).unlink(missing_ok=True)
                 return False
+            if not file.check_hash:
+                # A file the game changes itself, such as its settings: it only has to be there
+                return not file.path(directory).exists()
             if not verify and file.is_marked(directory):
                 return False
             if not file.is_intact(directory):
