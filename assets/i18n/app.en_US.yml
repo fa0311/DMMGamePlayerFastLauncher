@@ -150,13 +150,18 @@ en_US:
 
     add_keyword: Game Title
     add_keyword_tooltip: |-
-      Enter a part of the title and search.
+      Enter a part of the title and search. Searching with nothing entered shows all games.
       Games played in a browser are not included.
 
     add_search: Search
     add_adult: Search adult games (only if you are 18 or older)
-    add_keyword_not_entered: The game title is not entered.
-    add_not_found: No games were found.
+    add_found: '%{count} games'
+    add_more: Show more
+    add_show: Details
+    add_close: Close
+    add_added: Already in My Games
+    add_size: Download size
+    add_requirements: System requirements (%{target})
     add: Add to My Games
     add_success: Added to My Games.
     uninstall_detail: |-

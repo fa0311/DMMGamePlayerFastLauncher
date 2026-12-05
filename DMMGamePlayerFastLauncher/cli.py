@@ -13,7 +13,7 @@ from lib.browser import Browser, BrowserLogin
 from lib.dgp_session import DgpAgreementRequiredError, DgpLoginRequiredError, DgpSession, check_response
 from lib.game_files import GameFiles, UpdatePhase, UpdateProgress
 from lib.game_install import GameInstall, GameUninstall, PrefixProgramRunner
-from lib.game_store import GameAgreement, StoreGame
+from lib.game_store import GameAgreement, StoreSearch
 from lib.installed_games import DgpGameAlreadyInstalledError, InstalledGames
 from tqdm import tqdm
 
@@ -128,12 +128,12 @@ def main(
 @app.command()
 def search(
     context: typer.Context,
-    keyword: str = typer.Argument(..., help="Part of the title of a game."),
+    keyword: str = typer.Argument("", help="Part of the title of a game. Without it, every game is printed."),
     adult: bool = typer.Option(False, "--adult", help="Search the adult games instead."),
 ):
     """Print the product ID and the title of the free games of the store."""
     launcher: Launcher = context.obj
-    for game in StoreGame.search(launcher.session(adult), keyword, adult):
+    for game in StoreSearch.all(launcher.session(adult), keyword, adult):
         typer.echo(f"{game.product_id}\t{game.title}")
 
 

@@ -145,13 +145,18 @@ ja_JP:
 
     add_keyword: ゲームのタイトル
     add_keyword_tooltip: |-
-      タイトルの一部を入力して検索してください。
+      タイトルの一部を入力して検索してください。空のまま検索すると、すべてのゲームを表示します。
       ブラウザーで遊ぶゲームは対象外です。
 
     add_search: 検索
     add_adult: 成人向けゲームを検索する (18 歳以上の方のみ)
-    add_keyword_not_entered: ゲームのタイトルが入力されていません。
-    add_not_found: ゲームが見つかりませんでした。
+    add_found: '%{count} 件のゲーム'
+    add_more: さらに表示
+    add_show: 詳細
+    add_close: 閉じる
+    add_added: マイゲームに追加済み
+    add_size: ダウンロードサイズ
+    add_requirements: 動作環境 (%{target})
     add: マイゲームに追加する
     add_success: マイゲームに追加しました。
     uninstall_detail: |-
