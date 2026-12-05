@@ -1,5 +1,4 @@
 import logging
-import sys
 import traceback
 from base64 import b64encode
 from collections.abc import Callable
@@ -14,7 +13,7 @@ from lib.dgp_session import DgpSession
 from lib.error_message import error_message
 from lib.game_files import GameFiles, UpdateProgress
 from lib.game_run import GameRun
-from lib.process_manager import ProcessManager
+from lib.operating_system import OperatingSystem
 from lib.thread import threading_wrapper
 from lib.toast import ErrorWindow
 from models.setting_data import AppConfig
@@ -42,8 +41,9 @@ class GameLauncher(CTk):
     @threading_wrapper
     def thread(self, id: str, kill: bool = False, force_non_uac: bool = False):
         try:
-            if force_non_uac and not ProcessManager.admin_check():
-                ProcessManager.admin_run_wait([sys.executable, id, "--type", "kill-game"])
+            system = OperatingSystem.current()
+            if force_non_uac and system.needs_elevation():
+                system.admin_run_wait([*system.launcher_command(), id, "--type", "kill-game"])
             self.launch(id, kill, force_non_uac)
             self.quit()
         except Exception as e:
@@ -72,16 +72,19 @@ class GameLauncher(CTk):
             self.update_game(session, launch, directory)
             dgp_player.games.set_version(data.product_id.get(), launch["latest_version"])
 
+        system = OperatingSystem.current()
         run = GameRun(
+            system=system,
             data=data,
             title=launch["title"],
             directory=directory,
             exec_path=directory.joinpath(launch["exec_file_name"]).relative_to(directory),
             args=launch["execute_args"].split() + data.game_args.get().split(),
+            prefix=AppConfig.DATA.launch_prefix_command(),
         )
         if kill:
             run.run_and_kill()
-        elif launch["is_administrator"] and not ProcessManager.admin_check() and not force_non_uac:
+        elif launch["is_administrator"] and system.needs_elevation() and not force_non_uac:
             run.run_elevated()
         else:
             run.run()
@@ -89,7 +92,7 @@ class GameLauncher(CTk):
     @staticmethod
     def write_drm_auth_token(product_id: str, token: str) -> None:
         """Leave the token where the game expects DMM GAMES PLAYER to have put it."""
-        path = Env.DMM_GAME_PLAYER_HIDDEN_FOLDER.joinpath(b64encode(product_id.encode("utf-8")).decode("utf-8"))
+        path = OperatingSystem.current().drm_token_folder().joinpath(b64encode(product_id.encode("utf-8")).decode("utf-8"))
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(token)
 
@@ -145,7 +148,8 @@ class LanchLauncher(CTk):
         dgp_player.write_token(session.actauth)
 
         dmm_args = data.dgp_args.get().split()
-        process = ProcessManager.run(["DMMGamePlayer.exe"] + dmm_args, cwd=str(dgp_player.program_path.absolute()))
+        program = dgp_player.program_path.joinpath("DMMGamePlayer.exe").absolute()
+        process = OperatingSystem.current().run([*AppConfig.DATA.launch_prefix_command(), str(program), *dmm_args], cwd=program.parent)
 
         assert process.stdout is not None
         for line in process.stdout:

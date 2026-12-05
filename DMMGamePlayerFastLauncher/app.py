@@ -5,7 +5,7 @@ import customtkinter as ctk
 import i18n
 from component.tab_menu import TabMenuComponent
 from customtkinter import CTk, CTkFrame
-from static.config import AssetsPathConfig
+from lib.operating_system import OperatingSystem
 from tab.account import AccountTab
 from tab.game import GameTab
 from tab.help import HelpTab
@@ -24,7 +24,7 @@ class App(CTk):
         self.title("DMMGamePlayer Fast Launcher")
         self.geometry("900x600")
         self.protocol("WM_DELETE_WINDOW", sys.exit)
-        self.iconbitmap(default=str(AssetsPathConfig.ICON_MAIN))
+        OperatingSystem.current().set_window_icon(self)
         self.loder = loder
         self.tab = TabMenuComponent(self)
         loder(self)

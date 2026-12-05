@@ -226,6 +226,10 @@ zh_TW:
     save_success: 已儲存設定。
     dmm_game_player_program_folder: DMMGamePlayer 的程式資料夾
     dmm_game_player_data_folder: DMMGamePlayer 的資料資料夾
+    launch_prefix: 啟動命令前綴
+    launch_prefix_tooltip: |-
+      加在啟動遊戲以及遊戲附帶的安裝程式等的命令前面。
+      在 Linux 上請指定 wine 或 gamemoderun wine 等。在 Windows 上通常留空。
     lang: 語言
     theme: 佈景主題
     appearance: 外觀

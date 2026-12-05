@@ -6,12 +6,10 @@ from pathlib import Path
 import requests
 from lib.browser import BrowserLogin
 from lib.dgp_session import DgpLoginRequiredError, DgpSession, check_response
+from lib.operating_system import OperatingSystem
 from lib.transaction import Transaction
 from models.browser_config_data import BrowserConfigData
 from static.config import DataPathConfig
-from win32 import win32crypt
-
-TOKEN_DESCRIPTION = "DMMGamePlayerFastLauncher"
 
 
 class AccountNotFoundError(FileNotFoundError):
@@ -48,14 +46,15 @@ class Account:
         return DataPathConfig.BROWSER_CONFIG.joinpath(self.name).with_suffix(".json")
 
     def token(self) -> dict[str, str]:
-        """The stored access token. Only the Windows user who stored it can read it."""
+        """The stored access token. Only the user who stored it can read it."""
         if not self.token_path.exists():
             raise AccountNotFoundError(self.name)
-        _, token = win32crypt.CryptUnprotectData(self.token_path.read_bytes())
-        return json.loads(token.decode())
+        return json.loads(OperatingSystem.current().unprotect(self.token_path.read_bytes()).decode())
 
     def write_token(self, token: dict[str, str]) -> None:
-        self.token_path.write_bytes(win32crypt.CryptProtectData(json.dumps(token).encode(), TOKEN_DESCRIPTION))
+        # A new file can only be read by the user
+        self.token_path.touch(mode=0o600)
+        self.token_path.write_bytes(OperatingSystem.current().protect(json.dumps(token).encode()))
 
     def session(self) -> DgpSession:
         return DgpSession(self.token())

@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from lib.game_install import GameInstall, GameUninstall, ProgramRunner
+from lib.game_install import GameInstall, GameUninstall, PrefixProgramRunner, ProgramRunner
 from test_game_files import FakeResponse, FakeSession
 
 CONTENTS = {"/game.exe": b"exe", "/data/a.bin": b"alpha" * 100}
@@ -145,6 +145,13 @@ class TestGameUninstall(unittest.TestCase):
         self.uninstall(is_exec_uninstall_file=True, uninstall_file_name="uninstall.exe", uninstall_file_param="/S").run(self.game, runner)
         self.assertEqual(runner.runs, [(self.game.joinpath("uninstall.exe"), b"uninstaller", "/S", self.game, True, True)])
         self.assertTrue(self.game.joinpath("data", "a.bin").exists())
+
+
+class TestPrefixProgramRunner(unittest.TestCase):
+    def test_run(self):
+        with mock.patch("lib.game_install.subprocess.run") as run:
+            PrefixProgramRunner(["gamemoderun", "wine"]).run(Path("setup.exe"), "/S /v", Path("game"), admin=True)
+        run.assert_called_once_with(["gamemoderun", "wine", "setup.exe", "/S", "/v"], cwd=Path("game"), check=True)
 
 
 if __name__ == "__main__":
