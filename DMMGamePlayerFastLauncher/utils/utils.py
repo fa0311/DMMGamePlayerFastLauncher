@@ -6,7 +6,6 @@ import i18n
 from static.config import AssetsPathConfig
 
 
-
 def isinstance_filter[T](obj, cls: type[T]) -> list[T]:
     return list(filter(lambda x: isinstance(x, cls), obj))
 
