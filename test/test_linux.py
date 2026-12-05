@@ -29,6 +29,9 @@ class TestLinux(unittest.TestCase):
         self.assertFalse(self.system.uac)
         self.assertFalse(self.system.needs_elevation())
 
+    def test_games_folder_is_the_one_of_the_cli(self):
+        self.assertEqual(self.system.games_folder(), Path.home().joinpath("games"))
+
     def test_wine_folders(self):
         with mock.patch.dict(os.environ, {"WINEPREFIX": str(self.directory)}):
             self.assertEqual(self.system.dgp_program_folder(), self.directory.joinpath("drive_c", "Program Files", "DMMGamePlayer"))

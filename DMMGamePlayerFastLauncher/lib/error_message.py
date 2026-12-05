@@ -11,7 +11,7 @@ from lib.account import AccountNotFoundError, AccountTokenEmptyError
 from lib.browser import BrowserNotSelectedError
 from lib.dgp_player import DgpTokenNotFoundError, DMMAlreadyRunningException
 from lib.dgp_session import DgpDeviceCheckError, DgpLoginRequiredError
-from lib.installed_games import DgpGameAlreadyInstalledError, DgpGameNotInstalledError
+from lib.installed_games import DgpGameAlreadyInstalledError, DgpGameFolderNotFoundError, DgpGameNotInstalledError
 from lib.operating_system import AdminRunError
 
 
@@ -33,6 +33,11 @@ def _(error: DgpDeviceCheckError) -> str:
 @error_message.register
 def _(error: DgpGameNotInstalledError) -> str:
     return i18n.t("app.lib.game_not_installed", product_id=error.product_id)
+
+
+@error_message.register
+def _(error: DgpGameFolderNotFoundError) -> str:
+    return i18n.t("app.lib.game_folder_not_found", product_id=error.product_id, path=error.path)
 
 
 @error_message.register

@@ -14,6 +14,15 @@ class DgpGameNotInstalledError(LookupError):
         super().__init__(f"{product_id} is not installed")
 
 
+class DgpGameFolderNotFoundError(FileNotFoundError):
+    """A game is listed as installed, but its folder is gone."""
+
+    def __init__(self, product_id: str, path: Path):
+        self.product_id = product_id
+        self.path = path
+        super().__init__(f"The folder of {product_id} does not exist: {path}")
+
+
 class DgpGameAlreadyInstalledError(Exception):
     def __init__(self, product_id: str):
         self.product_id = product_id

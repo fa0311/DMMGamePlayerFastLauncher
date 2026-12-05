@@ -51,6 +51,10 @@ class OperatingSystem(ABC):
         """The folder the shortcuts are created in."""
 
     @abstractmethod
+    def games_folder(self) -> Path:
+        """Where the games are installed unless the user chooses another folder."""
+
+    @abstractmethod
     def dgp_program_folder(self) -> Path:
         """Where DMM GAMES PLAYER is installed by default."""
 

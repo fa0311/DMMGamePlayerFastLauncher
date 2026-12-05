@@ -28,6 +28,10 @@ class Linux(OperatingSystem):
             return Path.home().joinpath("Desktop")
         return Path(subprocess.run(["xdg-user-dir", "DESKTOP"], capture_output=True, text=True, check=True).stdout.strip())
 
+    def games_folder(self) -> Path:
+        # cli.py installs here as well, and it is the volume of the games in the Docker image
+        return Path.home().joinpath("games")
+
     def dgp_program_folder(self) -> Path:
         return self.wine_prefix().joinpath("drive_c", "Program Files", "DMMGamePlayer")
 

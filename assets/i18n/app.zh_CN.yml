@@ -304,6 +304,7 @@ zh_CN:
   lib:
     dmm_already_running: DMMGamePlayer 正在运行，因此无法启动。
     game_not_installed: "%{product_id} 尚未安装。请通过“游戏”中的“安装”或 DMMGamePlayer 进行安装。如果已通过 DMMGamePlayer 安装，请确认设置中的“DMMGamePlayer 的数据文件夹”是否正确。"
+    game_folder_not_found: "找不到 %{product_id} 的文件夹: %{path}\n请在“游戏”的“卸载”中将其从列表中移除，然后重新安装。"
     game_already_installed: "%{product_id} 已安装。如需更新，请使用“游戏”中的“更新”。"
     admin_run_error: 以管理员身份启动失败。请在用户账户控制对话框中选择“是”。(代码 %{code})
     login_required: 登录已过期。请在 DMMGamePlayer 中重新登录，或重新导入账户。

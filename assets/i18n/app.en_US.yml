@@ -306,6 +306,7 @@ en_US:
   lib:
     dmm_already_running: DMMGamePlayer is already running, so it could not be launched.
     game_not_installed: "%{product_id} is not installed. Install it with \"Install\" in \"Game\" or with DMMGamePlayer. If DMMGamePlayer has already installed it, make sure \"DMMGamePlayer Data Folder\" in the settings is correct."
+    game_folder_not_found: "The folder of %{product_id} does not exist: %{path}\nRemove it from the list with \"Uninstall\" in \"Game\", then install it again."
     game_already_installed: "%{product_id} is already installed. To update it, use \"Update\" in \"Game\"."
     admin_run_error: Failed to run as administrator. Please select "Yes" in the User Account Control dialog. (code %{code})
     login_required: Your login has expired. Log in again with DMMGamePlayer, or import the account again.

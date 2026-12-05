@@ -13,6 +13,7 @@ from lib.dgp_session import DgpSession
 from lib.error_message import error_message
 from lib.game_files import GameFiles, UpdateProgress
 from lib.game_run import GameRun
+from lib.installed_games import DgpGameFolderNotFoundError
 from lib.operating_system import OperatingSystem
 from lib.thread import threading_wrapper
 from lib.toast import ErrorWindow
@@ -71,6 +72,9 @@ class GameLauncher(CTk):
         if data.auto_update.get() and launch["latest_version"] != game["detail"]["version"]:
             self.update_game(session, launch, directory)
             dgp_player.games.set_version(data.product_id.get(), launch["latest_version"])
+
+        if not directory.is_dir():
+            raise DgpGameFolderNotFoundError(data.product_id.get(), directory)
 
         system = OperatingSystem.current()
         run = GameRun(

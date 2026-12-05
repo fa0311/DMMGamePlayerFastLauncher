@@ -47,6 +47,9 @@ class Windows(OperatingSystem):
 
         return WindowsPathlib.desktop()
 
+    def games_folder(self) -> Path:
+        return Path.home().joinpath("Games")
+
     def dgp_program_folder(self) -> Path:
         return Path(os.getenv("PROGRAMFILES", default="")).joinpath("DMMGamePlayer")
 
