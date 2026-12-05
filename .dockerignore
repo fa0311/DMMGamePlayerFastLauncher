@@ -1,7 +1,8 @@
-# The image is built from the CLI alone
+# What the image is built from
 *
 !pyproject.toml
 !uv.lock
 !DMMGamePlayerFastLauncher
+!assets
 !docker
 **/__pycache__

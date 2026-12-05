@@ -35,18 +35,19 @@ RUN cp -r /opt/workspaces-images/src/ubuntu/install/wine $INST_SCRIPTS/wine && b
 
 RUN rm -rf /opt/workspaces-images
 
-### Install DMMGamePlayerFastLauncher CLI
+### Install DMMGamePlayerFastLauncher: the CLI and the settings window
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends python3 \
+  && apt-get install -y --no-install-recommends python3 python3-tk fonts-noto-cjk \
   && rm -rf /var/lib/apt/lists/*
 COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /usr/local/bin/uv
-# The dependencies of cli.py, at the versions of uv.lock, in /opt/dgpfl-deps/.venv
+# The dependencies, at the versions of uv.lock, in /opt/dgpfl-deps/.venv
 COPY ./pyproject.toml ./uv.lock /opt/dgpfl-deps/
-RUN uv sync --directory /opt/dgpfl-deps --locked --no-default-groups --no-cache --python /usr/bin/python3
+RUN uv sync --directory /opt/dgpfl-deps --locked --no-group build --no-group dev --no-cache --python /usr/bin/python3
 COPY ./DMMGamePlayerFastLauncher /opt/dgpfl
+COPY ./assets /opt/dgpfl-assets
 
-COPY ./docker/bin/dgp /usr/local/bin/dgp
-RUN chmod +x /usr/local/bin/dgp
+COPY ./docker/bin/ /usr/local/bin/
+RUN chmod +x /usr/local/bin/dgp /usr/local/bin/dgp-gui
 
 ### Desktop launcher (copied to the home directory on startup by kasm profile sync)
 COPY ./docker/launch/ $HOME/Desktop/
