@@ -157,7 +157,6 @@ zh_TW:
     add_found: '%{count} 個遊戲'
     add_more: 顯示更多
     add_show: 詳細資訊
-    add_close: 關閉
     add_added: 已在「我的遊戲」中
     add_size: 下載大小
     add_requirements: 系統需求 (%{target})

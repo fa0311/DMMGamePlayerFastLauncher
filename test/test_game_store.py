@@ -36,8 +36,7 @@ class FakeSession:
         return FakeResponse(self.product)
 
     def store_button(self, product_id: str, game_type: str) -> FakeResponse:
-        button = {"download_game_info": {"product_id": product_id, "file_size": 1234}, "is_in_mygame": True}
-        return FakeResponse([{"download_game_info": {"product_id": "trial", "file_size": 1}, "is_in_mygame": False}, button])
+        return FakeResponse([{"download_game_info": {"product_id": "trial", "file_size": 1}}, {"download_game_info": {"product_id": product_id, "file_size": 1234}}])
 
     def game_type(self, product_id: str, floor: str, domain: str, adult: bool) -> FakeResponse:
         self.requested.append(("game_type", product_id, floor, domain, adult))
@@ -130,17 +129,11 @@ class TestStoreGameDetail(unittest.TestCase):
         self.assertEqual(detail.requirements, [("Windows", "CPU: any\nMemory: 4GB")])
         self.assertEqual(detail.pictures, ["https://pics/large.jpg"])
         self.assertEqual(detail.size, 1234)
-        self.assertTrue(detail.in_my_games)
 
     def test_fetch_a_page_with_nothing_on_it(self):
         product = dict.fromkeys(self.PRODUCT)
         detail = StoreGameDetail.fetch(FakeSession(product=product), CLIENT)
         self.assertEqual((detail.description, detail.notes, detail.facts, detail.requirements, detail.pictures), ("", [], [], [], []))
-
-    def test_add_to_my_games(self):
-        session = FakeSession(product=self.PRODUCT)
-        StoreGameDetail.fetch(session, CLIENT).add_to_my_games(session)
-        self.assertEqual(session.requested[-1], ("add_my_game", "client", "GCL"))
 
 
 class TestMyGame(unittest.TestCase):

@@ -88,7 +88,6 @@ class StoreGameDetail:
     requirements: list[tuple[str, str]]
     pictures: list[str]
     size: int
-    in_my_games: bool
 
     @classmethod
     def fetch(cls, session: DgpSession, game: StoreGame) -> StoreGameDetail:
@@ -105,11 +104,7 @@ class StoreGameDetail:
             requirements=[(x["target_os"], HtmlText.of(x["spec_html"])) for x in product["specs"] or []],
             pictures=[x["image_url"] for x in product["gallery_images"] or []],
             size=button["download_game_info"]["file_size"],
-            in_my_games=button["is_in_mygame"],
         )
-
-    def add_to_my_games(self, session: DgpSession) -> None:
-        check_response(session.add_my_game(self.game.product_id, self.game_type).json())
 
 
 @dataclass(frozen=True)

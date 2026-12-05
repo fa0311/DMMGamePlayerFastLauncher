@@ -279,6 +279,8 @@ class GameAddTab(CTkScrollableFrame):
     keyword: StringVar
     adult: BooleanVar
     search: StoreSearch | None
+    added: set[str]
+    rows: dict[str, StoreGameRow]
 
     def __init__(self, master: CTkBaseClass):
         super().__init__(master, fg_color="transparent")
@@ -287,6 +289,8 @@ class GameAddTab(CTkScrollableFrame):
         self.keyword = StringVar()
         self.adult = BooleanVar()
         self.search = None
+        self.added = set()
+        self.rows = {}
 
     def create(self):
         CTkLabel(self, text=i18n.t("app.game.add_detail"), justify=ctk.LEFT).pack(anchor=ctk.W)
@@ -300,8 +304,9 @@ class GameAddTab(CTkScrollableFrame):
         if self.search is not None:
             PaddingComponent(self, height=5).create()
             CTkLabel(self, text=i18n.t("app.game.add_found", count=len(self.search.games))).pack(anchor=ctk.W)
-            for game in self.search.games:
-                StoreGameRow(self, game, self.detail_callback).create()
+            self.rows = {x.product_id: StoreGameRow(self, x, self.detail_callback, self.add_callback).create() for x in self.search.games}
+            for product_id in self.added.intersection(self.rows):
+                self.rows[product_id].added()
             if self.search.has_more():
                 ButtonComponent(self, text=i18n.t("app.game.add_more"), command=self.more_callback).create()
         return self
@@ -313,7 +318,9 @@ class GameAddTab(CTkScrollableFrame):
 
     @error_toast
     def search_callback(self, variable: StringVar):
-        self.search = StoreSearch(self.session(), self.keyword.get(), self.adult.get())
+        session = self.session()
+        self.search = StoreSearch(session, self.keyword.get(), self.adult.get())
+        self.added = {x.product_id for x in MyGame.fetch(session)}
         self.more_callback()
 
     @error_toast
@@ -328,34 +335,47 @@ class GameAddTab(CTkScrollableFrame):
         session = self.session()
         StoreGameWindow(self, StoreGameDetail.fetch(session, game), session).create()
 
+    @error_toast
+    def add_callback(self, game: StoreGame):
+        game.add_to_my_games(self.session())
+        self.added.add(game.product_id)
+        self.toast.info(i18n.t("app.game.add_success"))
+        self.rows[game.product_id].added()
+
 
 class StoreGameRow(CTkFrame):
     """A game of the store in the list of the ones that have been found."""
 
     game: StoreGame
-    command: Callable[[StoreGame], None]
+    detail: Callable[[StoreGame], None]
+    add: Callable[[StoreGame], None]
+    add_button: CTkButton
 
-    def __init__(self, master: Misc, game: StoreGame, command: Callable[[StoreGame], None]):
+    def __init__(self, master: Misc, game: StoreGame, detail: Callable[[StoreGame], None], add: Callable[[StoreGame], None]):
         super().__init__(master)
         self.pack(fill=ctk.X, pady=3)
         self.game = game
-        self.command = command
+        self.detail = detail
+        self.add = add
 
     def create(self):
-        CTkButton(self, text=i18n.t("app.game.add_show"), command=lambda: self.command(self.game), width=0).pack(side=ctk.RIGHT, padx=10)
+        self.add_button = CTkButton(self, text=i18n.t("app.game.add"), command=lambda: self.add(self.game), width=0)
+        self.add_button.pack(side=ctk.RIGHT, padx=(0, 10))
+        CTkButton(self, text=i18n.t("app.game.add_show"), command=lambda: self.detail(self.game), width=0).pack(side=ctk.RIGHT, padx=5)
         CTkLabel(self, text=self.game.title, font=CTkFont(weight="bold"), anchor=ctk.W).pack(fill=ctk.X, padx=10, pady=(5, 0))
         CTkLabel(self, text=f"{self.game.genre}    {self.game.maker}", anchor=ctk.W).pack(fill=ctk.X, padx=10, pady=(0, 5))
         return self
 
+    def added(self):
+        self.add_button.configure(text=i18n.t("app.game.add_added"), state=ctk.DISABLED)
+
 
 class StoreGameWindow(CTkToplevel):
-    """What the store says about a game, with the button that adds it to My Games."""
+    """What the store says about a game."""
 
-    toast: ToastController
     detail: StoreGameDetail
     session: DgpSession
     pictures: CTkFrame
-    add_button: CTkButton
 
     PICTURES = 2
     PICTURE_WIDTH = 300
@@ -365,21 +385,12 @@ class StoreGameWindow(CTkToplevel):
         super().__init__(master)
         self.title(detail.game.title)
         self.geometry("680x640")
-        self.toast = ToastController(self)
         self.detail = detail
         self.session = session
 
     def create(self):
-        buttons = CTkFrame(self, fg_color="transparent")
-        buttons.pack(side=ctk.BOTTOM, fill=ctk.X, pady=10)
-        self.add_button = CTkButton(buttons, text=i18n.t("app.game.add"), command=self.add_callback)
-        self.add_button.pack(side=ctk.LEFT, fill=ctk.X, expand=True, padx=10)
-        if self.detail.in_my_games:
-            self.added()
-        CTkButton(buttons, text=i18n.t("app.game.add_close"), command=self.destroy).pack(side=ctk.LEFT, fill=ctk.X, expand=True, padx=10)
-
         body = CTkScrollableFrame(self, fg_color="transparent")
-        body.pack(fill=ctk.BOTH, expand=True, padx=10, pady=(10, 0))
+        body.pack(fill=ctk.BOTH, expand=True, padx=10, pady=10)
         self.text(body, self.detail.game.title, CTkFont(size=20, weight="bold"))
         self.pictures = CTkFrame(body, fg_color="transparent")
         self.pictures.pack(anchor=ctk.W, pady=5)
@@ -408,15 +419,6 @@ class StoreGameWindow(CTkToplevel):
         for image in images:
             size = (self.PICTURE_WIDTH, self.PICTURE_WIDTH * image.height // image.width)
             CTkLabel(self.pictures, text="", image=CTkImage(light_image=image, size=size)).pack(side=ctk.LEFT, padx=(0, 10))
-
-    @error_toast
-    def add_callback(self):
-        self.detail.add_to_my_games(self.session)
-        self.added()
-        self.toast.info(i18n.t("app.game.add_success"))
-
-    def added(self):
-        self.add_button.configure(text=i18n.t("app.game.add_added"), state=ctk.DISABLED)
 
 
 class GameUninstallTab(CTkScrollableFrame):

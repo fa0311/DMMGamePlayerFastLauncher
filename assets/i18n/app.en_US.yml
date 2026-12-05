@@ -158,7 +158,6 @@ en_US:
     add_found: '%{count} games'
     add_more: Show more
     add_show: Details
-    add_close: Close
     add_added: Already in My Games
     add_size: Download size
     add_requirements: System requirements (%{target})

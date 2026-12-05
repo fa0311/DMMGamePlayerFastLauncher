@@ -255,7 +255,7 @@ class DgpSession:
         return self.post_device_dgp(self.STORE_PRODUCT, json=payload)
 
     def store_button(self, product_id: str, game_type: str) -> requests.Response:
-        """What the button of the page of the game in the store is about: the size of the download, and whether it is in My Games."""
+        """What the button of the page of the game in the store is about: the size of the download."""
         payload = {"product_id": product_id, "game_type": game_type, "game_os": self.LAUNCH_GAME_OS}
         return self.post_device_dgp(self.STORE_BUTTON, json=payload)
 
