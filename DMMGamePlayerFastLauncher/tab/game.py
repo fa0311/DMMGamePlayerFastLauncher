@@ -27,7 +27,6 @@ from lib.game_files import GameFile, GameFiles, UpdateProgress
 from lib.game_install import GameInstall, GameUninstall
 from lib.game_store import GameAgreement, MyGame, StoreGame
 from lib.installed_games import DgpGameAlreadyInstalledError, InstalledGames
-from lib.process_manager import WindowsProgramRunner
 from lib.thread import threading_wrapper
 from lib.toast import InputError, ToastController, error_toast
 from models.setting_data import AppConfig
@@ -222,7 +221,7 @@ class GameInstallTab(CTkScrollableFrame):
         progress = UpdateProgress()
         box = CTkProgressWindow(self, progress).create()
         try:
-            install.download(base, WindowsProgramRunner(), progress)
+            install.download(base, AppConfig.DATA.program_runner(), progress)
         finally:
             box.destroy()
         dgp_player.games.add_game(install.content(base))
@@ -370,7 +369,7 @@ class GameUninstallTab(CTkScrollableFrame):
             raise InputError(i18n.t("app.game.uninstall_dmm_running"))
         game = dgp_player.games.game(self.product_id.get())
         session = Account(self.account_path.get()).valid_session()
-        GameUninstall.fetch(session, game["productId"], game["gameType"]).run(Path(game["detail"]["path"]), WindowsProgramRunner())
+        GameUninstall.fetch(session, game["productId"], game["gameType"]).run(Path(game["detail"]["path"]), AppConfig.DATA.program_runner())
         dgp_player.games.remove_game(game["productId"])
         # The widgets are rebuilt by the thread of the window, not by this one
         self.after(0, self.uninstalled_callback)

@@ -1,0 +1,37 @@
+# Linux デスクトップで使う
+
+設定画面（GUI）は Linux のデスクトップでも動きます。ゲームは Windows のプログラムなので、Wine などを通して起動します。配布しているのは Windows 用のインストーラーだけなので、Linux ではソースから実行します。
+
+画面を使わずにコマンドだけで操作したい場合は [CLI](CLI.md) を使ってください。
+
+## 必要なもの
+
+- Python 3.12 以降と Tk（Debian / Ubuntu では `python3-tk`）
+- Wine
+- ログインに使うブラウザ（Chrome・Edge・Firefox のいずれか）
+
+## 起動
+
+```sh
+git clone https://github.com/fa0311/DMMGamePlayerFastLauncher.git
+cd DMMGamePlayerFastLauncher
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python DMMGamePlayerFastLauncher/DMMGamePlayerFastLauncher.py
+```
+
+設定は、起動したときのフォルダーの `data/` に保存されます。
+
+## Windows との違い
+
+| 項目 | Linux での動き |
+|---|---|
+| ゲームの起動 | 設定の「起動コマンドの前置き」（既定は `wine`）を先頭に付けて起動する。`gamemoderun wine` のように複数の語を書ける |
+| ゲームの外部モジュール・インストーラー・アンインストーラー | 同じ前置きを付けて実行する |
+| インストール済みのゲームの一覧 | `~/.dmmgameplayerfastlauncher/dmmgame.cnf`。[CLI](CLI.md) と共通で、どちらで入れたゲームももう一方から見える |
+| ショートカット | デスクトップに `.desktop` ファイルを作る。アイコンはランチャーのものになる |
+| 管理者権限（UAC） | Wine には無いので、UAC に関するショートカットのボタンは出ない。管理者権限を求めるゲームも普通に起動する |
+| アクセストークン | 暗号化せず、本人だけが読める権限（600）のファイルに保存する。Windows では DPAPI で暗号化する |
+| DRM のトークン | Wine のプレフィックス（`$WINEPREFIX`、無ければ `~/.wine`）の `users/<ユーザー名>/.DMMGamePlayer` に置く |
+
+Wine のプレフィックスを変えるときは、`WINEPREFIX` を設定してからランチャーを起動してください。ショートカットから起動するときも同じ環境変数が要るので、前置きを `env WINEPREFIX=/path/to/prefix wine` のように書くと確実です。

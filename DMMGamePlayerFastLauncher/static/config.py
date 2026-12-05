@@ -25,6 +25,7 @@ class AssetsPathConfig(Dump):
     THEMES = PATH.joinpath("themes")
 
     ICON_MAIN = ICONS.joinpath("DMMGamePlayerFastLauncher.ico")
+    ICON_MAIN_PNG = ICONS.joinpath("DMMGamePlayerFastLauncher.png")
 
     SCHTASKS = TEMPLATE.joinpath("schtasks.xml")
     SHORTCUT = TEMPLATE.joinpath("shortcut.ps1")

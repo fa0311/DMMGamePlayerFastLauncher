@@ -1,3 +1,4 @@
+import sys
 import tempfile
 import tkinter
 import unittest
@@ -50,6 +51,11 @@ class TestAccount(unittest.TestCase):
     def test_login_stores_the_token(self):
         self.assertEqual(self.login().get_access_token(), "new")
         self.assertEqual(self.account.session().get_access_token(), "new")
+
+    @unittest.skipIf(sys.platform == "win32", "Windows protects the token with DPAPI instead")
+    def test_token_is_only_readable_by_the_user(self):
+        self.login()
+        self.assertEqual(self.account.token_path.stat().st_mode & 0o777, 0o600)
 
     def test_login_keeps_the_browser_profile(self):
         self.login()

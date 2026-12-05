@@ -88,7 +88,9 @@ def loder(master: LanchLauncher):
     if AppConfig.DATA.theme_font.get() == "i18n":
         i18n_font = i18n.t("app.font.main")
         if i18n_font not in font.families():
+            # The fonts of the languages are the ones Windows comes with
             logging.warning(f"Font {i18n_font} not found")
+            i18n_font = font.nametofont("TkDefaultFont").actual("family")
         ThemeManager.theme["CTkFont"]["family"] = i18n_font
     elif AppConfig.DATA.theme_font.get() == "os":
         os_default_font = font.nametofont("TkDefaultFont").config()

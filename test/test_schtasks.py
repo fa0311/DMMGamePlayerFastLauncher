@@ -2,9 +2,8 @@ import sys
 import time
 import unittest
 
-from lib.process_manager import Schtasks
+from lib.windows import Schtasks, Windows
 from static.config import DataPathConfig
-from static.env import Env
 
 
 @unittest.skipUnless(sys.platform == "win32", "Windows only")
@@ -14,7 +13,7 @@ class TestSchtasks(unittest.TestCase):
     def register(self, name: str) -> str:
         DataPathConfig.SCHTASKS.mkdir(parents=True, exist_ok=True)
         task = Schtasks(name)
-        registered = Env.SYSTEM32.joinpath("Tasks", task.name.lstrip("\\"))
+        registered = Windows().schtasks.parent.joinpath("Tasks", task.name.lstrip("\\"))
         task.set()
         try:
             for _ in range(30):

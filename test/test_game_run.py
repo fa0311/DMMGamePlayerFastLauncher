@@ -1,3 +1,4 @@
+import dataclasses
 import subprocess
 import tkinter
 import unittest
@@ -23,9 +24,9 @@ class TestGameRun(unittest.TestCase):
         self.data = ShortcutData()
         self.data.product_id.set("game")
         self.directory = Path("games").joinpath("game")
-        self.game = GameRun(data=self.data, title="Title", directory=self.directory, exec_path=Path("game.exe"), args=["/token=a"])
+        self.manager = mock.Mock()
+        self.game = GameRun(system=self.manager, data=self.data, title="Title", directory=self.directory, exec_path=Path("game.exe"), args=["/token=a"], prefix=[])
 
-        self.manager = self.patch("lib.game_run.ProcessManager")
         self.manager.run.return_value = FakeProcess()
         self.processes = self.patch("lib.game_run.ProcessIdManager").return_value.new_process.return_value
         self.presence = self.patch("lib.game_run.start_rich_presence")
@@ -41,9 +42,15 @@ class TestGameRun(unittest.TestCase):
     def test_run(self):
         with mock.patch.object(GameRun, "RELAUNCH_SECONDS", 0):
             self.game.run()
-        self.manager.run.assert_called_once_with(["game.exe", "/token=a"], cwd=str(self.directory))
+        self.manager.run.assert_called_once_with(["game.exe", "/token=a"], cwd=self.directory)
         self.presence.assert_called_once_with(100, "game", "Title", True)
         self.kill_children.assert_called_once_with(None)
+
+    def test_run_with_prefix(self):
+        game = dataclasses.replace(self.game, prefix=["gamemoderun", "wine"])
+        with mock.patch.object(GameRun, "RELAUNCH_SECONDS", 0):
+            game.run()
+        self.manager.run.assert_called_once_with(["gamemoderun", "wine", "game.exe", "/token=a"], cwd=self.directory)
 
     def test_run_without_rich_presence(self):
         self.data.rich_presence.set(False)
@@ -55,7 +62,7 @@ class TestGameRun(unittest.TestCase):
         self.data.external_tool_path.set("tool.exe")
         with mock.patch.object(GameRun, "RELAUNCH_SECONDS", 0):
             self.game.run()
-        self.assertEqual(self.manager.run.call_args_list[1], mock.call(["tool.exe"], cwd=str(self.directory)))
+        self.assertEqual(self.manager.run.call_args_list[1], mock.call(["tool.exe"], cwd=self.directory))
         self.kill_children.assert_called_once_with(100)
 
     def test_run_follows_a_relaunched_game(self):
@@ -75,7 +82,7 @@ class TestGameRun(unittest.TestCase):
         self.processes.search.return_value = 300
         with mock.patch.object(GameRun, "RELAUNCH_SECONDS", 0):
             self.game.run_elevated()
-        self.manager.admin_run.assert_called_once_with(["game.exe", "/token=a"], cwd=str(self.directory))
+        self.manager.admin_run.assert_called_once_with(["game.exe", "/token=a"], cwd=self.directory)
         self.processes.search.assert_called_once_with(self.game.exe)
         self.presence.assert_called_once_with(300, "game", "Title", True)
         self.pid_exists.assert_called_once_with(300)
@@ -86,7 +93,7 @@ class TestGameRun(unittest.TestCase):
         self.processes.search_or_none.return_value = 400
         with mock.patch.object(GameRun, "RELAUNCH_SECONDS", 0):
             self.game.run_elevated()
-        self.assertEqual(self.manager.admin_run.call_args_list[1], mock.call(["tool.exe"], cwd=str(self.directory)))
+        self.assertEqual(self.manager.admin_run.call_args_list[1], mock.call(["tool.exe"], cwd=self.directory))
         self.kill_children.assert_called_once_with(400)
 
     def test_run_and_kill(self):

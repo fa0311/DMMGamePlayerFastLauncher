@@ -1,11 +1,11 @@
 import json
-import os
 
 import customtkinter as ctk
 import i18n
 from component.component import CheckBoxComponent, ConfirmWindow, DirectoryPathComponent, EntryComponent, OptionMenuComponent, OptionMenuTupleComponent, PaddingComponent
 from component.tab_menu import TabMenuComponent
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkScrollableFrame, CTkSlider
+from lib.operating_system import OperatingSystem
 from lib.toast import ToastController, error_toast
 from models.setting_data import AppConfig, DeviceData, SettingData
 from static.config import AssetsPathConfig, DataPathConfig
@@ -53,6 +53,8 @@ class SettingEditTab(CTkScrollableFrame):
     def create(self):
         DirectoryPathComponent(self, text=i18n.t("app.setting.dmm_game_player_program_folder"), variable=self.data.dmm_game_player_program_folder, required=True).create()
         DirectoryPathComponent(self, text=i18n.t("app.setting.dmm_game_player_data_folder"), variable=self.data.dmm_game_player_data_folder, required=True).create()
+        text = i18n.t("app.setting.launch_prefix")
+        EntryComponent(self, text=text, tooltip=i18n.t("app.setting.launch_prefix_tooltip"), variable=self.data.launch_prefix).create()
         OptionMenuTupleComponent(self, text=i18n.t("app.setting.lang"), values=self.lang, variable=self.data.lang).create()
         OptionMenuComponent(self, text=i18n.t("app.setting.theme"), values=self.theme, variable=self.data.theme).create()
         OptionMenuComponent(self, text=i18n.t("app.setting.appearance"), values=["light", "dark", "system"], variable=self.data.appearance_mode).create()
@@ -145,4 +147,4 @@ class SettingOtherTab(CTkScrollableFrame):
 
     @error_toast
     def open_folder_callback(self):
-        os.startfile(DataPathConfig.DATA)
+        OperatingSystem.current().open_folder(DataPathConfig.DATA)

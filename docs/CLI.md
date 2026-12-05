@@ -1,6 +1,6 @@
 # CLI（Linux 向け）
 
-`DMMGamePlayerFastLauncher/cli.py` は、Linux で DMM GAMES のゲームをインストール・更新し、Wine で起動するための CLI です。DMM GAMES PLAYER は要りません。[dmm-game-docker](https://github.com/fa0311/dmm-game-docker) がこれを使っています。
+`DMMGamePlayerFastLauncher/cli.py` は、Linux で DMM GAMES のゲームをインストール・更新し、Wine で起動するための CLI です。DMM GAMES PLAYER は要りません。画面で操作したい場合は [Linux デスクトップで使う](LINUX.md) を見てください。[dmm-game-docker](https://github.com/fa0311/dmm-game-docker) がこれを使っています。
 
 ```sh
 pip install -r requirements.cli.txt
@@ -30,6 +30,7 @@ python DMMGamePlayerFastLauncher/cli.py launch mementomori
 - 成人向けのゲームは、`add`・`install`・`remove` に `--game-type ACL` を付けます（既定は `GCL`）。
 - 利用規約に未同意のゲームを `install` すると、規約を表示して同意するか尋ねます。`--agree` を付けると尋ねずに同意します。
 - ゲームが外部モジュールや専用インストーラー（多くは VC++ のランタイム）を持っていれば、`install` がそれを Wine で実行します。
+- Windows のプログラムは、すべて `--launch-prefix`（既定は `wine`、環境変数 `DGP_LAUNCH_PREFIX` でも指定できる）を先頭に付けて実行します。`python DMMGamePlayerFastLauncher/cli.py --launch-prefix "gamemoderun wine" launch mementomori` のように、コマンドの前に書きます。
 
 ## 保存されるもの
 

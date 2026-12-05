@@ -34,6 +34,8 @@ Start `%AppData%\DMMGamePlayerFastLauncher\DMMGamePlayerFastLauncher.exe`.
 
 [Detailed instructions](/docs/README-advance.md)
 
+It also runs on a Linux desktop. [Using it on a Linux desktop (Japanese)](/docs/LINUX.md)
+
 ## Contribute
 
 ### Development
