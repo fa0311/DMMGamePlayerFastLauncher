@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=DMMGamePlayerFastLauncher
+Comment=Settings window of DMMGamePlayerFastLauncher
+Exec=dgp-gui
+Icon=/opt/dgpfl-assets/icons/DMMGamePlayerFastLauncher.png
+Terminal=false
+Categories=Game;

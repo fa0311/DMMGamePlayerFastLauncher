@@ -1,0 +1,9 @@
+#!/bin/bash
+# The settings window of DMMGamePlayerFastLauncher. It keeps its settings in data/ of the folder it is started in,
+# which is put in the volume of the CLI so that they outlive the container.
+set -euo pipefail
+directory="$HOME/.dmmgameplayerfastlauncher/gui"
+mkdir -p "$directory"
+ln -sfn /opt/dgpfl-assets "$directory/assets"
+cd "$directory"
+exec /opt/dgpfl-deps/.venv/bin/python /opt/dgpfl/DMMGamePlayerFastLauncher.py "$@"

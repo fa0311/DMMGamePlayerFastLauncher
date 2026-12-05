@@ -10,6 +10,7 @@ on:
       - pyproject.toml
       - uv.lock
       - DMMGamePlayerFastLauncher/**
+      - assets/**
       - .github/workflows/docker.yml
 
 jobs:
@@ -18,5 +19,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker compose -f docker/docker-compose.yml build
-      # The CLI the desktop launchers call has to start inside the image
+      # The CLI and the settings window the desktop launchers call have to start inside the image
       - run: docker compose -f docker/docker-compose.yml run --rm --no-deps --entrypoint dgp dgpfl --help
+      - run: docker compose -f docker/docker-compose.yml run --rm --no-deps --entrypoint dgp-gui dgpfl --help

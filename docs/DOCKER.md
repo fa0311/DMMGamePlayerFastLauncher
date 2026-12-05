@@ -1,7 +1,7 @@
 # Docker で使う
 
 DMM GAMES のゲームを、DMM GAMES PLAYER なしで Docker の中の Wine で動かします。
-ブラウザーから操作できるデスクトップ（[Kasm](https://github.com/kasmtech/workspaces-images)）に、[CLI](CLI.md) を入れたイメージです。Dockerfile などは [`docker/`](../docker) にあります。
+ブラウザーから操作できるデスクトップ（[Kasm](https://github.com/kasmtech/workspaces-images)）に、[CLI](CLI.md) と設定画面を入れたイメージです。Dockerfile などは [`docker/`](../docker) にあります。
 
 ## 使い方
 
@@ -32,6 +32,15 @@ dgp remove mementomori
 ```
 
 `uninstall` はゲームのファイルを消し、`remove` はマイゲームから外します。Wine の代わりに別のコマンドを通して起動するときは、`dgp --launch-prefix "gamemoderun wine" launch mementomori` のように指定します（環境変数 `DGP_LAUNCH_PREFIX` でも指定できます）。
+
+## 設定画面
+
+デスクトップの **DMMGamePlayerFastLauncher** で、Windows 版と同じ設定画面が開きます（[Linux デスクトップで使う](LINUX.md) と同じ動きです）。アカウントの登録、ゲームのインストール・アンインストール、ショートカットの作成ができます。
+
+- インストール済みのゲームの一覧は CLI と共通です。どちらで入れたゲームも、もう一方から見えます。
+- ログインは CLI とは別に持ちます。設定画面で使うアカウントは、設定画面の「アカウント」で登録してください。
+- 設定は `data` ボリュームの `gui/` に保存されます。
+- 作ったショートカットはデスクトップに置かれます。デスクトップはボリュームではないので、コンテナーを作り直すと消えます。設定は残るので、ショートカットの編集から作り直せます。
 
 ## 保存されるもの
 
