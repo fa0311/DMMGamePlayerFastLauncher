@@ -6,7 +6,8 @@
 
 ## 必要なもの
 
-- Python 3.12 以降と Tk（Debian / Ubuntu では `python3-tk`）
+- [uv](https://docs.astral.sh/uv/)
+- システムの Python 3.12 以降と Tk（Debian / Ubuntu では `python3-tk`）
 - Wine
 - ログインに使うブラウザ（Chrome・Edge・Firefox のいずれか）
 
@@ -15,10 +16,11 @@
 ```sh
 git clone https://github.com/fa0311/DMMGamePlayerFastLauncher.git
 cd DMMGamePlayerFastLauncher
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python DMMGamePlayerFastLauncher/DMMGamePlayerFastLauncher.py
+uv sync --python /usr/bin/python3
+uv run python DMMGamePlayerFastLauncher/DMMGamePlayerFastLauncher.py
 ```
+
+Python はシステムのものを指定します。uv が用意する Python の Tk はフォントを滑らかに描けず、日本語が読みにくくなるためです。
 
 設定は、起動したときのフォルダーの `data/` に保存されます。
 

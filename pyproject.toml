@@ -1,3 +1,45 @@
+[project]
+name = "dmmgameplayerfastlauncher"
+# The version of the launcher is Env.VERSION in static/env.py
+version = "0"
+requires-python = ">=3.10"
+# What cli.py needs. It runs on Linux with these alone: `uv sync --no-default-groups`
+dependencies = [
+    "requests",
+    "selenium",
+    "tqdm",
+    "typer",
+    "urllib3",
+]
+
+[dependency-groups]
+# The settings window and the launch from a shortcut
+gui = [
+    "coloredlogs",
+    "customtkinter",
+    "i18nice[yaml]",
+    "pillow",
+    "psutil",
+    "pycryptodome",
+    "pypresence",
+    "pywin32; sys_platform == 'win32'",
+    "tkinter-colored-logging-handlers",
+    "windows-pathlib; sys_platform == 'win32'",
+]
+build = [
+    "pyinstaller",
+    "pyinstaller-hooks-contrib",
+]
+dev = [
+    "pyyaml",
+    "ruff",
+]
+
+[tool.uv]
+# Not a package: the launcher is run from the source tree or built with PyInstaller
+package = false
+default-groups = ["gui", "build", "dev"]
+
 [tool.ruff]
 # cli.py runs on Python 3.10 (dmm-game-docker, Ubuntu 22.04). The launcher itself is built with 3.12.
 target-version = "py310"
