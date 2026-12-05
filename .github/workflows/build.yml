@@ -13,7 +13,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
 
       # A pre-release tag is Env.VERSION followed by a suffix: v6.5.0-rc.1
       - name: Check that the tag matches Env.VERSION
