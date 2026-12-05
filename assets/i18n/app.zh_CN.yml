@@ -17,7 +17,6 @@ zh_CN:
     edit: 编辑快捷方式
     launch_create: 快速启动 GamePlayer
     launch_edit: 编辑快速启动 GamePlayer
-    account_import: 导入（不推荐）
     account_edit: 编辑账户
     import_browser: 从浏览器导入
     device: 注册设备
@@ -176,20 +175,12 @@ zh_CN:
     remove_success: 已从我的游戏中删除。
 
   account:
-    import_detail: |-
-      将您的 DMMGamePlayer 账户信息导入 DMMGamePlayerFastLauncher。
-      不推荐使用此操作。建议改为从浏览器导入。
-
     filename_tooltip: |-
       请为这个账户起一个名称。
       使用半角英文字母和数字以外的字符可能会导致问题。
-    import: 导入
     filename: 文件名
     filename_not_entered: 未输入文件名。
     filename_already_exists: 该文件名已存在。
-    import_error: 导入失败。
-    import_success: 导入成功。
-
     file_select: 选择文件
 
     import_browser_detail: 启动浏览器，导入 DMMGamePlayer 的账户信息。
