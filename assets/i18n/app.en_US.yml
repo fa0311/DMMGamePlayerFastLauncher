@@ -158,10 +158,10 @@ en_US:
     add_found: '%{count} games'
     add_more: Show more
     add_show: Details
-    add_added: Already in My Games
+    add_added: Added
     add_size: Download size
     add_requirements: System requirements (%{target})
-    add: Add to My Games
+    add: Add
     add_success: Added to My Games.
     uninstall_detail: |-
       Uninstalls an installed game without DMMGamePlayer.

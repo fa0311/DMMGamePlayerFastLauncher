@@ -156,10 +156,10 @@ zh_CN:
     add_found: '%{count} 个游戏'
     add_more: 显示更多
     add_show: 详情
-    add_added: 已在“我的游戏”中
+    add_added: 已添加
     add_size: 下载大小
     add_requirements: 系统要求 (%{target})
-    add: 添加到我的游戏
+    add: 添加
     add_success: 已添加到“我的游戏”。
     uninstall_detail: |-
       无需使用 DMMGamePlayer 即可卸载已安装的游戏。
