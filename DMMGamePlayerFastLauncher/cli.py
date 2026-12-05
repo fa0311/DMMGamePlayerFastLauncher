@@ -15,6 +15,7 @@ from lib.game_files import GameFiles, UpdatePhase, UpdateProgress
 from lib.game_install import GameInstall, GameUninstall, PrefixProgramRunner
 from lib.game_store import GameAgreement, StoreGame
 from lib.installed_games import DgpGameAlreadyInstalledError, InstalledGames
+from lib.wine import DrmAuthToken, WinePrefix
 from tqdm import tqdm
 
 app = typer.Typer(help="Install, update and launch the games of DMM GAMES on Linux, with Wine.", no_args_is_help=True)
@@ -234,6 +235,9 @@ def launch(
         with ProgressBar(progress):
             GameFiles.fetch(session, response["sign"], response["file_list_url"]).update(directory, progress=progress)
         launcher.installed.set_version(product_id, response["latest_version"])
+
+    if response.get("drm_auth_token") is not None:
+        DrmAuthToken.write(WinePrefix.current().user_profile(), product_id, response["drm_auth_token"])
 
     os.chdir(directory)
     command = [*launcher.launch_prefix, response["exec_file_name"], *shlex.split(response["execute_args"])]

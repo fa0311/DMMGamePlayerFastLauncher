@@ -63,8 +63,8 @@ class OperatingSystem(ABC):
         """Where the list of the installed games, dmmgame.cnf, is kept by default."""
 
     @abstractmethod
-    def drm_token_folder(self) -> Path:
-        """Where a game expects DMM GAMES PLAYER to have left its DRM token."""
+    def user_profile(self) -> Path:
+        """%USERPROFILE% as a game sees it."""
 
     @abstractmethod
     def launch_prefix(self) -> str:

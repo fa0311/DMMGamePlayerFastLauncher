@@ -1,6 +1,5 @@
 import logging
 import traceback
-from base64 import b64encode
 from collections.abc import Callable
 from pathlib import Path
 
@@ -17,6 +16,7 @@ from lib.installed_games import DgpGameFolderNotFoundError
 from lib.operating_system import OperatingSystem
 from lib.thread import threading_wrapper
 from lib.toast import ErrorWindow
+from lib.wine import DrmAuthToken
 from models.setting_data import AppConfig
 from models.shortcut_data import LauncherShortcutData, ShortcutData
 from static.config import DataPathConfig
@@ -66,7 +66,7 @@ class GameLauncher(CTk):
         launch = response["data"]
 
         if launch.get("drm_auth_token") is not None:
-            self.write_drm_auth_token(data.product_id.get(), launch["drm_auth_token"])
+            DrmAuthToken.write(OperatingSystem.current().user_profile(), data.product_id.get(), launch["drm_auth_token"])
 
         directory = Path(game["detail"]["path"])
         if data.auto_update.get() and launch["latest_version"] != game["detail"]["version"]:
@@ -92,13 +92,6 @@ class GameLauncher(CTk):
             run.run_elevated()
         else:
             run.run()
-
-    @staticmethod
-    def write_drm_auth_token(product_id: str, token: str) -> None:
-        """Leave the token where the game expects DMM GAMES PLAYER to have put it."""
-        path = OperatingSystem.current().drm_token_folder().joinpath(b64encode(product_id.encode("utf-8")).decode("utf-8"))
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(token)
 
     def update_game(self, session: DgpSession, launch: dict, directory: Path) -> None:
         """Download the files of the latest version, showing the progress."""
