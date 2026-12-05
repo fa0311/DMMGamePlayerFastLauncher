@@ -3,6 +3,8 @@ ARG BASE_TAG="develop"
 ARG BASE_IMAGE="core-ubuntu-noble"
 FROM kasmweb/$BASE_IMAGE:$BASE_TAG
 
+LABEL org.opencontainers.image.source="https://github.com/fa0311/DMMGamePlayerFastLauncher"
+
 USER root
 
 ENV HOME /home/kasm-default-profile

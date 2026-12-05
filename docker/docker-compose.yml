@@ -3,6 +3,8 @@ name: dmm-game-docker
 
 services:
   dgpfl:
+    # The published image. `--build` builds it from this repository instead
+    image: ghcr.io/fa0311/dmmgameplayerfastlauncher:latest
     build:
       context: ..
       dockerfile: docker/Dockerfile
