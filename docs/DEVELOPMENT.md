@@ -95,7 +95,7 @@ python tools\dgp_version.py
 |---|---|
 | `DMMGamePlayerFastLauncher.py` | エントリポイント。引数に応じて設定画面（`app.py`）か起動処理（`launch.py`）を開く |
 | `launch.py` | ショートカットから起動されたときの処理。`GameLauncher` がゲームを、`LanchLauncher` が DMM GAMES PLAYER を起動する |
-| `cli.py` | Linux（[dmm-game-docker](https://github.com/fa0311/dmm-game-docker)）向けの CLI。`search`・`add`（マイゲームに追加）・`install`・`update`・`uninstall`・`remove`（マイゲームから削除）・`launch`（Wine で起動）・`list` |
+| `cli.py` | Linux 向けの CLI。[Docker のイメージ](DOCKER.md)が使う。`search`・`add`（マイゲームに追加）・`install`・`update`・`uninstall`・`remove`（マイゲームから削除）・`launch`（Wine で起動）・`list` |
 | `lib/dgp_session.py` | `DgpSession`：DMM GAMES PLAYER の API クライアント。API のエラーは `DgpApiError` とそのサブクラス |
 | `lib/game_files.py` | `GameFiles`：ゲームの最新版のファイル一覧と、その検査・ダウンロード。検査済みのファイルは更新日時を一覧の値に揃えておき、次回はサイズと更新日時が同じなら中身を読まない。`verify=True` は全ファイルを読む |
 | `lib/game_install.py` | `GameInstall`：マイゲームのゲームを、install API の応答をもとに DMM GAMES PLAYER と同じ順（外部モジュール→専用インストーラー→ファイル）・同じ場所・同じ記録（`dmmgame.cnf`）でインストールする。`GameUninstall`：uninstall API の応答をもとに、専用のアンインストーラーの実行かフォルダーの削除でアンインストールする |

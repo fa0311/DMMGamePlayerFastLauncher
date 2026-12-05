@@ -1,0 +1,23 @@
+# The name the volumes are kept under. It is the one of dmm-game-docker, where this image came from
+name: dmm-game-docker
+
+services:
+  dgpfl:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: dgpfl
+    ports:
+      - "6951:6901"
+    environment:
+      - VNC_PW=password # user: kasm_user
+    shm_size: "2gb"
+    volumes:
+      - games:/home/kasm-user/games
+      - wine:/home/kasm-user/.wine
+      - data:/home/kasm-user/.dmmgameplayerfastlauncher
+
+volumes:
+  games:
+  wine:
+  data:

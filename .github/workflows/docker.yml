@@ -1,0 +1,22 @@
+name: docker
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    paths:
+      - docker/**
+      - .dockerignore
+      - pyproject.toml
+      - uv.lock
+      - DMMGamePlayerFastLauncher/**
+      - .github/workflows/docker.yml
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose -f docker/docker-compose.yml build
+      # The CLI the desktop launchers call has to start inside the image
+      - run: docker compose -f docker/docker-compose.yml run --rm --no-deps --entrypoint dgp dgpfl --help

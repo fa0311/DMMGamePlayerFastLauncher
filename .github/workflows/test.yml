@@ -37,7 +37,7 @@ jobs:
       - run: uv run --no-sync ruff format --check .
       - run: uv run --no-sync python tools/i18n.py
 
-  # cli.py runs on Linux (dmm-game-docker: Ubuntu 22.04, Python 3.10) with the dependencies of the project alone
+  # cli.py runs on Linux (the Docker image: Ubuntu 22.04, Python 3.10) with the dependencies of the project alone
   cli:
     runs-on: ubuntu-latest
     steps:
