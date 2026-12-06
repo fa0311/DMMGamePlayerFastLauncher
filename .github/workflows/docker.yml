@@ -29,6 +29,8 @@ jobs:
       - run: docker compose -f docker/docker-compose.yml run --rm --no-deps --entrypoint dgp dgpfl --help
       - run: docker compose -f docker/docker-compose.yml run --rm --no-deps --entrypoint dgp-gui dgpfl --help
       - run: docker compose -f docker/docker-compose.yml run --rm --no-deps --entrypoint test dgpfl -s /opt/dgpfl-assets/license/LICENSE
+      # Wine is started through docker/bin/wine, which starts the real one. Wine itself does not run on the runner
+      - run: docker compose -f docker/docker-compose.yml run --rm --no-deps --entrypoint bash dgpfl -c 'test -x /usr/bin/wine && test "$(command -v wine)" = /usr/local/bin/wine && test -s /opt/dgpfl-wine/japanese-fonts.reg && locale -a | grep -qi "ja_JP.utf-\?8"'
 
       # A tag publishes the image under its name. A release that is not a pre-release (no suffix) becomes latest as well
       - name: Publish the image

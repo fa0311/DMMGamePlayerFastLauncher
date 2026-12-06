@@ -1,0 +1,13 @@
+#!/bin/bash
+# Wine as the games of DMM expect it. This file comes before the real wine in PATH.
+# - A Japanese locale: programs that are not Unicode show garbled text in any other one.
+# - Japanese fonts: Wine looks for the fonts of Windows by name, and draws boxes when they are missing.
+#   The fonts are registered once per prefix, which is a volume and so is not there when the image is built.
+set -euo pipefail
+export LANG=ja_JP.UTF-8 LC_ALL=ja_JP.UTF-8
+marker="${WINEPREFIX:-$HOME/.wine}/.dgpfl-japanese-fonts"
+if [ ! -e "$marker" ]; then
+  /usr/bin/wine reg import /opt/dgpfl-wine/japanese-fonts.reg
+  touch "$marker"
+fi
+exec /usr/bin/wine "$@"

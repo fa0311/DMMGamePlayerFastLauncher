@@ -39,7 +39,8 @@ RUN rm -rf /opt/workspaces-images
 
 ### Install DMMGamePlayerFastLauncher: the CLI and the settings window
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends python3 python3-tk fonts-noto-cjk \
+  && apt-get install -y --no-install-recommends python3 python3-tk fonts-noto-cjk locales \
+  && locale-gen ja_JP.UTF-8 \
   && rm -rf /var/lib/apt/lists/*
 COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /usr/local/bin/uv
 # The dependencies, at the versions of uv.lock, in /opt/dgpfl-deps/.venv
@@ -51,8 +52,10 @@ COPY ./assets /opt/dgpfl-assets
 COPY ./LICENSE ./tools/licenses.py /opt/dgpfl-deps/
 RUN /opt/dgpfl-deps/.venv/bin/python /opt/dgpfl-deps/licenses.py /opt/dgpfl-deps/LICENSE /opt/dgpfl-assets/license/LICENSE
 
+# bin/wine comes before the real wine in PATH and starts it with a Japanese locale and Japanese fonts
+COPY ./docker/wine/ /opt/dgpfl-wine/
 COPY ./docker/bin/ /usr/local/bin/
-RUN chmod +x /usr/local/bin/dgp /usr/local/bin/dgp-gui
+RUN chmod +x /usr/local/bin/dgp /usr/local/bin/dgp-gui /usr/local/bin/wine
 
 ### Desktop launcher (copied to the home directory on startup by kasm profile sync)
 COPY ./docker/launch/ $HOME/Desktop/
