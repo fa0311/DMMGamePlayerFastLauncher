@@ -9,7 +9,7 @@ from pathlib import Path
 from tkinter import Wm
 
 import psutil
-from lib.game_install import ProgramRunner
+from dmmgameplayer.game_install import ProgramRunner
 from lib.process_manager import ProcessIdManager
 
 
