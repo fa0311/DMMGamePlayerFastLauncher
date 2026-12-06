@@ -1,0 +1,25 @@
+#!/bin/bash
+# Starts a Windows program with Proton. It is meant as the launch prefix of the launcher:
+#   DGP_PROTON=/path/to/proton dgp --launch-prefix dgp-proton launch <product_id>
+set -euo pipefail
+: "${DGP_PROTON:?Set DGP_PROTON to the folder of Proton, the one that holds the proton script}"
+# Proton keeps its Wine prefix in pfx/ of this folder
+export STEAM_COMPAT_DATA_PATH="${STEAM_COMPAT_DATA_PATH:-$HOME/.dmmgameplayerfastlauncher/proton}"
+# Proton only reads the Steam client from here, and starts without one
+export STEAM_COMPAT_CLIENT_INSTALL_PATH="${STEAM_COMPAT_CLIENT_INSTALL_PATH:-$STEAM_COMPAT_DATA_PATH}"
+# A driver that launch.cmd starts is only seen by the game in the session the services run in
+export WINE_SERVICES_SESSION0=1
+# Some games of DMM garble their text in another locale
+export LANG=ja_JP.UTF-8 LC_ALL=ja_JP.UTF-8
+mkdir -p "$STEAM_COMPAT_DATA_PATH"
+
+windows_path() {
+  local path
+  path="$(realpath "$1")"
+  echo "Z:${path//\//\\}"
+}
+
+script="$(windows_path "$(dirname "$(realpath "$0")")/launch.cmd")"
+program="$(windows_path "$1")"
+shift
+exec "$DGP_PROTON/proton" run cmd.exe /c "$script" "$program" "$@"
