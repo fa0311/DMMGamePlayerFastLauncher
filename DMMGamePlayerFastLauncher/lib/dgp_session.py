@@ -100,6 +100,8 @@ class DgpSession:
     UNINSTALL = API_DGP.format("/v5/uninstall")
     SEARCH = API_DGP.format("/v5/view/search")
     GAME_TYPE = API_DGP.format("/v5/gametype")
+    STORE_PRODUCT = API_DGP.format("/v5/detail/product")
+    STORE_BUTTON = API_DGP.format("/v5/detail/buttoninfo")
     AGREEMENT = API_DGP.format("/v5/agreement")
     AGREEMENT_CONFIRM_CL = API_DGP.format("/v5/agreement/confirm/client")
     AGREEMENT_CONFIRM_PKG = API_DGP.format("/v5/agreement/confirm/pkg")
@@ -241,11 +243,25 @@ class DgpSession:
         """Tell the API that the user is an adult, as DMM GAMES PLAYER does once its age check has been answered with yes."""
         self.session.cookies.set("age_check_done", "1", domain=".dmm.com", path="/")
 
-    def search(self, keyword: str, adult: bool) -> requests.Response:
-        """The free games of the store whose title matches keyword: the adult ones, or the others."""
+    def search(self, keyword: str, adult: bool, page: int) -> requests.Response:
+        """A page of the free games of the store whose title matches keyword: the adult ones, or the others."""
         if adult:
             self.verify_age()
-        return self.get_dgp(self.SEARCH, params={"floor": "free", "page": "1", "q": keyword, "isAdult": "true" if adult else "false"})
+        return self.get_dgp(self.SEARCH, params={"floor": "free", "page": str(page), "q": keyword, "isAdult": "true" if adult else "false"})
+
+    def store_product(self, product_id: str, game_type: str) -> requests.Response:
+        """What the page of the game in the store says about it."""
+        payload = {"product_id": product_id, "game_type": game_type, "game_os": self.LAUNCH_GAME_OS}
+        return self.post_device_dgp(self.STORE_PRODUCT, json=payload)
+
+    def store_button(self, product_id: str, game_type: str) -> requests.Response:
+        """What the button of the page of the game in the store is about: the size of the download."""
+        payload = {"product_id": product_id, "game_type": game_type, "game_os": self.LAUNCH_GAME_OS}
+        return self.post_device_dgp(self.STORE_BUTTON, json=payload)
+
+    def download(self, url: str) -> bytes:
+        """A file that needs no login, such as a picture of the store."""
+        return self.session.get(url).content
 
     def game_type(self, product_id: str, floor: str, domain: str, adult: bool) -> requests.Response:
         """The game_type of a game of the store. floor and domain are the ones of its page."""

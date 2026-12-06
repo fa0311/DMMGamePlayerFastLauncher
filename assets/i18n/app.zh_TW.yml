@@ -149,14 +149,18 @@ zh_TW:
 
     add_keyword: 遊戲標題
     add_keyword_tooltip: |-
-      請輸入標題的一部分進行搜尋。
+      請輸入標題的一部分進行搜尋。留空搜尋會顯示所有遊戲。
       不包含在瀏覽器中遊玩的遊戲。
 
     add_search: 搜尋
     add_adult: 搜尋成人遊戲（僅限年滿 18 歲的使用者）
-    add_keyword_not_entered: 尚未輸入遊戲標題。
-    add_not_found: 找不到遊戲。
-    add: 新增至我的遊戲
+    add_found: '%{count} 個遊戲'
+    add_more: 顯示更多
+    add_show: 詳細資訊
+    add_added: 已新增
+    add_size: 下載大小
+    add_requirements: 系統需求 (%{target})
+    add: 新增
     add_success: 已新增至「我的遊戲」。
     uninstall_detail: |-
       不使用 DMMGamePlayer，直接解除安裝已安裝的遊戲。
