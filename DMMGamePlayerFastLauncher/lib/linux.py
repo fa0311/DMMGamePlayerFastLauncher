@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import getpass
 import os
 import shlex
 import shutil
@@ -10,6 +9,7 @@ from tkinter import PhotoImage, Wm
 
 from lib.game_install import PrefixProgramRunner, ProgramRunner
 from lib.operating_system import OperatingSystem
+from lib.wine import WinePrefix
 from static.config import AssetsPathConfig
 
 
@@ -19,9 +19,6 @@ class Linux(OperatingSystem):
     @property
     def uac(self) -> bool:
         return False
-
-    def wine_prefix(self) -> Path:
-        return Path(os.getenv("WINEPREFIX", Path.home().joinpath(".wine")))
 
     def desktop(self) -> Path:
         if shutil.which("xdg-user-dir") is None:
@@ -33,15 +30,14 @@ class Linux(OperatingSystem):
         return Path.home().joinpath("games")
 
     def dgp_program_folder(self) -> Path:
-        return self.wine_prefix().joinpath("drive_c", "Program Files", "DMMGamePlayer")
+        return WinePrefix.current().program_files().joinpath("DMMGamePlayer")
 
     def dgp_data_folder(self) -> Path:
         # cli.py keeps its dmmgame.cnf here as well
         return Path.home().joinpath(".dmmgameplayerfastlauncher")
 
-    def drm_token_folder(self) -> Path:
-        # %USERPROFILE%\.DMMGamePlayer as the game sees it
-        return self.wine_prefix().joinpath("drive_c", "users", getpass.getuser(), ".DMMGamePlayer")
+    def user_profile(self) -> Path:
+        return WinePrefix.current().user_profile()
 
     def launch_prefix(self) -> str:
         return "wine"

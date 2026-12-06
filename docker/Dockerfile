@@ -48,6 +48,9 @@ COPY ./pyproject.toml ./uv.lock /opt/dgpfl-deps/
 RUN uv sync --directory /opt/dgpfl-deps --locked --no-group build --no-group dev --no-cache --python /usr/bin/python3
 COPY ./DMMGamePlayerFastLauncher /opt/dgpfl
 COPY ./assets /opt/dgpfl-assets
+# The licenses the help tab shows
+COPY ./LICENSE ./tools/licenses.py /opt/dgpfl-deps/
+RUN /opt/dgpfl-deps/.venv/bin/python /opt/dgpfl-deps/licenses.py /opt/dgpfl-deps/LICENSE /opt/dgpfl-assets/license/LICENSE
 
 # bin/wine comes before the real wine in PATH and starts it with a Japanese locale and Japanese fonts
 COPY ./docker/wine/ /opt/dgpfl-wine/

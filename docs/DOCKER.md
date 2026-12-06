@@ -39,6 +39,8 @@ dgp remove mementomori
 
 `uninstall` はゲームのファイルを消し、`remove` はマイゲームから外します。Wine の代わりに別のコマンドを通して起動するときは、`dgp --launch-prefix "gamemoderun wine" launch mementomori` のように指定します（環境変数 `DGP_LAUNCH_PREFIX` でも指定できます）。
 
+起動が `result_code: 307` で失敗するゲームは、デバイスの認証が要ります。`dgp device-auth` を実行し、メールで届いた認証コードを入力してください。設定画面から起動する場合は、設定画面の「アカウント」→「デバイスの登録」で認証します（CLI と設定画面は別のデバイスとして扱われます）。
+
 ## Wine
 
 イメージの `wine` は、日本語のロケール（`ja_JP.UTF-8`）で本物の Wine を起動するスクリプトです。DMM のゲームは日本語のロケールでないと文字化けするものがあるためです。Windows の日本語フォント（MS UI Gothic など）を Noto CJK に置き換える設定も、Wine の環境ごとに初回だけ登録します。これがないと、ダイアログの日本語が □ で表示されます。
