@@ -17,6 +17,7 @@
 git clone https://github.com/fa0311/DMMGamePlayerFastLauncher.git
 cd DMMGamePlayerFastLauncher
 uv sync --python /usr/bin/python3
+uv run python tools/licenses.py LICENSE assets/license/LICENSE
 uv run python DMMGamePlayerFastLauncher/DMMGamePlayerFastLauncher.py
 ```
 

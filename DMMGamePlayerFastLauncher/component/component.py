@@ -89,6 +89,7 @@ class EntryComponent(CTkFrame):
     tooltip: str | None
     required: bool
     command: list[tuple[str, Callable[[Variable], None]]]
+    submit: Callable[[Variable], None] | None
     state: str
     alnum_only: bool
 
@@ -100,6 +101,7 @@ class EntryComponent(CTkFrame):
         tooltip: str | None = None,
         required: bool = False,
         command: list[tuple[str, Callable[[Variable], None]]] | None = None,
+        submit: Callable[[Variable], None] | None = None,
         state: str | None = None,
         alnum_only: bool = False,
     ) -> None:
@@ -110,6 +112,7 @@ class EntryComponent(CTkFrame):
         self.tooltip = tooltip
         self.required = required
         self.command = command or []
+        self.submit = submit
         self.state = state or tk.NORMAL
         self.alnum_only = alnum_only
 
@@ -120,6 +123,9 @@ class EntryComponent(CTkFrame):
 
         if self.alnum_only:
             entry.bind("<Key>", self.alnum_only_callback)
+        if self.submit is not None:
+            # The Enter key
+            entry.bind("<Return>", lambda event: self.call(self.submit)())
 
         for cmd in self.command:
             CTkButton(self, text=cmd[0], command=self.call(cmd[1]), width=0).pack(side=ctk.LEFT, padx=2)

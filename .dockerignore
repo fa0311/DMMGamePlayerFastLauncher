@@ -5,4 +5,6 @@
 !DMMGamePlayerFastLauncher
 !assets
 !docker
+!LICENSE
+!tools/licenses.py
 **/__pycache__

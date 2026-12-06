@@ -11,7 +11,7 @@ uv run --no-sync python DMMGamePlayerFastLauncher/cli.py --help
 
 | コマンド | 内容 |
 |---|---|
-| `search <キーワード>` | ストアの無料ゲームを検索し、product_id とタイトルを表示する。`--adult` で成人向けを検索する |
+| `search [キーワード]` | ストアの無料ゲームを検索し、product_id とタイトルを表示する。キーワードを省くとすべて表示する。`--adult` で成人向けを検索する |
 | `add <product_id>` | ゲームをマイゲームに追加する |
 | `install <product_id>` | マイゲームのゲームをインストールする。`--directory`（既定は `~/games`）の中にゲームのフォルダーが作られる |
 | `update <product_id>` | インストール済みのゲームを最新版にする |
@@ -19,6 +19,7 @@ uv run --no-sync python DMMGamePlayerFastLauncher/cli.py --help
 | `remove <product_id>` | ゲームをマイゲームから削除する。`add` でもう一度追加できる |
 | `launch <product_id>` | 最新版でなければ更新してから、Wine で起動する。`--no-update` で更新しない |
 | `list` | インストール済みのゲームの product_id を表示する |
+| `device-auth` | このデバイスを DMM に認証する。認証コードがアカウントのメールアドレスに届くので、尋ねられたら入力する。`launch` が `result_code: 307` で失敗するゲームで、最初に 1 回だけ必要 |
 
 ```sh
 python DMMGamePlayerFastLauncher/cli.py search メメントモリ
@@ -41,5 +42,6 @@ python DMMGamePlayerFastLauncher/cli.py launch mementomori
 | `token.json` | DMM のアクセストークン。本人だけが読める権限で保存します。有効なうちはブラウザーを開きません |
 | `browser/` | ログインに使うブラウザーのプロファイル |
 | `dmmgame.cnf` | インストール済みのゲームの一覧。DMM GAMES PLAYER と同じ形式です |
+| `device.json` | DMM に伝えるデバイスの情報。最初の実行で作ります。消すと別のデバイスとして扱われ、`device-auth` のやり直しが要ります |
 
 最初の実行と、トークンの期限が切れたときは、ブラウザーが開くので DMM にログインしてください。

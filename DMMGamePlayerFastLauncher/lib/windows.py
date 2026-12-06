@@ -56,8 +56,8 @@ class Windows(OperatingSystem):
     def dgp_data_folder(self) -> Path:
         return Path(os.getenv("APPDATA", default="")).joinpath("dmmgameplayer5")
 
-    def drm_token_folder(self) -> Path:
-        return Path(os.getenv("USERPROFILE", default="")).joinpath(".DMMGamePlayer")
+    def user_profile(self) -> Path:
+        return Path(os.getenv("USERPROFILE", default=""))
 
     def launch_prefix(self) -> str:
         return ""
