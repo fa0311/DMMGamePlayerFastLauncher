@@ -38,4 +38,6 @@ Python はシステムのものを指定します。uv が用意する Python �
 | アクセストークン | 暗号化せず、本人だけが読める権限（600）のファイルに保存する。Windows では DPAPI で暗号化する |
 | DRM のトークン | Wine のプレフィックス（`$WINEPREFIX`、無ければ `~/.wine`）の `users/<ユーザー名>/.DMMGamePlayer` に置く |
 
+Wine で起動しないゲームは、[Proton で起動する](PROTON.md)を試してください。
+
 Wine のプレフィックスを変えるときは、`WINEPREFIX` を設定してからランチャーを起動してください。ショートカットから起動するときも同じ環境変数が要るので、前置きを `env WINEPREFIX=/path/to/prefix wine` のように書くと確実です。
