@@ -37,7 +37,7 @@ dgp uninstall mementomori
 dgp remove mementomori
 ```
 
-`uninstall` はゲームのファイルを消し、`remove` はマイゲームから外します。Wine の代わりに別のコマンドを通して起動するときは、`dgp --launch-prefix "gamemoderun wine" launch mementomori` のように指定します（環境変数 `DGP_LAUNCH_PREFIX` でも指定できます）。
+`uninstall` はゲームのファイルを消し、`remove` はマイゲームから外します。Wine の代わりに別のコマンドを通して起動するときは、`dgp --launch-prefix "gamemoderun wine" launch mementomori` のように指定します（環境変数 `DGP_LAUNCH_PREFIX` でも指定できます）。Wine で起動しないゲームは、[Proton で起動する](PROTON.md)を試してください。
 
 ## 設定画面
 

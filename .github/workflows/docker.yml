@@ -28,6 +28,8 @@ jobs:
       # The CLI and the settings window the desktop launchers call have to start inside the image
       - run: docker compose -f docker/docker-compose.yml run --rm --no-deps --entrypoint dgp dgpfl --help
       - run: docker compose -f docker/docker-compose.yml run --rm --no-deps --entrypoint dgp-gui dgpfl --help
+      # dgp-proton is found, and asks for the Proton it starts the programs with
+      - run: docker compose -f docker/docker-compose.yml run --rm --no-deps --entrypoint bash dgpfl -c 'dgp-proton notepad.exe 2>&1 | grep DGP_PROTON'
 
       # A tag publishes the image under its name. A release that is not a pre-release (no suffix) becomes latest as well
       - name: Publish the image
