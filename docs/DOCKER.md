@@ -39,6 +39,8 @@ dgp remove mementomori
 
 `uninstall` はゲームのファイルを消し、`remove` はマイゲームから外します。Wine の代わりに別のコマンドを通して起動するときは、`dgp --launch-prefix "gamemoderun wine" launch mementomori` のように指定します（環境変数 `DGP_LAUNCH_PREFIX` でも指定できます）。
 
+起動が `result_code: 307` で失敗するゲームは、デバイスの認証が要ります。`dgp device-auth` を実行し、メールで届いた認証コードを入力してください。設定画面から起動する場合は、設定画面の「アカウント」→「デバイスの登録」で認証します（CLI と設定画面は別のデバイスとして扱われます）。
+
 ## 設定画面
 
 デスクトップの **DMMGamePlayerFastLauncher** で、Windows 版と同じ設定画面が開きます（[Linux デスクトップで使う](LINUX.md) と同じ動きです）。アカウントの登録、ゲームのインストール・アンインストール、ショートカットの作成ができます。

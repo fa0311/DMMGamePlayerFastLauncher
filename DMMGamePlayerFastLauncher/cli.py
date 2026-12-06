@@ -15,6 +15,7 @@ from lib.game_files import GameFiles, UpdatePhase, UpdateProgress
 from lib.game_install import GameInstall, GameUninstall, PrefixProgramRunner
 from lib.game_store import GameAgreement, StoreGame
 from lib.installed_games import DgpGameAlreadyInstalledError, InstalledGames
+from lib.wine import DrmAuthToken, WinePrefix
 from tqdm import tqdm
 
 app = typer.Typer(help="Install, update and launch the games of DMM GAMES on Linux, with Wine.", no_args_is_help=True)
@@ -73,6 +74,18 @@ class Launcher:
         return self.data_dir.joinpath("token.json")
 
     @property
+    def device_path(self) -> Path:
+        return self.data_dir.joinpath("device.json")
+
+    def use_device(self) -> None:
+        """Tell DMM the same device on every run. DMM only launches some games on a device that has been authenticated."""
+        if self.device_path.exists():
+            DgpSession.DGP5_DEVICE_PARAMS = json.loads(self.device_path.read_text(encoding="utf-8"))
+        else:
+            self.data_dir.mkdir(parents=True, exist_ok=True)
+            self.device_path.write_text(json.dumps(DgpSession.DGP5_DEVICE_PARAMS), encoding="utf-8")
+
+    @property
     def installed(self) -> InstalledGames:
         """The games the CLI has installed, in the file format of DMM GAMES PLAYER."""
         return InstalledGames(self.data_dir.joinpath("dmmgame.cnf"))
@@ -123,6 +136,7 @@ def main(
         DgpSession.PROXY["http"] = proxy
         DgpSession.PROXY["https"] = proxy
     context.obj = Launcher(data_dir, browser, browser_arg, shlex.split(launch_prefix))
+    context.obj.use_device()
 
 
 @app.command()
@@ -222,9 +236,25 @@ def launch(
             GameFiles.fetch(session, response["sign"], response["file_list_url"]).update(directory, progress=progress)
         launcher.installed.set_version(product_id, response["latest_version"])
 
+    if response.get("drm_auth_token") is not None:
+        DrmAuthToken.write(WinePrefix.current().user_profile(), product_id, response["drm_auth_token"])
+
     os.chdir(directory)
     command = [*launcher.launch_prefix, response["exec_file_name"], *shlex.split(response["execute_args"])]
     os.execvp(command[0], command)
+
+
+@app.command("device-auth")
+def device_auth(
+    context: typer.Context,
+    name: str = typer.Option("DMMGamePlayerFastLauncher", "--name", help="The name the device gets in the list of devices of the account."),
+):
+    """Authenticate this device with the code DMM sends by e-mail. Needed once, when launch reports result_code 307."""
+    launcher: Launcher = context.obj
+    session = launcher.session()
+    check_response(session.post_device_dgp(session.HARDWARE_CODE).json())
+    code = typer.prompt("Device authentication code sent to the e-mail address of the account")
+    check_response(session.post_device_dgp(session.HARDWARE_CONF, json={"hardware_name": name, "auth_code": code}).json())
 
 
 @app.command("list")
