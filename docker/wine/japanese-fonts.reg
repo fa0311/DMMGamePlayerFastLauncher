@@ -1,0 +1,12 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\Software\Wine\Fonts\Replacements]
+"MS UI Gothic"="Noto Sans CJK JP"
+"MS Gothic"="Noto Sans Mono CJK JP"
+"MS PGothic"="Noto Sans CJK JP"
+"MS Mincho"="Noto Serif CJK JP"
+"MS PMincho"="Noto Serif CJK JP"
+"Meiryo"="Noto Sans CJK JP"
+"Meiryo UI"="Noto Sans CJK JP"
+"Yu Gothic"="Noto Sans CJK JP"
+"Yu Gothic UI"="Noto Sans CJK JP"
