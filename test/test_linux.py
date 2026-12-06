@@ -35,7 +35,7 @@ class TestLinux(unittest.TestCase):
     def test_wine_folders(self):
         with mock.patch.dict(os.environ, {"WINEPREFIX": str(self.directory)}):
             self.assertEqual(self.system.dgp_program_folder(), self.directory.joinpath("drive_c", "Program Files", "DMMGamePlayer"))
-            self.assertEqual(self.system.drm_token_folder().parent.parent, self.directory.joinpath("drive_c", "users"))
+            self.assertEqual(self.system.user_profile().parent, self.directory.joinpath("drive_c", "users"))
 
     def test_program_runner(self):
         self.assertEqual(self.system.program_runner(["wine"]), PrefixProgramRunner(["wine"]))
