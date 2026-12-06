@@ -158,6 +158,27 @@ class TestUpdate(GameFilesCase):
         self.assertFalse(file.exists())
 
 
+class TestDownloadOrder(unittest.TestCase):
+    def files(self, *sizes: int) -> list[GameFile]:
+        return [GameFile(f"/{i}", f"product/{i}", size, "", TIMESTAMP, True, False) for i, size in enumerate(sizes)]
+
+    def sizes(self, *sizes: int) -> list[int]:
+        return [x.size for x in GameFiles.download_order(self.files(*sizes))]
+
+    def test_starts_with_the_largest_file(self):
+        self.assertEqual(self.sizes(1, 500, 30)[0], 500)
+
+    def test_keeps_every_file(self):
+        self.assertEqual(sorted(self.sizes(3, 1, 2, 2, 0)), [0, 1, 2, 2, 3])
+
+    def test_spreads_the_small_files_between_the_large_ones(self):
+        order = self.sizes(*[1000] * 4, *[1] * 96)
+        self.assertEqual([i for i, size in enumerate(order) if size == 1000], [0, 25, 50, 75])
+
+    def test_nothing_to_download(self):
+        self.assertEqual(self.sizes(), [])
+
+
 class TestMark(GameFilesCase):
     """Whether a file is read again is decided by its size and modification time."""
 
