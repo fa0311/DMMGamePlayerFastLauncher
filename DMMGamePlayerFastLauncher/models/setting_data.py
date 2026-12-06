@@ -3,9 +3,9 @@ from tkinter import BooleanVar, DoubleVar, StringVar
 
 from component.var import PathVar
 from component.variable_base import VariableBase
+from dmmgameplayer.dgp_session import DgpSession
+from dmmgameplayer.game_install import ProgramRunner
 from lib.dgp_player import DgpPlayer
-from lib.dgp_session import DgpSession
-from lib.game_install import ProgramRunner
 from lib.operating_system import OperatingSystem
 from utils.utils import get_default_locale
 

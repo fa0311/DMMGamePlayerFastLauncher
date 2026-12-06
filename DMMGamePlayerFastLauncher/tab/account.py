@@ -6,9 +6,9 @@ import i18n
 from component.component import CheckBoxComponent, EntryComponent, OptionMenuComponent, PaddingComponent
 from component.tab_menu import TabMenuComponent
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkScrollableFrame
+from dmmgameplayer.browser import Browser
+from dmmgameplayer.dgp_session import DgpSession, check_response
 from lib.account import Account
-from lib.browser import Browser, BrowserLogin
-from lib.dgp_session import DgpSession, check_response
 from lib.toast import InputError, ToastController, error_toast
 from lib.transaction import Transaction
 from models.browser_config_data import BrowserConfigData
@@ -85,7 +85,7 @@ class AccountBrowserImport(CTkScrollableFrame):
             raise InputError(i18n.t("app.account.filename_already_exists"))
 
         session = DgpSession()
-        BrowserLogin.login(session, self.data.driver())
+        session.login_with(self.data.login())
         Account(self.name.get()).save(session, self.data if self.auto_refresh.get() else None)
         self.toast.info(i18n.t("app.account.import_browser_success"))
 

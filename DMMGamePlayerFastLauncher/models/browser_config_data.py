@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 from tkinter import StringVar
 
 from component.variable_base import VariableBase
-from lib.browser import Browser, Driver
+from dmmgameplayer.browser import Browser, BrowserLogin
 from static.config import DataPathConfig
 
 
@@ -12,8 +12,8 @@ class BrowserConfigData(VariableBase):
     browser: StringVar = field(default_factory=StringVar)
     profile_name: StringVar = field(default_factory=lambda: StringVar(value=uuid.uuid4().hex))
 
-    def driver(self) -> Driver:
-        """Start the browser with the profile of this config, so that DMM remembers the login."""
+    def login(self) -> BrowserLogin:
+        """The login with the browser and the profile of this config. The profile makes DMM remember the login."""
         browser = Browser(self.browser.get())
         profile = DataPathConfig.BROWSER_PROFILE.joinpath(self.profile_name.get())
-        return browser.driver(browser.profile_arguments(profile))
+        return BrowserLogin(browser, browser.profile_arguments(profile))

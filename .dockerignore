@@ -3,6 +3,7 @@
 !pyproject.toml
 !uv.lock
 !DMMGamePlayerFastLauncher
+!dmmgameplayer
 !assets
 !docker
 !LICENSE

@@ -11,7 +11,7 @@ from enum import Enum
 from pathlib import Path
 from urllib.parse import parse_qsl
 
-from lib.dgp_session import DgpSession
+from dmmgameplayer.dgp_session import DgpSession
 
 
 class UpdatePhase(Enum):
@@ -20,26 +20,37 @@ class UpdatePhase(Enum):
 
 
 class UpdateProgress:
-    """How far GameFiles.update() has got, in bytes. The threads of update() write it; whoever shows it reads it."""
+    """How far GameFiles.update() has got, in bytes. The threads of update() write it; whoever shows it reads it.
 
-    def __init__(self):
+    listener is called with the phase, the bytes done and the bytes of the whole phase whenever they change.
+    It is called on the threads of update(), several of them at once.
+    """
+
+    def __init__(self, listener: Callable[[UpdatePhase, int, int], object] | None = None):
         self.lock = threading.Lock()
         self.phase = UpdatePhase.CHECK
         self.done = 0
         self.total = 0
+        self.listener = listener
 
     def start(self, phase: UpdatePhase, total: int) -> None:
         with self.lock:
             self.phase, self.done, self.total = phase, 0, total
+        self.changed()
 
     def add(self, size: int) -> None:
         with self.lock:
             self.done += size
+        self.changed()
 
     def read(self) -> tuple[UpdatePhase, int, int]:
         """The phase, the bytes done and the bytes of the whole phase, as of one moment."""
         with self.lock:
             return self.phase, self.done, self.total
+
+    def changed(self) -> None:
+        if self.listener is not None:
+            self.listener(*self.read())
 
 
 @dataclass(frozen=True)

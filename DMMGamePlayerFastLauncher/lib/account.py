@@ -4,8 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import requests
-from lib.browser import BrowserLogin
-from lib.dgp_session import DgpLoginRequiredError, DgpSession, check_response
+from dmmgameplayer.dgp_session import DgpLoginRequiredError, DgpSession, check_response
 from lib.operating_system import OperatingSystem
 from lib.transaction import Transaction
 from models.browser_config_data import BrowserConfigData
@@ -68,7 +67,7 @@ class Account:
     def login(self, browser_config: BrowserConfigData) -> DgpSession:
         """Let the user log in with the browser, and store the new access token."""
         session = DgpSession()
-        BrowserLogin.login(session, browser_config.driver())
+        session.login_with(browser_config.login())
         self.save(session, browser_config)
         return session
 
