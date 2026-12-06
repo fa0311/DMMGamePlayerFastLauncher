@@ -11,7 +11,7 @@ uv run --no-sync python DMMGamePlayerFastLauncher/cli.py --help
 
 | コマンド | 内容 |
 |---|---|
-| `search <キーワード>` | ストアの無料ゲームを検索し、product_id とタイトルを表示する。`--adult` で成人向けを検索する |
+| `search [キーワード]` | ストアの無料ゲームを検索し、product_id とタイトルを表示する。キーワードを省くとすべて表示する。`--adult` で成人向けを検索する |
 | `add <product_id>` | ゲームをマイゲームに追加する |
 | `install <product_id>` | マイゲームのゲームをインストールする。`--directory`（既定は `~/games`）の中にゲームのフォルダーが作られる |
 | `update <product_id>` | インストール済みのゲームを最新版にする |
