@@ -37,7 +37,7 @@ python DMMGamePlayerFastLauncher/cli.py launch gakumas
 
 インストールもこの前置きで行ってください。ゲームが持ってくるインストーラー（Visual C++ のランタイムなど）は、起動に使う Wine の環境に入れる必要があるためです。Wine でインストール済みのゲームは、`uninstall` してから入れ直します。
 
-[設定画面](LINUX.md)では、設定の「起動コマンドの前置き」を `env DGP_PROTON=/path/to/proton /path/to/docker/proton/dgp-proton` にします。
+[設定画面](LINUX.md)では、`DGP_PROTON` を設定してからランチャーを起動し、設定の「起動コマンドの前置き」を `/path/to/docker/proton/dgp-proton` にします。ショートカットから起動するときも同じ環境変数が要るので、`~/.profile` などに書いて、デスクトップ全体に設定しておくと確実です。
 
 [Docker のイメージ](DOCKER.md)には `dgp-proton` が入っています。Proton 自体は入っていないので、`data` ボリューム（`~/.dmmgameplayerfastlauncher`）などに展開してください。
 
@@ -53,7 +53,7 @@ dgp --launch-prefix dgp-proton launch gakumas
 
 | 変数 | 内容 |
 |---|---|
-| `DGP_PROTON` | Proton のフォルダー。必須 |
+| `DGP_PROTON` | Proton のフォルダー。必須。ランチャーは、これが設定されていると Proton の環境を使う |
 | `STEAM_COMPAT_DATA_PATH` | Proton が Wine の環境を置くフォルダー。既定は `~/.dmmgameplayerfastlauncher/proton` |
 
 ## 仕組み
@@ -72,5 +72,5 @@ CrackProof で保護されたゲームは、起動時に自分のドライバー
 
 ## 制限
 
-- DRM のトークンを読むゲームは、Proton では確認していません。ランチャーはトークンを `$WINEPREFIX`（無ければ `~/.wine`）のユーザーのフォルダーに置きますが、Proton の環境は場所もユーザー名も違うので、ゲームがトークンを見つけられないと考えられます。
+- DRM のトークンは、ランチャーに `DGP_PROTON` が設定されていれば、Proton の環境（`$STEAM_COMPAT_DATA_PATH/pfx` の `users/steamuser/.DMMGamePlayer`）に置きます。前置きの中だけで `env DGP_PROTON=...` と設定すると、ランチャーからは Proton を使っていることが分からないので、トークンは Wine の環境に置かれます。DRM のトークンを読むゲームの起動は、Proton では確認していません。
 - インストーラーの画面（Visual C++ のランタイムなど）は、Wine のときと同じく表示されます。画面の指示どおりに進めてください。インストーラーには 32 ビットのプログラムが多く、Proton がそれを描画するには 32 ビットのライブラリ（FreeType など）がホストに要ります。無いと画面の文字が表示されません。

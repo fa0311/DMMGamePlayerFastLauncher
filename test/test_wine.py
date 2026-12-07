@@ -8,14 +8,32 @@ from lib.wine import DrmAuthToken, WinePrefix
 
 
 class TestWinePrefix(unittest.TestCase):
+    def setUp(self):
+        patch = mock.patch.dict(os.environ)
+        patch.start()
+        self.addCleanup(patch.stop)
+        for name in ("WINEPREFIX", "DGP_PROTON", "STEAM_COMPAT_DATA_PATH"):
+            os.environ.pop(name, None)
+
     def test_default(self):
-        with mock.patch.dict(os.environ):
-            os.environ.pop("WINEPREFIX", None)
-            self.assertEqual(WinePrefix.current().path, Path.home().joinpath(".wine"))
+        self.assertEqual(WinePrefix.current().path, Path.home().joinpath(".wine"))
 
     def test_environment_variable(self):
-        with mock.patch.dict(os.environ, {"WINEPREFIX": "prefix"}):
-            self.assertEqual(WinePrefix.current().program_files(), Path("prefix", "drive_c", "Program Files"))
+        os.environ["WINEPREFIX"] = "prefix"
+        self.assertEqual(WinePrefix.current().program_files(), Path("prefix", "drive_c", "Program Files"))
+
+    def test_wine_runs_the_programs_as_the_user(self):
+        os.environ["WINEPREFIX"] = "prefix"
+        with mock.patch("getpass.getuser", return_value="me"):
+            self.assertEqual(WinePrefix.current().user_profile(), Path("prefix", "drive_c", "users", "me"))
+
+    def test_proton_default(self):
+        os.environ["DGP_PROTON"] = "proton"
+        self.assertEqual(WinePrefix.current().path, Path.home().joinpath(".dmmgameplayerfastlauncher", "proton", "pfx"))
+
+    def test_proton_keeps_the_prefix_in_its_data_path(self):
+        os.environ |= {"DGP_PROTON": "proton", "STEAM_COMPAT_DATA_PATH": "data", "WINEPREFIX": "prefix"}
+        self.assertEqual(WinePrefix.current().user_profile(), Path("data", "pfx", "drive_c", "users", "steamuser"))
 
 
 class TestDrmAuthToken(unittest.TestCase):

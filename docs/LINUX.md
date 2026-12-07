@@ -36,7 +36,7 @@ Python はシステムのものを指定します。uv が用意する Python �
 | ショートカット | デスクトップに `.desktop` ファイルを作る。アイコンはランチャーのものになる |
 | 管理者権限（UAC） | Wine には無いので、UAC に関するショートカットのボタンは出ない。管理者権限を求めるゲームも普通に起動する |
 | アクセストークン | 暗号化せず、本人だけが読める権限（600）のファイルに保存する。Windows では DPAPI で暗号化する |
-| DRM のトークン | Wine のプレフィックス（`$WINEPREFIX`、無ければ `~/.wine`）の `users/<ユーザー名>/.DMMGamePlayer` に置く |
+| DRM のトークン | Wine のプレフィックス（`$WINEPREFIX`、無ければ `~/.wine`）の `users/<ユーザー名>/.DMMGamePlayer` に置く。[Proton](PROTON.md) を使うとき（`DGP_PROTON` を設定しているとき）は、Proton の環境の `users/steamuser/.DMMGamePlayer` に置く |
 
 Wine で起動しないゲームは、[Proton で起動する](PROTON.md)を試してください。
 
