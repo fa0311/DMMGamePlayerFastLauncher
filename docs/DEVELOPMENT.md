@@ -113,10 +113,11 @@ python tools\dgp_version.py
 | `lib/game_run.py` | `GameRun`：ゲーム 1 回分の実行。通常の起動、管理者としての起動、起動してすぐ止める、の 3 通り |
 | `lib/transaction.py` | `Transaction`：途中で失敗したら、それまでのファイルの変更を元に戻す |
 | `lib/error_message.py` | 例外から、利用者に見せる文言を選ぶ |
-| `lib/operating_system.py` | `OperatingSystem`：OS によって違うこと（既定のフォルダー、プロセスの起動と昇格、トークンの保護、ショートカットの作成、起動コマンドの前置きの既定値など）のインターフェース。`OperatingSystem.current()` が実行中の OS の実装を返す |
+| `lib/operating_system.py` | `OperatingSystem`：OS によって違うこと（既定のフォルダー、プロセスの起動と昇格、トークンの保護、ショートカットの作成、起動コマンドの前置きの既定値、ゲームを何で起動するかなど）のインターフェース。`OperatingSystem.current()` が実行中の OS の実装を返す |
 | `lib/windows.py` | `Windows`：Win32 API・PowerShell を使う実装。`Schtasks`：UAC を出さずに起動するためのタスクスケジューラのタスク |
 | `lib/linux.py` | `Linux`：Linux デスクトップの実装。ゲームは Wine で動かし、ショートカットは `.desktop` ファイルにする |
-| `lib/wine.py` | `WinePrefix`：Wine のプレフィックスと、その中の Windows のフォルダー。`DrmAuthToken`：DRM で保護されたゲームが起動時に読むトークンの書き出し。`cli.py` も使う |
+| `lib/runtime.py` | `Runtime`：ゲーム（Windows のプログラム）を何で起動するかのインターフェース。起動コマンドの先頭に付けるものと、ゲームから見た `%USERPROFILE%` を返す。`Native` は Windows そのもの。`cli.py` も使う |
+| `lib/wine.py` | `Wine`・`Proton`：Linux での `Runtime`。`WinePrefix`：Wine または Proton のプレフィックスと、その中の Windows のフォルダー。`DrmAuthToken`：DRM で保護されたゲームが起動時に読むトークンの書き出し。`cli.py` も使う |
 | `lib/process_manager.py` | `ProcessIdManager`：ある時点より後に始まったプロセスを探す |
 | `models/` | 設定ファイル（JSON）と画面の入力欄を結ぶデータクラス |
 | `tab/` | 設定画面の各タブ |
@@ -124,7 +125,7 @@ python tools\dgp_version.py
 
 ## 実装の約束事
 
-- **`cli.py` から import されるモジュールは UI に依存させない。** `cli.py` は `pyproject.toml` の `dependencies` だけを入れた Linux で動きます。`lib/dgp_session.py`・`lib/game_files.py`・`lib/game_install.py`・`lib/game_store.py`・`lib/installed_games.py`・`lib/browser.py`・`lib/wine.py` では `i18n`・`tkinter`・`win32` を import しません。CI の `cli` ジョブがこれを確かめます。
+- **`cli.py` から import されるモジュールは UI に依存させない。** `cli.py` は `pyproject.toml` の `dependencies` だけを入れた Linux で動きます。`lib/dgp_session.py`・`lib/game_files.py`・`lib/game_install.py`・`lib/game_store.py`・`lib/installed_games.py`・`lib/browser.py`・`lib/runtime.py`・`lib/wine.py` では `i18n`・`tkinter`・`win32` を import しません。CI の `cli` ジョブがこれを確かめます。
 - **OS によって違う処理は `OperatingSystem` に置く。** `win32`・`ctypes.windll`・`os.startfile` などを呼ぶのは `lib/windows.py` だけです。ほかのモジュールは `OperatingSystem.current()` を通して使い、`sys.platform` で分岐しません。`lib/windows.py` は Linux でも import できるように、pywin32 を使う場所で import します。
 - **例外はデータと英語の素のメッセージだけを持つ。** 利用者に見せる文言は `lib/error_message.py` に登録します。新しい例外に専用の文言を付けるときは、関数を 1 つ足します。
 

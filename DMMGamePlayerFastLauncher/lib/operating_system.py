@@ -11,6 +11,7 @@ from tkinter import Wm
 import psutil
 from lib.game_install import ProgramRunner
 from lib.process_manager import ProcessIdManager
+from lib.runtime import Runtime
 
 
 class AdminRunError(OSError):
@@ -62,9 +63,14 @@ class OperatingSystem(ABC):
     def dgp_data_folder(self) -> Path:
         """Where the list of the installed games, dmmgame.cnf, is kept by default."""
 
+    @property
     @abstractmethod
-    def user_profile(self) -> Path:
-        """%USERPROFILE% as a game sees it."""
+    def proton(self) -> bool:
+        """Whether the games can be started with Proton instead of the launch prefix."""
+
+    @abstractmethod
+    def runtime(self, launch_prefix: list[str], proton: Path | None) -> Runtime:
+        """What the games are started with. proton is the folder of Proton when the user has chosen it."""
 
     @abstractmethod
     def launch_prefix(self) -> str:
