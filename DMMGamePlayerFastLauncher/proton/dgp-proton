@@ -1,8 +1,9 @@
 #!/bin/bash
-# Starts a Windows program with Proton. It is meant as the launch prefix of the launcher:
-#   DGP_PROTON=/path/to/proton dgp --launch-prefix dgp-proton launch <product_id>
+# Starts a Windows program with Proton: dgp-proton <folder of Proton> <program> [arguments]
+# The launcher starts the games through this when the folder of Proton is set.
 set -euo pipefail
-: "${DGP_PROTON:?Set DGP_PROTON to the folder of Proton, the one that holds the proton script}"
+proton="${1:?Give the folder of Proton, the one that holds the proton script, and the program to start}"
+shift
 # Proton keeps its Wine prefix in pfx/ of this folder
 export STEAM_COMPAT_DATA_PATH="${STEAM_COMPAT_DATA_PATH:-$HOME/.dmmgameplayerfastlauncher/proton}"
 # Proton only reads the Steam client from here, and starts without one
@@ -22,4 +23,4 @@ windows_path() {
 script="$(windows_path "$(dirname "$(realpath "$0")")/launch.cmd")"
 program="$(windows_path "$1")"
 shift
-exec "$DGP_PROTON/proton" run cmd.exe /c "$script" "$program" "$@"
+exec "$proton/proton" run cmd.exe /c "$script" "$program" "$@"

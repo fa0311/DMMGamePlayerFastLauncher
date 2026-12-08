@@ -55,6 +55,9 @@ class SettingEditTab(CTkScrollableFrame):
         DirectoryPathComponent(self, text=i18n.t("app.setting.dmm_game_player_data_folder"), variable=self.data.dmm_game_player_data_folder, required=True).create()
         text = i18n.t("app.setting.launch_prefix")
         EntryComponent(self, text=text, tooltip=i18n.t("app.setting.launch_prefix_tooltip"), variable=self.data.launch_prefix).create()
+        if OperatingSystem.current().proton:
+            text = i18n.t("app.setting.proton_folder")
+            DirectoryPathComponent(self, text=text, tooltip=i18n.t("app.setting.proton_folder_tooltip"), variable=self.data.proton_folder).create()
         OptionMenuTupleComponent(self, text=i18n.t("app.setting.lang"), values=self.lang, variable=self.data.lang).create()
         OptionMenuComponent(self, text=i18n.t("app.setting.theme"), values=self.theme, variable=self.data.theme).create()
         OptionMenuComponent(self, text=i18n.t("app.setting.appearance"), values=["light", "dark", "system"], variable=self.data.appearance_mode).create()

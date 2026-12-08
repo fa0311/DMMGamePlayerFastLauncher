@@ -235,6 +235,10 @@ en_US:
     launch_prefix_tooltip: |-
       Put in front of the command that starts a game or a program a game brings along, such as its installer.
       On Linux, set it to wine, gamemoderun wine and the like. On Windows, it is usually left empty.
+    proton_folder: Proton folder
+    proton_folder_tooltip: |-
+      Set it to start the games with Proton instead of Wine. It is the folder that holds the proton script.
+      When it is set, the launch prefix is not used. Left empty, the games are started through the launch prefix.
     lang: Language
     theme: Theme
     appearance: Appearance

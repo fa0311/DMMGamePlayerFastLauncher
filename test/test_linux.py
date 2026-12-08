@@ -8,6 +8,7 @@ from unittest import mock
 from lib.game_install import PrefixProgramRunner
 from lib.linux import Linux
 from lib.operating_system import OperatingSystem
+from lib.wine import Proton, Wine
 
 
 @unittest.skipUnless(sys.platform == "linux", "Linux only")
@@ -35,7 +36,12 @@ class TestLinux(unittest.TestCase):
     def test_wine_folders(self):
         with mock.patch.dict(os.environ, {"WINEPREFIX": str(self.directory)}):
             self.assertEqual(self.system.dgp_program_folder(), self.directory.joinpath("drive_c", "Program Files", "DMMGamePlayer"))
-            self.assertEqual(self.system.user_profile().parent, self.directory.joinpath("drive_c", "users"))
+            self.assertEqual(self.system.runtime(["wine"], None).user_profile().parent, self.directory.joinpath("drive_c", "users"))
+
+    def test_runtime(self):
+        self.assertTrue(self.system.proton)
+        self.assertEqual(self.system.runtime(["wine"], None), Wine(["wine"]))
+        self.assertEqual(self.system.runtime(["wine"], Path("proton")), Proton(Path("proton")))
 
     def test_program_runner(self):
         self.assertEqual(self.system.program_runner(["wine"]), PrefixProgramRunner(["wine"]))

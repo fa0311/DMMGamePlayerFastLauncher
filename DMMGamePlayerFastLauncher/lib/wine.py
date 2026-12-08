@@ -6,6 +6,8 @@ from base64 import b64encode
 from dataclasses import dataclass
 from pathlib import Path
 
+from lib.runtime import Runtime
+
 
 @dataclass(frozen=True)
 class WinePrefix:
@@ -18,19 +20,12 @@ class WinePrefix:
     PROTON_USER = "steamuser"
 
     @classmethod
-    def current(cls) -> WinePrefix:
-        """The prefix the games run in: the one of Proton when DGP_PROTON says the games are started with it, else the one of Wine."""
-        if "DGP_PROTON" in os.environ:
-            return cls.of_proton()
-        return cls.of_wine()
-
-    @classmethod
     def of_wine(cls) -> WinePrefix:
         return cls(Path(os.getenv("WINEPREFIX", Path.home().joinpath(".wine"))), getpass.getuser())
 
     @classmethod
     def of_proton(cls) -> WinePrefix:
-        """The prefix dgp-proton starts the games in. Proton keeps it in STEAM_COMPAT_DATA_PATH, for a user of its own."""
+        """The prefix dgp-proton starts the programs in. Proton keeps it in STEAM_COMPAT_DATA_PATH, for a user of its own."""
         data = Path(os.getenv("STEAM_COMPAT_DATA_PATH", Path.home().joinpath(".dmmgameplayerfastlauncher", "proton")))
         return cls(data.joinpath("pfx"), cls.PROTON_USER)
 
@@ -40,6 +35,35 @@ class WinePrefix:
     def user_profile(self) -> Path:
         """%USERPROFILE% as a Windows program sees it."""
         return self.path.joinpath("drive_c", "users", self.user)
+
+
+@dataclass(frozen=True)
+class Wine(Runtime):
+    """Wine, or whatever the launch prefix of the user starts it through."""
+
+    launch_prefix: list[str]
+
+    def command(self) -> list[str]:
+        return self.launch_prefix
+
+    def user_profile(self) -> Path:
+        return WinePrefix.of_wine().user_profile()
+
+
+@dataclass(frozen=True)
+class Proton(Runtime):
+    """Proton, which the user brings. folder is the one that holds its proton script."""
+
+    folder: Path
+
+    # Starts a program with the Proton it is given
+    SCRIPT = Path(__file__).resolve().parent.parent.joinpath("proton", "dgp-proton")
+
+    def command(self) -> list[str]:
+        return [str(self.SCRIPT), str(self.folder)]
+
+    def user_profile(self) -> Path:
+        return WinePrefix.of_proton().user_profile()
 
 
 class DrmAuthToken:
