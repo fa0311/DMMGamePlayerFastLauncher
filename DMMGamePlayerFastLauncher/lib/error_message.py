@@ -7,11 +7,11 @@ so that the modules raising them do not depend on the UI (cli.py runs without it
 from functools import singledispatch
 
 import i18n
+from dmmgameplayer.browser import BrowserNotSelectedError
+from dmmgameplayer.dgp_session import DgpDeviceCheckError, DgpLoginRequiredError
+from dmmgameplayer.installed_games import DgpGameAlreadyInstalledError, DgpGameFolderNotFoundError, DgpGameNotInstalledError
 from lib.account import AccountNotFoundError, AccountTokenEmptyError
-from lib.browser import BrowserNotSelectedError
 from lib.dgp_player import DgpTokenNotFoundError, DMMAlreadyRunningException
-from lib.dgp_session import DgpDeviceCheckError, DgpLoginRequiredError
-from lib.installed_games import DgpGameAlreadyInstalledError, DgpGameFolderNotFoundError, DgpGameNotInstalledError
 from lib.operating_system import AdminRunError
 
 

@@ -9,7 +9,8 @@ from pathlib import Path
 from tkinter import Wm
 from xml.sax.saxutils import escape
 
-from lib.game_install import ProgramRunner
+from dmmgameplayer.game_install import ProgramRunner
+from dmmgameplayer.runtime import Native, Runtime
 from lib.operating_system import AdminRunError, OperatingSystem, ShortcutCreateError
 from static.config import AssetsPathConfig, DataPathConfig, SchtasksConfig
 
@@ -56,8 +57,12 @@ class Windows(OperatingSystem):
     def dgp_data_folder(self) -> Path:
         return Path(os.getenv("APPDATA", default="")).joinpath("dmmgameplayer5")
 
-    def user_profile(self) -> Path:
-        return Path(os.getenv("USERPROFILE", default=""))
+    @property
+    def proton(self) -> bool:
+        return False
+
+    def runtime(self, launch_prefix: list[str], proton: Path | None) -> Runtime:
+        return Native(launch_prefix)
 
     def launch_prefix(self) -> str:
         return ""
