@@ -7,10 +7,10 @@ import subprocess
 from pathlib import Path
 from tkinter import PhotoImage, Wm
 
-from lib.game_install import PrefixProgramRunner, ProgramRunner
+from dmmgameplayer.game_install import PrefixProgramRunner, ProgramRunner
+from dmmgameplayer.runtime import Runtime
+from dmmgameplayer.wine import Proton, Wine, WinePrefix
 from lib.operating_system import OperatingSystem
-from lib.runtime import Runtime
-from lib.wine import Proton, Wine, WinePrefix
 from static.config import AssetsPathConfig
 
 

@@ -5,10 +5,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from lib.game_install import PrefixProgramRunner
+from dmmgameplayer.game_install import PrefixProgramRunner
+from dmmgameplayer.wine import Proton, Wine
 from lib.linux import Linux
 from lib.operating_system import OperatingSystem
-from lib.wine import Proton, Wine
 
 
 @unittest.skipUnless(sys.platform == "linux", "Linux only")

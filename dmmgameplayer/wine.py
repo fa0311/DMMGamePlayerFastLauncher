@@ -6,7 +6,7 @@ from base64 import b64encode
 from dataclasses import dataclass
 from pathlib import Path
 
-from lib.runtime import Runtime
+from dmmgameplayer.runtime import Runtime
 
 
 @dataclass(frozen=True)
@@ -57,7 +57,7 @@ class Proton(Runtime):
     folder: Path
 
     # Starts a program with the Proton it is given
-    SCRIPT = Path(__file__).resolve().parent.parent.joinpath("proton", "dgp-proton")
+    SCRIPT = Path(__file__).resolve().parent.joinpath("proton", "dgp-proton")
 
     def command(self) -> list[str]:
         return [str(self.SCRIPT), str(self.folder)]

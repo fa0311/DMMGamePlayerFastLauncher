@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from lib.wine import DrmAuthToken, Proton, Wine, WinePrefix
+from dmmgameplayer.wine import DrmAuthToken, Proton, Wine, WinePrefix
 
 
 class TestWinePrefix(unittest.TestCase):

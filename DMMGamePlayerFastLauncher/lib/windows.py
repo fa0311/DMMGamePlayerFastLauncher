@@ -9,9 +9,9 @@ from pathlib import Path
 from tkinter import Wm
 from xml.sax.saxutils import escape
 
-from lib.game_install import ProgramRunner
+from dmmgameplayer.game_install import ProgramRunner
+from dmmgameplayer.runtime import Native, Runtime
 from lib.operating_system import AdminRunError, OperatingSystem, ShortcutCreateError
-from lib.runtime import Native, Runtime
 from static.config import AssetsPathConfig, DataPathConfig, SchtasksConfig
 
 

@@ -1,11 +1,11 @@
 import unittest
 from pathlib import Path
 
+from dmmgameplayer.dgp_session import DgpApiError, DgpLoginRequiredError
+from dmmgameplayer.installed_games import DgpGameFolderNotFoundError, DgpGameNotInstalledError
 from lib.account import AccountTokenEmptyError
 from lib.dgp_player import DgpTokenNotFoundError
-from lib.dgp_session import DgpApiError, DgpLoginRequiredError
 from lib.error_message import error_message
-from lib.installed_games import DgpGameFolderNotFoundError, DgpGameNotInstalledError
 
 
 class TestErrorMessage(unittest.TestCase):

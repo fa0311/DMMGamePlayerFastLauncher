@@ -54,7 +54,7 @@ dgp --proton ~/.dmmgameplayerfastlauncher/dwproton-11.0-18-x86_64 launch gakumas
 
 ## 仕組み
 
-ランチャーは、プログラムを [`dgp-proton`](../DMMGamePlayerFastLauncher/proton/dgp-proton) というスクリプトを通して `proton run` で起動します。その際、[`launch.cmd`](../DMMGamePlayerFastLauncher/proton/launch.cmd) を間に挟みます。
+ランチャーは、プログラムを [`dgp-proton`](../dmmgameplayer/proton/dgp-proton) というスクリプトを通して `proton run` で起動します。その際、[`launch.cmd`](../dmmgameplayer/proton/launch.cmd) を間に挟みます。
 
 CrackProof で保護されたゲームは、起動時に自分のドライバー（`usrdrv*.sys`）を `system32` に書き出し、Windows に読み込ませようとします。Wine はこの方法ではドライバーを読み込まないので、ゲームはウィンドウを出さずに終了します。同じドライバーがサービスとしてすでに動いていれば、ゲームは起動します。
 

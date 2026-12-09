@@ -9,9 +9,9 @@ from pathlib import Path
 from tkinter import Wm
 
 import psutil
-from lib.game_install import ProgramRunner
+from dmmgameplayer.game_install import ProgramRunner
+from dmmgameplayer.runtime import Runtime
 from lib.process_manager import ProcessIdManager
-from lib.runtime import Runtime
 
 
 class AdminRunError(OSError):
