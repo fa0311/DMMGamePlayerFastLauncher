@@ -229,6 +229,10 @@ ja_JP:
     launch_prefix_tooltip: |-
       ゲームと、ゲームに付属するインストーラーなどを起動するコマンドの先頭に付けます。
       Linux では wine や gamemoderun wine などを指定します。Windows では通常は空のままにします。
+    proton_folder: Proton のフォルダー
+    proton_folder_tooltip: |-
+      ゲームを Wine の代わりに Proton で起動するときに指定します。proton というスクリプトが入っているフォルダーです。
+      指定すると、「起動コマンドの前置き」は使われません。空のままなら、前置きで起動します。
     lang: 言語
     theme: テーマ
     appearance: 外観

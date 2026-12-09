@@ -7,13 +7,14 @@ from unittest import mock
 from cli import Launcher
 from lib.browser import Browser
 from lib.dgp_session import DgpSession
+from lib.wine import Wine
 
 
 class TestDevice(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.launcher = Launcher(Path(tmp.name).joinpath("data"), Browser.CHROME, [], ["wine"])
+        self.launcher = Launcher(Path(tmp.name).joinpath("data"), Browser.CHROME, [], Wine(["wine"]))
         self.device = {"mac_address": "00:00:00:00:00:00", "hdd_serial": "a", "motherboard": "b", "user_os": "win"}
 
     def test_keeps_the_device_of_the_first_run(self):
