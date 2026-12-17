@@ -40,10 +40,14 @@ class TestRuntime(unittest.TestCase):
         self.assertEqual(Wine(["gamemoderun", "wine"]).command(), ["gamemoderun", "wine"])
 
     def test_proton_starts_the_programs_through_its_script(self):
-        command = Proton(Path("proton")).command()
-        self.assertEqual(command, [str(Proton.SCRIPT), "proton"])
+        command = Proton(Path("/opt/proton")).command()
+        self.assertEqual(command, [str(Proton.SCRIPT), "/opt/proton"])
         self.assertTrue(os.access(Proton.SCRIPT, os.X_OK))
         self.assertTrue(Proton.SCRIPT.with_name("launch.cmd").exists())
+
+    def test_proton_is_found_from_the_folder_of_a_game(self):
+        self.assertEqual(Proton(Path("proton")).command()[1], str(Path.cwd().joinpath("proton")))
+        self.assertEqual(Proton(Path("~/proton")).command()[1], str(Path.home().joinpath("proton")))
 
 
 class TestDrmAuthToken(unittest.TestCase):

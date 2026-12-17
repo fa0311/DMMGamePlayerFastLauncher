@@ -60,7 +60,8 @@ class Proton(Runtime):
     SCRIPT = Path(__file__).resolve().parent.parent.joinpath("proton", "dgp-proton")
 
     def command(self) -> list[str]:
-        return [str(self.SCRIPT), str(self.folder)]
+        # The games are started from their own folder, where a relative path or ~ would no longer point at Proton
+        return [str(self.SCRIPT), str(self.folder.expanduser().resolve())]
 
     def user_profile(self) -> Path:
         return WinePrefix.of_proton().user_profile()
