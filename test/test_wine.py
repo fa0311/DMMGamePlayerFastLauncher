@@ -40,8 +40,8 @@ class TestRuntime(unittest.TestCase):
         self.assertEqual(Wine(["gamemoderun", "wine"]).command(), ["gamemoderun", "wine"])
 
     def test_proton_starts_the_programs_through_its_script(self):
-        command = Proton(Path("/opt/proton")).command()
-        self.assertEqual(command, [str(Proton.SCRIPT), "/opt/proton"])
+        folder = Path("/opt/proton").resolve()
+        self.assertEqual(Proton(folder).command(), [str(Proton.SCRIPT), str(folder)])
         self.assertTrue(os.access(Proton.SCRIPT, os.X_OK))
         self.assertTrue(Proton.SCRIPT.with_name("launch.cmd").exists())
 
