@@ -191,6 +191,9 @@ class TestLaunchInfo(unittest.TestCase):
         LaunchInfo("game", Path("game.exe"), [], None).write_drm_auth_token(self.profile)
         self.assertEqual(list(self.profile.iterdir()), [])
 
+    def test_tokens_are_not_printed(self):
+        self.assertNotIn("secret", repr(LaunchInfo("game", Path("game.exe"), ["/token=secret"], "secret")))
+
 
 class TestProgressListener(unittest.TestCase):
     def test_hears_every_change(self):

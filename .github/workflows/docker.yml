@@ -11,6 +11,7 @@ on:
       - pyproject.toml
       - uv.lock
       - DMMGamePlayerFastLauncher/**
+      - dmmgameplayer/**
       - assets/**
       - .github/workflows/docker.yml
 
