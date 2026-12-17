@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from html.parser import HTMLParser
 
-from lib.dgp_session import DgpSession, check_response
+from dmmgameplayer.dgp_session import DgpSession, check_response
 
 
 @dataclass(frozen=True)

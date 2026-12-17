@@ -6,7 +6,7 @@ from pathlib import Path
 import psutil
 from Crypto.Cipher import AES
 from Crypto.Random import get_random_bytes
-from lib.installed_games import InstalledGames
+from dmmgameplayer.installed_games import InstalledGames
 from lib.operating_system import OperatingSystem
 
 

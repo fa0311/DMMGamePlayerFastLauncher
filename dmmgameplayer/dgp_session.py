@@ -1,11 +1,17 @@
+from __future__ import annotations
+
 import hashlib
+import json
 import logging
 import random
+from dataclasses import dataclass
+from pathlib import Path
 
 import requests
 import requests.cookies
+from dmmgameplayer.dgp_version import DGP5_ELECTRON_VERSION, DGP5_VERSION
+from dmmgameplayer.login import Login
 from requests.adapters import HTTPAdapter
-from static.dgp_version import DGP5_ELECTRON_VERSION, DGP5_VERSION
 
 
 class DgpSessionUtils:
@@ -17,6 +23,35 @@ class DgpSessionUtils:
     def gen_rand_address() -> str:
         hex = DgpSessionUtils.gen_rand_hex()
         return ":".join(hex[x : x + 2] for x in range(0, 12, 2))
+
+
+@dataclass(frozen=True)
+class Device:
+    """The PC as DMM is told about it. DMM only launches some games on a device that has been authenticated,
+    so the same one has to be told on every run."""
+
+    params: dict[str, str]
+
+    @classmethod
+    def random(cls) -> Device:
+        return cls(
+            {
+                "mac_address": DgpSessionUtils.gen_rand_address(),
+                "hdd_serial": DgpSessionUtils.gen_rand_hex(),
+                "motherboard": DgpSessionUtils.gen_rand_hex(),
+                "user_os": "win",
+            }
+        )
+
+    @classmethod
+    def of_file(cls, path: Path) -> Device:
+        """The device kept in the file. The first time, it is a new one, which is kept there."""
+        if path.exists():
+            return cls(json.loads(path.read_text(encoding="utf-8")))
+        device = cls.random()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(device.params), encoding="utf-8")
+        return device
 
 
 class DgpApiError(Exception):
@@ -31,7 +66,7 @@ class DgpApiError(Exception):
         super().__init__(f"{self.error} (result_code: {self.result_code})")
 
     @classmethod
-    def from_response(cls, response: dict) -> "DgpApiError":
+    def from_response(cls, response: dict) -> DgpApiError:
         for error in cls.__subclasses__():
             if error.RESULT_CODE == response["result_code"]:
                 return error(response)
@@ -63,7 +98,10 @@ def check_response(response: dict) -> dict:
 
 
 class DgpSession:
-    """A client of the DMM GAMES PLAYER API. `actauth` holds the access token it sends."""
+    """A client of the DMM GAMES PLAYER API. `actauth` holds the access token it sends.
+
+    `device` is the PC DMM is told about. Without one it is DGP5_DEVICE_PARAMS, which is new on every run.
+    """
 
     HEADERS: dict[str, str] = {
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
@@ -80,12 +118,7 @@ class DgpSession:
         "Accept-Language": "ja",
         "Priority": "u=1, i",
     }
-    DGP5_DEVICE_PARAMS: dict[str, str] = {
-        "mac_address": DgpSessionUtils.gen_rand_address(),
-        "hdd_serial": DgpSessionUtils.gen_rand_hex(),
-        "motherboard": DgpSessionUtils.gen_rand_hex(),
-        "user_os": "win",
-    }
+    DGP5_DEVICE_PARAMS: dict[str, str] = Device.random().params
     LOGGER = logging.getLogger("DgpSession")
     LOG_LIMIT = 10000
 
@@ -124,10 +157,12 @@ class DgpSession:
     LAUNCH_TYPE = "LIB"
 
     actauth: dict[str, str]
+    device: dict[str, str] | None
     session: requests.Session
 
-    def __init__(self, actauth: dict[str, str] | None = None):
+    def __init__(self, actauth: dict[str, str] | None = None, device: dict[str, str] | None = None):
         self.actauth = actauth or {}
+        self.device = device
         self.session = requests.Session()
         self.session.mount("https://", HTTPAdapter(pool_maxsize=self.MAX_CONNECTIONS))
         self.session.cookies = requests.cookies.RequestsCookieJar()
@@ -165,7 +200,7 @@ class DgpSession:
         return self.logger(res)
 
     def post_device_dgp(self, url: str, json=None, **kwargs) -> requests.Response:
-        json = (json or {}) | self.DGP5_DEVICE_PARAMS
+        json = (json or {}) | (self.device or self.DGP5_DEVICE_PARAMS)
         return self.post_dgp(url, json=json, **kwargs)
 
     @classmethod
@@ -188,6 +223,10 @@ class DgpSession:
         """Exchange the code of the login/success redirect for an access token."""
         res = check_response(self.post_dgp(self.ACCESS_TOKEN, json={"code": code}).json())
         self.actauth = {"accessToken": res["data"]["access_token"]}
+
+    def login_with(self, login: Login) -> None:
+        """Let the user log in, and take the access token of that login."""
+        self.login(login.code(self.get_login_url()))
 
     def get_launch_url(self, game_type: str) -> str:
         if game_type in ["GCL", "ACL"]:

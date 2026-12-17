@@ -30,6 +30,21 @@ class DgpGameAlreadyInstalledError(Exception):
 
 
 @dataclass(frozen=True)
+class InstalledGame:
+    """A game that is installed on this PC."""
+
+    product_id: str
+    game_type: str
+    path: Path
+    version: str
+
+    @classmethod
+    def from_content(cls, game: dict) -> InstalledGame:
+        """game is an entry of dmmgame.cnf."""
+        return cls(game["productId"], game["gameType"], Path(game["detail"]["path"]), game["detail"]["version"])
+
+
+@dataclass(frozen=True)
 class InstalledGames:
     """dmmgame.cnf, the file DMM GAMES PLAYER lists the installed games in."""
 

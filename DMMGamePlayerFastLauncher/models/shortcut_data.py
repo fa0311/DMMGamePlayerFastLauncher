@@ -3,8 +3,8 @@ from tkinter import BooleanVar, StringVar
 
 from component.var import PathVar
 from component.variable_base import VariableBase
+from dmmgameplayer.installed_games import InstalledGames
 from lib.account import Account
-from lib.installed_games import InstalledGames
 from models.game_info import GameInfo
 
 

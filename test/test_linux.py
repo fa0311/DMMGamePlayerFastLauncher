@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from lib.game_install import PrefixProgramRunner
+from dmmgameplayer.game_install import PrefixProgramRunner
 from lib.linux import Linux
 from lib.operating_system import OperatingSystem
 

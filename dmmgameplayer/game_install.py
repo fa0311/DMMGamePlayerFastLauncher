@@ -8,8 +8,8 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
 
-from lib.dgp_session import DgpSession, check_response
-from lib.game_files import GameFile, GameFiles, UpdateProgress
+from dmmgameplayer.dgp_session import DgpSession, check_response
+from dmmgameplayer.game_files import GameFile, GameFiles, UpdateProgress
 
 
 class ProgramRunner(ABC):

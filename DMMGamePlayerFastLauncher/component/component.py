@@ -11,7 +11,7 @@ import i18n
 from component.var import PathVar
 from customtkinter import CTkBaseClass, CTkButton, CTkCheckBox, CTkEntry, CTkFrame, CTkLabel, CTkOptionMenu, CTkProgressBar, CTkToplevel, Variable
 from customtkinter import ThemeManager as CTkm
-from lib.game_files import UpdatePhase, UpdateProgress
+from dmmgameplayer.game_files import UpdatePhase, UpdateProgress
 
 
 class LabelComponent(CTkFrame):

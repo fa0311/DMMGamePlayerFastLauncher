@@ -16,8 +16,8 @@ from component.component import (
 )
 from component.tab_menu import TabMenuComponent
 from customtkinter import CTkBaseClass, CTkButton, CTkFrame, CTkLabel, CTkOptionMenu, CTkScrollableFrame
+from dmmgameplayer.installed_games import InstalledGames
 from lib.account import Account
-from lib.installed_games import InstalledGames
 from lib.operating_system import OperatingSystem
 from lib.toast import InputError, ToastController, error_toast
 from lib.transaction import Transaction

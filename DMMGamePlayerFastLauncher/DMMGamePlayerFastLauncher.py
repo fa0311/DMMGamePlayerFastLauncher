@@ -11,8 +11,8 @@ from app import App
 from coloredlogs import ColoredFormatter
 from component.logger import LoggingHandlerMask, StyleScheme, TkinkerLogger
 from customtkinter import ThemeManager
+from dmmgameplayer.dgp_session import DgpSession
 from launch import GameLauncher, LanchLauncher
-from lib.dgp_session import DgpSession
 from models.setting_data import AppConfig
 from static.config import AssetsPathConfig, DataPathConfig, SchtasksConfig, UrlConfig
 from static.env import Env

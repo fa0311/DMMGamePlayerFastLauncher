@@ -1,7 +1,7 @@
 import unittest
 
-from lib.dgp_session import DgpApiError, DgpLoginRequiredError, DgpSession, UnknownGameTypeError, check_response
-from static.dgp_version import DGP5_ELECTRON_VERSION, DGP5_VERSION
+from dmmgameplayer.dgp_session import DgpApiError, DgpLoginRequiredError, DgpSession, UnknownGameTypeError, check_response
+from dmmgameplayer.dgp_version import DGP5_ELECTRON_VERSION, DGP5_VERSION
 
 
 class TestHeaders(unittest.TestCase):

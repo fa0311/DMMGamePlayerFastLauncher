@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).parent.parent.joinpath("DMMGamePlayerFastLauncher")))
 
-from lib.game_files import GameFile, GameFiles, UpdatePhase, UpdateProgress
+from dmmgameplayer.game_files import GameFile, GameFiles, UpdatePhase, UpdateProgress
 
 TIMESTAMP = 1700000000000
 

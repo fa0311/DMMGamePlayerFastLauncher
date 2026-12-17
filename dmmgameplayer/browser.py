@@ -1,10 +1,10 @@
 import time
-import urllib.parse
 from collections.abc import Iterable
+from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
-from lib.dgp_session import DgpSession
+from dmmgameplayer.login import Login, LoginRedirect
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options as ChromeOptions
 from selenium.webdriver.edge.options import Options as EdgeOptions
@@ -47,21 +47,23 @@ class Browser(StrEnum):
         return create(options=options)
 
 
-class BrowserLogin:
-    @staticmethod
-    def login(session: DgpSession, driver: Driver) -> None:
-        """Log the session in by letting the user log in to DMM in the browser. The browser is closed afterwards."""
+@dataclass(frozen=True)
+class BrowserLogin(Login):
+    """Logs in with a browser of the PC. The browser is started with arguments, watched until the user has logged in, and closed."""
+
+    browser: Browser
+    arguments: list[str]
+
+    INTERVAL = 0.2
+
+    def code(self, url: str) -> str:
+        driver = self.browser.driver(self.arguments)
         try:
-            session.login(BrowserLogin.wait_for_code(driver, session.get_login_url()))
+            driver.get(url)
+            while True:
+                code = LoginRedirect.code(driver.current_url)
+                if code is not None:
+                    return code
+                time.sleep(self.INTERVAL)
         finally:
             driver.quit()
-
-    @staticmethod
-    def wait_for_code(driver: Driver, url: str) -> str:
-        """Open the login page, wait for the user to log in, and return the code of the login/success redirect."""
-        driver.get(url)
-        while True:
-            current = urllib.parse.urlparse(driver.current_url)
-            if current.netloc == "webdgp-gameplayer.games.dmm.com" and current.path == "/login/success":
-                return urllib.parse.parse_qs(current.query)["code"][0]
-            time.sleep(0.2)

@@ -257,22 +257,29 @@ wheels = [
 ]
 
 [[package]]
-name = "dmmgameplayerfastlauncher"
-version = "0"
-source = { virtual = "." }
-default-groups = ["build", "dev", "gui"]
+name = "dmmgameplayer"
+version = "0.1.0"
+source = { editable = "." }
+default-groups = ["build", "cli", "dev", "gui"]
 dependencies = [
     { name = "requests" },
-    { name = "selenium" },
-    { name = "tqdm" },
-    { name = "typer" },
     { name = "urllib3" },
+]
+
+[package.optional-dependencies]
+browser = [
+    { name = "selenium" },
 ]
 
 [package.dev-dependencies]
 build = [
     { name = "pyinstaller" },
     { name = "pyinstaller-hooks-contrib" },
+]
+cli = [
+    { name = "selenium" },
+    { name = "tqdm" },
+    { name = "typer" },
 ]
 dev = [
     { name = "pyyaml" },
@@ -294,16 +301,20 @@ gui = [
 [package.metadata]
 requires-dist = [
     { name = "requests" },
-    { name = "selenium" },
-    { name = "tqdm" },
-    { name = "typer" },
+    { name = "selenium", marker = "extra == 'browser'" },
     { name = "urllib3" },
 ]
+provides-extras = ["browser"]
 
 [package.metadata.requires-dev]
 build = [
     { name = "pyinstaller" },
     { name = "pyinstaller-hooks-contrib" },
+]
+cli = [
+    { name = "selenium" },
+    { name = "tqdm" },
+    { name = "typer" },
 ]
 dev = [
     { name = "pyyaml" },
