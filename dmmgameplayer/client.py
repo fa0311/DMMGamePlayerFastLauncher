@@ -4,7 +4,7 @@ import json
 import os
 import shlex
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from dmmgameplayer.dgp_session import Device, DgpLoginRequiredError, DgpSession, check_response
@@ -51,9 +51,10 @@ class LaunchInfo:
 
     product_id: str
     program: Path
-    arguments: list[str]
+    # The arguments carry the token of one start. Neither token is shown when the object is printed or logged
+    arguments: list[str] = field(repr=False)
     # The token a DRM protected game reads when it starts
-    drm_auth_token: str | None
+    drm_auth_token: str | None = field(repr=False)
 
     @classmethod
     def from_response(cls, game: InstalledGame, launch: dict) -> LaunchInfo:
