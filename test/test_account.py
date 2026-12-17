@@ -5,14 +5,14 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from dmmgameplayer.browser import Browser
+from dmmgameplayer.dgp_session import DgpLoginRequiredError, DgpSession
 from lib.account import Account, AccountNotFoundError
-from lib.browser import Browser, BrowserLogin
-from lib.dgp_session import DgpLoginRequiredError
 from models.browser_config_data import BrowserConfigData
 from static.config import DataPathConfig
 
 
-def fake_browser_login(session, driver):
+def fake_login(session, login):
     session.actauth = {"accessToken": "new"}
 
 
@@ -32,7 +32,7 @@ class TestAccount(unittest.TestCase):
 
     def login(self):
         browser_config = self.account.browser_config() or BrowserConfigData(browser=tkinter.StringVar(value=Browser.EDGE.value))
-        with mock.patch.object(BrowserLogin, "login", fake_browser_login), mock.patch.object(BrowserConfigData, "driver", return_value=None):
+        with mock.patch.object(DgpSession, "login_with", fake_login):
             return self.account.login(browser_config)
 
     def test_names(self):
@@ -65,7 +65,7 @@ class TestAccount(unittest.TestCase):
 
     def test_failed_login_changes_nothing(self):
         browser_config = BrowserConfigData(browser=tkinter.StringVar(value=Browser.EDGE.value))
-        with mock.patch.object(BrowserLogin, "login", side_effect=RuntimeError), mock.patch.object(BrowserConfigData, "driver", return_value=None):
+        with mock.patch.object(DgpSession, "login_with", side_effect=RuntimeError):
             with self.assertRaises(RuntimeError):
                 self.account.login(browser_config)
         self.assertFalse(self.account.token_path.exists())

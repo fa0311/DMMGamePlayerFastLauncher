@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).parent.parent.joinpath("DMMGamePlayerFastLauncher")))
 
-from lib.installed_games import DgpGameAlreadyInstalledError, DgpGameNotInstalledError, InstalledGames
+from dmmgameplayer.installed_games import DgpGameAlreadyInstalledError, DgpGameNotInstalledError, InstalledGames
 
 
 def entry(product_id: str, installed: bool = True, version: str = "1") -> dict:

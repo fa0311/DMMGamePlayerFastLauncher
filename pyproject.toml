@@ -1,18 +1,42 @@
 [project]
-name = "dmmgameplayerfastlauncher"
-# The version of the launcher is Env.VERSION in static/env.py
-version = "0"
+# The Python package: the part of the launcher that talks to DMM and installs the games (docs/PYTHON.md).
+# The launcher itself has its own version, Env.VERSION in static/env.py
+name = "dmmgameplayer"
+version = "0.1.0"
+description = "Install, update and launch the games of DMM GAMES without DMM GAMES PLAYER"
+readme = "docs/PYTHON.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
-# What cli.py needs. It runs on Linux with these alone: `uv sync --no-default-groups`
 dependencies = [
     "requests",
-    "selenium",
-    "tqdm",
-    "typer",
     "urllib3",
 ]
 
+[project.optional-dependencies]
+# dmmgameplayer.browser: logging in with a browser of the PC
+browser = [
+    "selenium",
+]
+
+[project.urls]
+Repository = "https://github.com/fa0311/DMMGamePlayerFastLauncher"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "dmmgameplayer"
+module-root = ""
+
 [dependency-groups]
+# cli.py. It runs on Linux with these and the package alone: `uv sync --no-default-groups --group cli`
+cli = [
+    "selenium",
+    "tqdm",
+    "typer",
+]
 # The settings window and the launch from a shortcut
 gui = [
     "coloredlogs",
@@ -36,9 +60,7 @@ dev = [
 ]
 
 [tool.uv]
-# Not a package: the launcher is run from the source tree or built with PyInstaller
-package = false
-default-groups = ["gui", "build", "dev"]
+default-groups = ["cli", "gui", "build", "dev"]
 
 [tool.ruff]
 target-version = "py312"
@@ -46,6 +68,10 @@ line-length = 180
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+# The launcher imports its own package like the packages it depends on
+known-third-party = ["dmmgameplayer"]
 
 [tool.ruff.lint.per-file-ignores]
 # typer declares options as argument defaults

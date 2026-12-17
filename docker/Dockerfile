@@ -45,8 +45,10 @@ RUN apt-get update \
 COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /usr/local/bin/uv
 # The dependencies, at the versions of uv.lock, in /opt/dgpfl-deps/.venv
 COPY ./pyproject.toml ./uv.lock /opt/dgpfl-deps/
-RUN uv sync --directory /opt/dgpfl-deps --locked --no-group build --no-group dev --no-cache --python /usr/bin/python3
+RUN uv sync --directory /opt/dgpfl-deps --locked --no-install-project --no-group build --no-group dev --no-cache --python /usr/bin/python3
 COPY ./DMMGamePlayerFastLauncher /opt/dgpfl
+# The package of the project is not installed: it is found next to the programs that import it
+COPY ./dmmgameplayer /opt/dgpfl/dmmgameplayer
 COPY ./assets /opt/dgpfl-assets
 # The licenses the help tab shows
 COPY ./LICENSE ./tools/licenses.py /opt/dgpfl-deps/
@@ -56,10 +58,6 @@ RUN /opt/dgpfl-deps/.venv/bin/python /opt/dgpfl-deps/licenses.py /opt/dgpfl-deps
 COPY ./docker/wine/ /opt/dgpfl-wine/
 COPY ./docker/bin/ /usr/local/bin/
 RUN chmod +x /usr/local/bin/dgp /usr/local/bin/dgp-gui /usr/local/bin/wine
-
-### dgp-proton starts a program with a Proton the user brings (DGP_PROTON)
-COPY ./docker/proton/ /opt/dgpfl-proton/
-RUN chmod +x /opt/dgpfl-proton/dgp-proton && ln -s /opt/dgpfl-proton/dgp-proton /usr/local/bin/dgp-proton
 
 ### Desktop launcher (copied to the home directory on startup by kasm profile sync)
 COPY ./docker/launch/ $HOME/Desktop/

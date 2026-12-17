@@ -6,17 +6,17 @@ from pathlib import Path
 import customtkinter as ctk
 from component.component import CTkProgressWindow
 from customtkinter import CTk
+from dmmgameplayer.dgp_session import DgpSession
+from dmmgameplayer.game_files import GameFiles, UpdateProgress
+from dmmgameplayer.installed_games import DgpGameFolderNotFoundError
+from dmmgameplayer.wine import DrmAuthToken
 from lib.account import Account, AccountTokenEmptyError
 from lib.dgp_player import DgpTokenNotFoundError, DMMAlreadyRunningException
-from lib.dgp_session import DgpSession
 from lib.error_message import error_message
-from lib.game_files import GameFiles, UpdateProgress
 from lib.game_run import GameRun
-from lib.installed_games import DgpGameFolderNotFoundError
 from lib.operating_system import OperatingSystem
 from lib.thread import threading_wrapper
 from lib.toast import ErrorWindow
-from lib.wine import DrmAuthToken
 from models.setting_data import AppConfig
 from models.shortcut_data import LauncherShortcutData, ShortcutData
 from static.config import DataPathConfig
@@ -66,7 +66,7 @@ class GameLauncher(CTk):
         launch = response["data"]
 
         if launch.get("drm_auth_token") is not None:
-            DrmAuthToken.write(OperatingSystem.current().user_profile(), data.product_id.get(), launch["drm_auth_token"])
+            DrmAuthToken.write(AppConfig.DATA.runtime().user_profile(), data.product_id.get(), launch["drm_auth_token"])
 
         directory = Path(game["detail"]["path"])
         if data.auto_update.get() and launch["latest_version"] != game["detail"]["version"]:
@@ -84,7 +84,7 @@ class GameLauncher(CTk):
             directory=directory,
             exec_path=directory.joinpath(launch["exec_file_name"]).relative_to(directory),
             args=launch["execute_args"].split() + data.game_args.get().split(),
-            prefix=AppConfig.DATA.launch_prefix_command(),
+            prefix=AppConfig.DATA.runtime().command(),
         )
         if kill:
             run.run_and_kill()
@@ -146,7 +146,7 @@ class LanchLauncher(CTk):
 
         dmm_args = data.dgp_args.get().split()
         program = dgp_player.program_path.joinpath("DMMGamePlayer.exe").absolute()
-        process = OperatingSystem.current().run([*AppConfig.DATA.launch_prefix_command(), str(program), *dmm_args], cwd=program.parent)
+        process = OperatingSystem.current().run([*AppConfig.DATA.runtime().command(), str(program), *dmm_args], cwd=program.parent)
 
         assert process.stdout is not None
         for line in process.stdout:

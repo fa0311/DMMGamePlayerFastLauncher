@@ -36,6 +36,8 @@ Linux のデスクトップでも動きます。[Linux デスクトップで使�
 
 Docker の中の Wine で動かすこともできます。[Docker で使う](/docs/DOCKER.md)
 
+ほかのランチャーに組み込むための Python パッケージもあります。[dmmgameplayer](/docs/PYTHON.md)
+
 ## 貢献
 
 ### 開発

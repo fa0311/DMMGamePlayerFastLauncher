@@ -23,12 +23,12 @@ from component.component import (
 from component.tab_menu import TabMenuComponent
 from component.var import PathVar
 from customtkinter import CTkBaseClass, CTkButton, CTkFont, CTkFrame, CTkImage, CTkLabel, CTkScrollableFrame, CTkTextbox, CTkToplevel
+from dmmgameplayer.dgp_session import DgpAgreementRequiredError, DgpSession
+from dmmgameplayer.game_files import GameFile, GameFiles, UpdateProgress
+from dmmgameplayer.game_install import GameInstall, GameUninstall
+from dmmgameplayer.game_store import GameAgreement, MyGame, StoreGame, StoreGameDetail, StoreSearch
+from dmmgameplayer.installed_games import DgpGameAlreadyInstalledError, InstalledGames
 from lib.account import Account
-from lib.dgp_session import DgpAgreementRequiredError, DgpSession
-from lib.game_files import GameFile, GameFiles, UpdateProgress
-from lib.game_install import GameInstall, GameUninstall
-from lib.game_store import GameAgreement, MyGame, StoreGame, StoreGameDetail, StoreSearch
-from lib.installed_games import DgpGameAlreadyInstalledError, InstalledGames
 from lib.operating_system import OperatingSystem
 from lib.thread import threading_wrapper
 from lib.toast import InputError, ToastController, error_toast

@@ -4,8 +4,8 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).parent.parent.joinpath("DMMGamePlayerFastLauncher")))
 
-from lib.dgp_session import DgpAgreementRequiredError, DgpApiError
-from lib.game_store import GameAgreement, MyGame, StoreGame, StoreGameDetail, StoreSearch
+from dmmgameplayer.dgp_session import DgpAgreementRequiredError, DgpApiError
+from dmmgameplayer.game_store import GameAgreement, MyGame, StoreGame, StoreGameDetail, StoreSearch
 
 
 class FakeResponse:
