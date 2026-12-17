@@ -15,14 +15,15 @@ for %%f in (C:\windows\system32\usrdrv*.sys) do if not exist "C:\dgpfl-drivers\%
   set NEW=1
 )
 if defined NEW call :run %*
-exit /b
+exit /b %CODE%
 
 rem The program has ended only once no process of its name is left. Such a game can return before it has
 rem written its driver, and the driver would be missed
 :run
 %*
+set CODE=%errorlevel%
 :wait
-tasklist /fi "imagename eq %~nx1" 2>nul | find /i "%~nx1" >nul || exit /b
+tasklist /fi "imagename eq %~nx1" 2>nul | find /i "%~nx1" >nul || exit /b %CODE%
 ping -n 2 127.0.0.1 >nul
 goto wait
 
