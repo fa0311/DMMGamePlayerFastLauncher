@@ -137,7 +137,7 @@ def main(
     if proxy:
         DgpSession.PROXY["http"] = proxy
         DgpSession.PROXY["https"] = proxy
-    runtime = Wine(shlex.split(launch_prefix)) if proton is None else Proton(proton)
+    runtime = Wine(shlex.split(launch_prefix)) if proton is None else Proton.of(proton)
     context.obj = Launcher(data_dir, browser, browser_arg, runtime)
     context.obj.use_device()
 

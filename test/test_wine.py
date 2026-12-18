@@ -46,8 +46,15 @@ class TestRuntime(unittest.TestCase):
         self.assertTrue(Proton.SCRIPT.with_name("launch.cmd").exists())
 
     def test_proton_is_found_from_the_folder_of_a_game(self):
-        self.assertEqual(Proton(Path("proton")).command()[1], str(Path.cwd().joinpath("proton")))
-        self.assertEqual(Proton(Path("~/proton")).command()[1], str(Path.home().joinpath("proton")))
+        here = Path.cwd()
+        relative, home = Proton.of(Path("proton")), Proton.of(Path("~/proton"))
+        # Windows does not remove the folder a process is in, so the folder is left before it is removed
+        game = tempfile.TemporaryDirectory()
+        self.addCleanup(game.cleanup)
+        self.addCleanup(os.chdir, here)
+        os.chdir(game.name)
+        self.assertEqual(relative.command()[1], str(here.joinpath("proton")))
+        self.assertEqual(home.command()[1], str(Path.home().joinpath("proton")))
 
 
 class TestDrmAuthToken(unittest.TestCase):

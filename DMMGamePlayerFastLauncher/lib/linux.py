@@ -44,7 +44,7 @@ class Linux(OperatingSystem):
     def runtime(self, launch_prefix: list[str], proton: Path | None) -> Runtime:
         if proton is None:
             return Wine(launch_prefix)
-        return Proton(proton)
+        return Proton.of(proton)
 
     def launch_prefix(self) -> str:
         return "wine"
