@@ -57,10 +57,6 @@ COPY ./docker/wine/ /opt/dgpfl-wine/
 COPY ./docker/bin/ /usr/local/bin/
 RUN chmod +x /usr/local/bin/dgp /usr/local/bin/dgp-gui /usr/local/bin/wine
 
-### dgp-proton starts a program with a Proton the user brings (DGP_PROTON)
-COPY ./docker/proton/ /opt/dgpfl-proton/
-RUN chmod +x /opt/dgpfl-proton/dgp-proton && ln -s /opt/dgpfl-proton/dgp-proton /usr/local/bin/dgp-proton
-
 ### Desktop launcher (copied to the home directory on startup by kasm profile sync)
 COPY ./docker/launch/ $HOME/Desktop/
 RUN chmod +x $HOME/Desktop/*.sh $HOME/Desktop/*.desktop

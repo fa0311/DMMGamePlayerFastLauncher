@@ -233,6 +233,10 @@ zh_CN:
     launch_prefix_tooltip: |-
       加在启动游戏以及游戏附带的安装程序等的命令前面。
       在 Linux 上请指定 wine 或 gamemoderun wine 等。在 Windows 上通常留空。
+    proton_folder: Proton 的文件夹
+    proton_folder_tooltip: |-
+      想用 Proton 代替 Wine 启动游戏时指定。请选择包含 proton 脚本的文件夹。
+      指定后将不再使用“启动命令前缀”。留空时通过前缀启动。
     lang: 语言
     theme: 主题
     appearance: 外观

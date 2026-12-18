@@ -31,8 +31,8 @@ jobs:
       - run: docker compose -f docker/docker-compose.yml run --rm --no-deps --entrypoint test dgpfl -s /opt/dgpfl-assets/license/LICENSE
       # Wine is started through docker/bin/wine, which starts the real one. Wine itself does not run on the runner
       - run: docker compose -f docker/docker-compose.yml run --rm --no-deps --entrypoint bash dgpfl -c 'test -x /usr/bin/wine && test "$(command -v wine)" = /usr/local/bin/wine && test -s /opt/dgpfl-wine/japanese-fonts.reg && locale -a | grep -qi "ja_JP.utf-\?8"'
-      # dgp-proton is found, and asks for the Proton it starts the programs with
-      - run: docker compose -f docker/docker-compose.yml run --rm --no-deps --entrypoint bash dgpfl -c 'dgp-proton notepad.exe 2>&1 | grep DGP_PROTON'
+      # The script the launcher starts the programs with Proton through can be started, and asks for the Proton
+      - run: docker compose -f docker/docker-compose.yml run --rm --no-deps --entrypoint bash dgpfl -c '/opt/dgpfl/proton/dgp-proton 2>&1 | grep "folder of Proton"'
 
       # A tag publishes the image under its name. A release that is not a pre-release (no suffix) becomes latest as well
       - name: Publish the image

@@ -9,12 +9,13 @@ from tkinter import PhotoImage, Wm
 
 from lib.game_install import PrefixProgramRunner, ProgramRunner
 from lib.operating_system import OperatingSystem
-from lib.wine import WinePrefix
+from lib.runtime import Runtime
+from lib.wine import Proton, Wine, WinePrefix
 from static.config import AssetsPathConfig
 
 
 class Linux(OperatingSystem):
-    """A Linux desktop. The games are Windows programs and run through Wine."""
+    """A Linux desktop. The games are Windows programs and run through Wine or Proton."""
 
     @property
     def uac(self) -> bool:
@@ -30,14 +31,20 @@ class Linux(OperatingSystem):
         return Path.home().joinpath("games")
 
     def dgp_program_folder(self) -> Path:
-        return WinePrefix.current().program_files().joinpath("DMMGamePlayer")
+        return WinePrefix.of_wine().program_files().joinpath("DMMGamePlayer")
 
     def dgp_data_folder(self) -> Path:
         # cli.py keeps its dmmgame.cnf here as well
         return Path.home().joinpath(".dmmgameplayerfastlauncher")
 
-    def user_profile(self) -> Path:
-        return WinePrefix.current().user_profile()
+    @property
+    def proton(self) -> bool:
+        return True
+
+    def runtime(self, launch_prefix: list[str], proton: Path | None) -> Runtime:
+        if proton is None:
+            return Wine(launch_prefix)
+        return Proton(proton)
 
     def launch_prefix(self) -> str:
         return "wine"

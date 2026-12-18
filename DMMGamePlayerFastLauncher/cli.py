@@ -15,7 +15,8 @@ from lib.game_files import GameFiles, UpdatePhase, UpdateProgress
 from lib.game_install import GameInstall, GameUninstall, PrefixProgramRunner
 from lib.game_store import GameAgreement, StoreSearch
 from lib.installed_games import DgpGameAlreadyInstalledError, InstalledGames
-from lib.wine import DrmAuthToken, WinePrefix
+from lib.runtime import Runtime
+from lib.wine import DrmAuthToken, Proton, Wine
 from tqdm import tqdm
 
 app = typer.Typer(help="Install, update and launch the games of DMM GAMES on Linux, with Wine.", no_args_is_help=True)
@@ -66,8 +67,8 @@ class Launcher:
     data_dir: Path
     browser: Browser
     browser_args: list[str]
-    # What every Windows program is started through
-    launch_prefix: list[str]
+    # What every Windows program is started with
+    runtime: Runtime
 
     @property
     def token_path(self) -> Path:
@@ -128,6 +129,7 @@ def main(
     browser: Browser = typer.Option(Browser.CHROME, "--browser", case_sensitive=False, help="Browser used for login."),
     browser_arg: list[str] = typer.Option([], "--browser-arg", help="Extra browser argument. Can be repeated."),
     launch_prefix: str = typer.Option("wine", "--launch-prefix", envvar="DGP_LAUNCH_PREFIX", help="Command every Windows program is started through."),
+    proton: Path | None = typer.Option(None, "--proton", envvar="DGP_PROTON", help="Folder of Proton. The Windows programs are started with it instead of --launch-prefix."),
     proxy: str | None = typer.Option(None, "--proxy", help="Proxy URL for DMM API requests."),
     log_level: str = typer.Option("WARNING", "--log-level", help="Python logging level."),
 ):
@@ -135,7 +137,8 @@ def main(
     if proxy:
         DgpSession.PROXY["http"] = proxy
         DgpSession.PROXY["https"] = proxy
-    context.obj = Launcher(data_dir, browser, browser_arg, shlex.split(launch_prefix))
+    runtime = Wine(shlex.split(launch_prefix)) if proton is None else Proton(proton)
+    context.obj = Launcher(data_dir, browser, browser_arg, runtime)
     context.obj.use_device()
 
 
@@ -182,7 +185,7 @@ def install(
         game = GameInstall.fetch(session, product_id, game_type)
     progress = UpdateProgress()
     with ProgressBar(progress):
-        game.download(directory, PrefixProgramRunner(launcher.launch_prefix), progress)
+        game.download(directory, PrefixProgramRunner(launcher.runtime.command()), progress)
     launcher.installed.add_game(game.content(directory))
 
 
@@ -206,7 +209,7 @@ def uninstall(context: typer.Context, product_id: str = PRODUCT_ID):
     launcher: Launcher = context.obj
     game = launcher.installed.game(product_id)
     session = launcher.session(game["gameType"] in ADULT_GAME_TYPES)
-    GameUninstall.fetch(session, product_id, game["gameType"]).run(Path(game["detail"]["path"]), PrefixProgramRunner(launcher.launch_prefix))
+    GameUninstall.fetch(session, product_id, game["gameType"]).run(Path(game["detail"]["path"]), PrefixProgramRunner(launcher.runtime.command()))
     launcher.installed.remove_game(product_id)
 
 
@@ -223,7 +226,7 @@ def launch(
     product_id: str = PRODUCT_ID,
     update: bool = typer.Option(True, help="Update the game before it is launched."),
 ):
-    """Launch an installed game with Wine."""
+    """Launch an installed game with Wine or Proton."""
     launcher: Launcher = context.obj
     game = launcher.installed.game(product_id)
     session = launcher.session(game["gameType"] in ADULT_GAME_TYPES)
@@ -237,10 +240,10 @@ def launch(
         launcher.installed.set_version(product_id, response["latest_version"])
 
     if response.get("drm_auth_token") is not None:
-        DrmAuthToken.write(WinePrefix.current().user_profile(), product_id, response["drm_auth_token"])
+        DrmAuthToken.write(launcher.runtime.user_profile(), product_id, response["drm_auth_token"])
 
     os.chdir(directory)
-    command = [*launcher.launch_prefix, response["exec_file_name"], *shlex.split(response["execute_args"])]
+    command = [*launcher.runtime.command(), response["exec_file_name"], *shlex.split(response["execute_args"])]
     os.execvp(command[0], command)
 
 
