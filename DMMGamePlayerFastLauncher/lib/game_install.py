@@ -27,7 +27,9 @@ class PrefixProgramRunner(ProgramRunner):
     prefix: list[str]
 
     def run(self, path: Path, param: str, directory: Path, admin: bool) -> None:
-        subprocess.run([*self.prefix, str(path), *shlex.split(param)], cwd=directory, check=True)
+        # Like DMM GAMES PLAYER, the exit status is not taken for a failure: the installer of a runtime
+        # ends with an error when a newer version of the runtime is installed already
+        subprocess.run([*self.prefix, str(path), *shlex.split(param)], cwd=directory)
 
 
 @dataclass(frozen=True)

@@ -1,4 +1,5 @@
 import hashlib
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -151,7 +152,11 @@ class TestPrefixProgramRunner(unittest.TestCase):
     def test_run(self):
         with mock.patch("lib.game_install.subprocess.run") as run:
             PrefixProgramRunner(["gamemoderun", "wine"]).run(Path("setup.exe"), "/S /v", Path("game"), admin=True)
-        run.assert_called_once_with(["gamemoderun", "wine", "setup.exe", "/S", "/v"], cwd=Path("game"), check=True)
+        run.assert_called_once_with(["gamemoderun", "wine", "setup.exe", "/S", "/v"], cwd=Path("game"))
+
+    def test_a_program_that_ends_with_an_error(self):
+        # 1638: another version of the product is installed already
+        PrefixProgramRunner([sys.executable, "-c", "import sys; sys.exit(1638 % 256)"]).run(Path("vc_redist.exe"), "", Path.cwd(), admin=True)
 
 
 if __name__ == "__main__":
