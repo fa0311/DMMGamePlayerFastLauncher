@@ -41,7 +41,7 @@ class TestLinux(unittest.TestCase):
     def test_runtime(self):
         self.assertTrue(self.system.proton)
         self.assertEqual(self.system.runtime(["wine"], None), Wine(["wine"]))
-        self.assertEqual(self.system.runtime(["wine"], Path("proton")), Proton(Path("proton")))
+        self.assertEqual(self.system.runtime(["wine"], Path("proton")), Proton(Path("proton").resolve()))
 
     def test_program_runner(self):
         self.assertEqual(self.system.program_runner(["wine"]), PrefixProgramRunner(["wine"]))
